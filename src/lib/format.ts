@@ -1,12 +1,12 @@
 import { format, parseISO, differenceInCalendarDays } from "date-fns";
-import { MOCK_TODAY } from "@/data/mock";
+import { getReferenceDate } from "@/data/repository";
 
 export const fmtDate = (d: string, pattern = "d MMM yyyy") => format(parseISO(d), pattern);
 export const fmtDay = (d: string) => format(parseISO(d), "EEE d MMM");
 export const fmtMonthYear = (d: string) => format(parseISO(d), "MMM yyyy");
 
 export function relativeDay(d: string) {
-  const diff = differenceInCalendarDays(parseISO(d), parseISO(MOCK_TODAY));
+  const diff = differenceInCalendarDays(parseISO(d), parseISO(getReferenceDate()));
   if (diff === 0) return "Today";
   if (diff === 1) return "Tomorrow";
   if (diff === -1) return "Yesterday";

@@ -3,16 +3,41 @@
  * Swap these implementations for real API / database calls later without touching UI code.
  */
 import {
-  achievements, childPayments, childRegistrations, competitions, documents, journeys, matches, playerAffiliations,
-  notifications, organizations, players, schedule, teams, guardians, guardianRelationships, guardianConsentGrants,
-  CURRENT_USER, MOCK_TODAY,
+  achievements,
+  childPayments,
+  childRegistrations,
+  competitions,
+  journeys,
+  matches,
+  playerAffiliations,
+  notifications,
+  organizations,
+  players,
+  schedule,
+  teams,
+  guardians,
+  guardianRelationships,
+  guardianConsentGrants,
+  CURRENT_USER,
+  MOCK_TODAY,
+  activity,
 } from "./mock";
 import type {
-  GuardianConsentGrant, GuardianDataCategory, JourneyEvent, Match, Membership, Player, PlayerAffiliation,
-  JourneySourceDomain, PlayerDocument, PlayerIdentity, PrimaryPlayerContext,
+  GuardianConsentGrant,
+  GuardianDataCategory,
+  JourneyEvent,
+  Match,
+  Membership,
+  Player,
+  PlayerAffiliation,
+  JourneySourceDomain,
+  PlayerDocument,
+  PlayerIdentity,
+  PrimaryPlayerContext,
 } from "./types";
 import type { RoleId } from "@/config/roles";
 import { ageCategoryFor } from "@/lib/format";
+import { mockGuardianVerificationRepository } from "@/data/mock-guardian-verification";
 
 const playerUpdates = new Map<string, Partial<Player>>();
 const affiliationUpdates = new Map<string, PlayerAffiliation[]>();
@@ -20,8 +45,11 @@ const primaryContextPreferences = new Map<string, PrimaryPlayerContext>();
 const journeyUpdates = new Map<string, JourneyEvent[]>();
 let nextAffiliationId = 1;
 
-export const getCurrentUser = () => CURRENT_USER;
-export const getCurrentGuardianId = () => guardians.find((guardian) => guardian.footballId === CURRENT_USER.footballId)?.id;
+export const getCurrentUser = () => ({ ...CURRENT_USER });
+export const getReferenceDate = () => MOCK_TODAY;
+export const listActivity = () => activity.map((item) => ({ ...item }));
+export const getCurrentGuardianId = () =>
+  guardians.find((guardian) => guardian.footballId === CURRENT_USER.footballId)?.id;
 export interface WorkspaceActor {
   subjectId: string;
   role: RoleId;
@@ -47,14 +75,22 @@ export const getPlayerIdentity = (playerId: string): PlayerIdentity | undefined 
   if (identityMatches.length !== 1) return undefined;
   const player = identityMatches[0]!;
   const normalizedFootballId = player.footballId.trim().toLowerCase();
-  if (players.filter((item) => item.footballId.trim().toLowerCase() === normalizedFootballId).length !== 1) {
+  if (
+    players.filter((item) => item.footballId.trim().toLowerCase() === normalizedFootballId)
+      .length !== 1
+  ) {
     return undefined;
   }
   return { id: player.id, footballId: player.footballId };
 };
 export const getPlayerByFootballId = (fid: string) => {
-  const matches = players.filter((player) => player.footballId.toLowerCase() === fid.trim().toLowerCase());
-  if (matches.length !== 1 || players.filter((player) => player.id === matches[0]!.id).length !== 1) {
+  const matches = players.filter(
+    (player) => player.footballId.toLowerCase() === fid.trim().toLowerCase(),
+  );
+  if (
+    matches.length !== 1 ||
+    players.filter((player) => player.id === matches[0]!.id).length !== 1
+  ) {
     return undefined;
   }
   return getPlayer(matches[0]!.id);
@@ -67,27 +103,39 @@ export const getCompetition = (id?: string) => competitions.find((c) => c.id ===
 export const getMatch = (id?: string) => matches.find((m) => m.id === id);
 
 export const listOrganizations = () => organizations;
-export const listTeams = (orgId?: string) => (orgId ? teams.filter((t) => t.orgId === orgId) : teams);
+export const listTeams = (orgId?: string) =>
+  orgId ? teams.filter((t) => t.orgId === orgId) : teams;
 export const listPlayers = (filter?: { orgId?: string | undefined; teamId?: string | undefined }) =>
   players
     .map((p) => ({ ...p, ...playerUpdates.get(p.id) }))
-    .filter((p) => (!filter?.orgId || p.orgId === filter.orgId) && (!filter?.teamId || p.teamId === filter.teamId));
+    .filter(
+      (p) =>
+        (!filter?.orgId || p.orgId === filter.orgId) &&
+        (!filter?.teamId || p.teamId === filter.teamId),
+    );
 
 function allPlayerAffiliations(playerId: string) {
   const updates = affiliationUpdates.get(playerId) ?? [];
   const updatedIds = new Set(updates.map((affiliation) => affiliation.id));
   return [
-    ...playerAffiliations.filter((affiliation) => affiliation.playerId === playerId && !updatedIds.has(affiliation.id)),
+    ...playerAffiliations.filter(
+      (affiliation) => affiliation.playerId === playerId && !updatedIds.has(affiliation.id),
+    ),
     ...updates,
   ];
 }
 
-function appendAffiliationJourneyEvent(affiliation: PlayerAffiliation, action: "started" | "ended", date: string) {
+function appendAffiliationJourneyEvent(
+  affiliation: PlayerAffiliation,
+  action: "started" | "ended",
+  date: string,
+) {
   const team = affiliation.teamId ? getTeam(affiliation.teamId) : undefined;
   const organization = getOrganization(affiliation.organizationId);
-  const title = action === "started"
-    ? `Joined ${team?.name ?? organization?.name ?? "organization"}`
-    : `Left ${team?.name ?? organization?.name ?? "organization"}`;
+  const title =
+    action === "started"
+      ? `Joined ${team?.name ?? organization?.name ?? "organization"}`
+      : `Left ${team?.name ?? organization?.name ?? "organization"}`;
   const event: JourneyEvent = {
     id: `${affiliation.id}-${action}`,
     date,
@@ -104,40 +152,81 @@ function appendAffiliationJourneyEvent(affiliation: PlayerAffiliation, action: "
       recordedBy: affiliation.recordedBy,
     },
   };
-  journeyUpdates.set(affiliation.playerId, [...(journeyUpdates.get(affiliation.playerId) ?? []), event]);
+  journeyUpdates.set(affiliation.playerId, [
+    ...(journeyUpdates.get(affiliation.playerId) ?? []),
+    event,
+  ]);
 }
 
 export function listPlayerAffiliations(
   playerId: string,
-  options: { status?: PlayerAffiliation["status"] | undefined; includeHistorical?: boolean | undefined } = {},
+  options: {
+    status?: PlayerAffiliation["status"] | undefined;
+    includeHistorical?: boolean | undefined;
+  } = {},
 ) {
   if (!getPlayer(playerId)) return [];
   return allPlayerAffiliations(playerId)
     .filter((affiliation) => !options.status || affiliation.status === options.status)
     .filter((affiliation) => options.includeHistorical !== false || affiliation.status !== "ended")
-    .map((affiliation) => ({ ...affiliation, legacyTeamNames: affiliation.legacyTeamNames ? [...affiliation.legacyTeamNames] : undefined }))
-    .sort((a, b) => (a.effectiveFrom ?? "9999-12-31").localeCompare(b.effectiveFrom ?? "9999-12-31") || a.id.localeCompare(b.id));
+    .map((affiliation) => ({
+      ...affiliation,
+      legacyTeamNames: affiliation.legacyTeamNames ? [...affiliation.legacyTeamNames] : undefined,
+    }))
+    .sort(
+      (a, b) =>
+        (a.effectiveFrom ?? "9999-12-31").localeCompare(b.effectiveFrom ?? "9999-12-31") ||
+        a.id.localeCompare(b.id),
+    );
 }
 
 export type AffiliationMutationResult =
   | { ok: true; affiliation: PlayerAffiliation }
-  | { ok: false; reason: "player_not_found" | "organization_not_found" | "team_not_found" | "team_organization_mismatch" | "organization_affiliation_required" | "invalid_scope" | "invalid_effective_date" | "affiliation_overlap" | "affiliation_not_found" | "already_ended" | "active_team_affiliations" };
+  | {
+      ok: false;
+      reason:
+        | "player_not_found"
+        | "organization_not_found"
+        | "team_not_found"
+        | "team_organization_mismatch"
+        | "organization_affiliation_required"
+        | "invalid_scope"
+        | "invalid_effective_date"
+        | "affiliation_overlap"
+        | "affiliation_not_found"
+        | "already_ended"
+        | "active_team_affiliations";
+    };
 
 export type PrimaryContextActor = WorkspaceActor;
 
 export type PrimaryContextResult =
   | { ok: true; context: PrimaryPlayerContext | undefined }
-  | { ok: false; reason: "player_not_found" | "forbidden" | "organization_affiliation_not_active" | "team_affiliation_not_active" | "team_organization_mismatch" };
+  | {
+      ok: false;
+      reason:
+        | "player_not_found"
+        | "forbidden"
+        | "organization_affiliation_not_active"
+        | "team_affiliation_not_active"
+        | "team_organization_mismatch";
+    };
 
 export function getPrimaryPlayerContext(playerId: string): PrimaryPlayerContext | undefined {
   const context = primaryContextPreferences.get(playerId);
   if (!context) return undefined;
   const affiliations = allPlayerAffiliations(playerId);
-  const organizationAffiliation = affiliations.find((item) =>
-    item.id === context.organizationAffiliationId && item.kind === "organization" && item.status === "active",
+  const organizationAffiliation = affiliations.find(
+    (item) =>
+      item.id === context.organizationAffiliationId &&
+      item.kind === "organization" &&
+      item.status === "active",
   );
   const teamAffiliation = context.teamAffiliationId
-    ? affiliations.find((item) => item.id === context.teamAffiliationId && item.kind === "team" && item.status === "active")
+    ? affiliations.find(
+        (item) =>
+          item.id === context.teamAffiliationId && item.kind === "team" && item.status === "active",
+      )
     : undefined;
   if (!organizationAffiliation || (context.teamAffiliationId && !teamAffiliation)) {
     primaryContextPreferences.delete(playerId);
@@ -156,11 +245,14 @@ export function setPrimaryPlayerContext(
   actor: PrimaryContextActor,
 ): PrimaryContextResult {
   if (!getPlayer(playerId)) return { ok: false, reason: "player_not_found" };
-  if (!actor || actor.subjectId !== CURRENT_USER.footballId) return { ok: false, reason: "forbidden" };
-  const authorized = actor.role === "player"
-    ? playerId === "p-123"
-    : actor.role === "parent" && getCurrentGuardianId() !== undefined &&
-      getGuardianAccessDecision(getCurrentGuardianId()!, playerId, "primary_context").allowed;
+  if (!actor || actor.subjectId !== CURRENT_USER.footballId)
+    return { ok: false, reason: "forbidden" };
+  const authorized =
+    actor.role === "player"
+      ? playerId === "p-123"
+      : actor.role === "parent" &&
+        getCurrentGuardianId() !== undefined &&
+        getGuardianAccessDecision(getCurrentGuardianId()!, playerId, "primary_context").allowed;
   if (!authorized) return { ok: false, reason: "forbidden" };
   if (context === null) {
     primaryContextPreferences.delete(playerId);
@@ -168,13 +260,17 @@ export function setPrimaryPlayerContext(
   }
 
   const affiliations = allPlayerAffiliations(playerId);
-  const organizationAffiliation = affiliations.find((item) =>
-    item.id === context.organizationAffiliationId && item.kind === "organization" && item.status === "active",
+  const organizationAffiliation = affiliations.find(
+    (item) =>
+      item.id === context.organizationAffiliationId &&
+      item.kind === "organization" &&
+      item.status === "active",
   );
   if (!organizationAffiliation) return { ok: false, reason: "organization_affiliation_not_active" };
   if (context.teamAffiliationId) {
-    const teamAffiliation = affiliations.find((item) =>
-      item.id === context.teamAffiliationId && item.kind === "team" && item.status === "active",
+    const teamAffiliation = affiliations.find(
+      (item) =>
+        item.id === context.teamAffiliationId && item.kind === "team" && item.status === "active",
     );
     if (!teamAffiliation) return { ok: false, reason: "team_affiliation_not_active" };
     if (teamAffiliation.organizationAffiliationId !== organizationAffiliation.id) {
@@ -210,34 +306,47 @@ function affiliationTargetMatches(a: PlayerAffiliation, b: NewPlayerAffiliation)
 
 function addPlayerAffiliation(input: NewPlayerAffiliation): AffiliationMutationResult {
   if (!getPlayer(input.playerId)) return { ok: false, reason: "player_not_found" };
-  if (!getOrganization(input.organizationId)) return { ok: false, reason: "organization_not_found" };
+  if (!getOrganization(input.organizationId))
+    return { ok: false, reason: "organization_not_found" };
   if (!isCalendarDate(input.effectiveFrom)) return { ok: false, reason: "invalid_effective_date" };
 
   let organizationAffiliation: PlayerAffiliation | undefined;
   if (input.kind === "organization") {
-    if (input.teamId || input.organizationAffiliationId) return { ok: false, reason: "invalid_scope" };
+    if (input.teamId || input.organizationAffiliationId)
+      return { ok: false, reason: "invalid_scope" };
   } else {
     if (!input.teamId) return { ok: false, reason: "invalid_scope" };
     const team = getTeam(input.teamId);
     if (!team) return { ok: false, reason: "team_not_found" };
-    if (team.orgId !== input.organizationId) return { ok: false, reason: "team_organization_mismatch" };
-    organizationAffiliation = allPlayerAffiliations(input.playerId).find((affiliation) =>
-      affiliation.id === input.organizationAffiliationId &&
-      affiliation.kind === "organization" &&
-      affiliation.organizationId === input.organizationId &&
-      affiliation.status !== "ended",
+    if (team.orgId !== input.organizationId)
+      return { ok: false, reason: "team_organization_mismatch" };
+    organizationAffiliation = allPlayerAffiliations(input.playerId).find(
+      (affiliation) =>
+        affiliation.id === input.organizationAffiliationId &&
+        affiliation.kind === "organization" &&
+        affiliation.organizationId === input.organizationId &&
+        affiliation.status !== "ended",
     );
     if (!organizationAffiliation) return { ok: false, reason: "organization_affiliation_required" };
-    if (organizationAffiliation.effectiveFrom && input.effectiveFrom < organizationAffiliation.effectiveFrom) {
+    if (
+      organizationAffiliation.effectiveFrom &&
+      input.effectiveFrom < organizationAffiliation.effectiveFrom
+    ) {
       return { ok: false, reason: "invalid_effective_date" };
     }
   }
 
-  const existing = allPlayerAffiliations(input.playerId).filter((affiliation) => affiliationTargetMatches(affiliation, input));
+  const existing = allPlayerAffiliations(input.playerId).filter((affiliation) =>
+    affiliationTargetMatches(affiliation, input),
+  );
   if (existing.some((affiliation) => affiliation.status !== "ended")) {
     return { ok: false, reason: "affiliation_overlap" };
   }
-  if (existing.some((affiliation) => !affiliation.effectiveTo || input.effectiveFrom <= affiliation.effectiveTo)) {
+  if (
+    existing.some(
+      (affiliation) => !affiliation.effectiveTo || input.effectiveFrom <= affiliation.effectiveTo,
+    )
+  ) {
     return { ok: false, reason: "affiliation_overlap" };
   }
 
@@ -254,8 +363,12 @@ function addPlayerAffiliation(input: NewPlayerAffiliation): AffiliationMutationR
     recordedBy: input.recordedBy,
     sourceOrganizationId: input.organizationId,
   };
-  affiliationUpdates.set(input.playerId, [...(affiliationUpdates.get(input.playerId) ?? []), affiliation]);
-  if (affiliation.status === "active") appendAffiliationJourneyEvent(affiliation, "started", input.effectiveFrom);
+  affiliationUpdates.set(input.playerId, [
+    ...(affiliationUpdates.get(input.playerId) ?? []),
+    affiliation,
+  ]);
+  if (affiliation.status === "active")
+    appendAffiliationJourneyEvent(affiliation, "started", input.effectiveFrom);
   return { ok: true, affiliation: { ...affiliation } };
 }
 
@@ -272,9 +385,15 @@ function endPlayerAffiliation(
   if (affiliation.effectiveFrom && effectiveTo < affiliation.effectiveFrom) {
     return { ok: false, reason: "invalid_effective_date" };
   }
-  if (affiliation.kind === "organization" && allPlayerAffiliations(playerId).some((item) =>
-    item.kind === "team" && item.organizationAffiliationId === affiliationId && item.status !== "ended",
-  )) {
+  if (
+    affiliation.kind === "organization" &&
+    allPlayerAffiliations(playerId).some(
+      (item) =>
+        item.kind === "team" &&
+        item.organizationAffiliationId === affiliationId &&
+        item.status !== "ended",
+    )
+  ) {
     return { ok: false, reason: "active_team_affiliations" };
   }
 
@@ -283,15 +402,32 @@ function endPlayerAffiliation(
   affiliationUpdates.set(playerId, [...updates.filter((item) => item.id !== affiliationId), ended]);
   if (affiliation.status === "active") appendAffiliationJourneyEvent(ended, "ended", effectiveTo);
   const primaryContext = primaryContextPreferences.get(playerId);
-  if (primaryContext?.organizationAffiliationId === affiliationId || primaryContext?.teamAffiliationId === affiliationId) {
+  if (
+    primaryContext?.organizationAffiliationId === affiliationId ||
+    primaryContext?.teamAffiliationId === affiliationId
+  ) {
     primaryContextPreferences.delete(playerId);
   }
   const player = getPlayer(playerId);
   if (player && affiliation.kind === "team" && player.teamId === affiliation.teamId) {
-    playerUpdates.set(playerId, { ...playerUpdates.get(playerId), teamId: undefined, jersey: undefined });
+    playerUpdates.set(playerId, {
+      ...playerUpdates.get(playerId),
+      teamId: undefined,
+      jersey: undefined,
+    });
   }
-  if (player && affiliation.kind === "organization" && player.orgId === affiliation.organizationId) {
-    playerUpdates.set(playerId, { ...playerUpdates.get(playerId), orgId: undefined, teamId: undefined, jersey: undefined, membership: "completed" });
+  if (
+    player &&
+    affiliation.kind === "organization" &&
+    player.orgId === affiliation.organizationId
+  ) {
+    playerUpdates.set(playerId, {
+      ...playerUpdates.get(playerId),
+      orgId: undefined,
+      teamId: undefined,
+      jersey: undefined,
+      membership: "completed",
+    });
   }
   return { ok: true, affiliation: { ...ended } };
 }
@@ -302,6 +438,11 @@ export type GuardianAccessDecision =
       allowed: false;
       reason:
         | "relationship_unverified"
+        | "relationship_verification_pending"
+        | "relationship_rejected"
+        | "relationship_disputed"
+        | "relationship_suspended"
+        | "relationship_revoked"
         | "no_grant"
         | "grant_expired"
         | "grant_revoked"
@@ -317,25 +458,56 @@ export function getGuardianAccessDecision(
   playerId: string,
   category: GuardianDataCategory,
 ): GuardianAccessDecision {
-  if (category === "sensitive_records") return { allowed: false, reason: "sensitive_records_excluded" };
+  if (category === "sensitive_records")
+    return { allowed: false, reason: "sensitive_records_excluded" };
   const guardian = guardians.find((item) => item.id === guardianId);
   const player = players.find((item) => item.id === playerId);
-  const relationship = guardianRelationships.find((item) =>
-    item.guardianId === guardianId && item.playerId === playerId && item.verificationStatus === "verified",
+  const relationship = guardianRelationships.find(
+    (item) =>
+      item.guardianId === guardianId &&
+      item.playerId === playerId &&
+      item.verificationStatus === "verified",
   );
-  if (!guardian || !player || !relationship || !guardian.childIds.includes(playerId) || !player.guardianIds.includes(guardianId)) {
+  if (!guardian || !player || !guardian.childIds.includes(playerId) || !player.guardianIds.includes(guardianId)) {
+    return { allowed: false, reason: "relationship_unverified" };
+  }
+  if (!relationship || relationship.verificationStatus !== "verified") {
+    return {
+      allowed: false,
+      reason: relationship?.verificationStatus === "revoked" ? "relationship_revoked" : "relationship_unverified",
+    };
+  }
+  const verification = mockGuardianVerificationRepository.getAccessSnapshot(guardianId, playerId);
+  if (!verification.status) return { allowed: false, reason: "relationship_verification_pending" };
+  if (verification.status === "verification_pending" || verification.status === "submitted" || verification.status === "evidence_review") {
+    return { allowed: false, reason: "relationship_verification_pending" };
+  }
+  if (verification.status === "rejected") return { allowed: false, reason: "relationship_rejected" };
+  if (verification.status === "disputed") return { allowed: false, reason: "relationship_disputed" };
+  if (verification.status === "suspended") return { allowed: false, reason: "relationship_suspended" };
+  if (verification.status === "revoked" || verification.status === "replaced") {
+    return { allowed: false, reason: "relationship_revoked" };
+  }
+  if (verification.status !== "verified" || !verification.verifiedWithAudit) {
     return { allowed: false, reason: "relationship_unverified" };
   }
 
-  const grants = guardianConsentGrants.filter((grant) =>
-    grant.guardianId === guardianId && grant.subjectPlayerId === playerId && grant.categories.includes(category),
+  const grants = guardianConsentGrants.filter(
+    (grant) =>
+      grant.guardianId === guardianId &&
+      grant.subjectPlayerId === playerId &&
+      grant.categories.includes(category),
   );
   if (!grants.length) return { allowed: false, reason: "no_grant" };
-  const validGrants = grants.filter((grant) =>
-    grant.status === "active" && isCalendarDate(grant.effectiveFrom) &&
-    (!grant.effectiveTo || isCalendarDate(grant.effectiveTo)) && grant.effectiveFrom <= MOCK_TODAY &&
-    (!grant.effectiveTo || MOCK_TODAY <= grant.effectiveTo) &&
-    grant.purpose.trim().length > 0 && grant.grantedBy.trim().length > 0,
+  const validGrants = grants.filter(
+    (grant) =>
+      grant.status === "active" &&
+      isCalendarDate(grant.effectiveFrom) &&
+      (!grant.effectiveTo || isCalendarDate(grant.effectiveTo)) &&
+      grant.effectiveFrom <= MOCK_TODAY &&
+      (!grant.effectiveTo || MOCK_TODAY <= grant.effectiveTo) &&
+      grant.purpose.trim().length > 0 &&
+      grant.grantedBy.trim().length > 0,
   );
   if (!validGrants.length) {
     if (grants.some((grant) => grant.status === "revoked" || grant.revokedAt)) {
@@ -344,12 +516,18 @@ export function getGuardianAccessDecision(
     if (grants.some((grant) => grant.status === "suspended")) {
       return { allowed: false, reason: "grant_suspended" };
     }
-    if (grants.some((grant) => grant.effectiveTo && isCalendarDate(grant.effectiveTo) && MOCK_TODAY > grant.effectiveTo)) {
+    if (
+      grants.some(
+        (grant) =>
+          grant.effectiveTo && isCalendarDate(grant.effectiveTo) && MOCK_TODAY > grant.effectiveTo,
+      )
+    ) {
       return { allowed: false, reason: "grant_expired" };
     }
     return { allowed: false, reason: "invalid_grant" };
   }
-  if (player.guardianAccessStatus === "adult") return { allowed: false, reason: "adult_access_suspended" };
+  if (player.guardianAccessStatus === "adult")
+    return { allowed: false, reason: "adult_access_suspended" };
   if (player.guardianAccessStatus !== "minor_confirmed") {
     return { allowed: false, reason: "transition_status_unavailable" };
   }
@@ -360,9 +538,10 @@ export const listGuardianChildren = (guardianId: string) => {
   const guardian = guardians.find((item) => item.id === guardianId);
   if (!guardian) return [];
   return guardian.childIds
-    .filter((playerId) =>
-      getGuardianAccessDecision(guardian.id, playerId, "profile").allowed &&
-      getGuardianAccessDecision(guardian.id, playerId, "affiliations").allowed,
+    .filter(
+      (playerId) =>
+        getGuardianAccessDecision(guardian.id, playerId, "profile").allowed &&
+        getGuardianAccessDecision(guardian.id, playerId, "affiliations").allowed,
     )
     .map((playerId) => getPlayer(playerId))
     .filter((player): player is Player => player !== undefined)
@@ -383,32 +562,71 @@ export const assignPlayerToTeam = (playerId: string, teamId: string, actor: Work
   const player = getPlayer(playerId);
   const team = getTeam(teamId);
   if (
-    !actor || actor.subjectId !== CURRENT_USER.footballId || actor.role !== "org_admin" ||
-    actor.organizationId !== "garuda" || actor.teamId !== teamId || !team || team.orgId !== actor.organizationId
-  ) return false;
-  if (!player || !team || player.orgId !== team.orgId || player.membership !== "active" || ageCategoryFor(player.birthYear) !== team.ageCategory) return false;
+    !actor ||
+    actor.subjectId !== CURRENT_USER.footballId ||
+    actor.role !== "org_admin" ||
+    actor.organizationId !== "garuda" ||
+    actor.teamId !== teamId ||
+    !team ||
+    team.orgId !== actor.organizationId
+  )
+    return false;
+  if (
+    !player ||
+    !team ||
+    player.orgId !== team.orgId ||
+    player.membership !== "active" ||
+    ageCategoryFor(player.birthYear) !== team.ageCategory
+  )
+    return false;
   if (player.teamId === teamId) return false;
-  const organizationAffiliation = allPlayerAffiliations(playerId).find((affiliation) =>
-    affiliation.kind === "organization" && affiliation.organizationId === team.orgId && affiliation.status === "active",
+  const organizationAffiliation = allPlayerAffiliations(playerId).find(
+    (affiliation) =>
+      affiliation.kind === "organization" &&
+      affiliation.organizationId === team.orgId &&
+      affiliation.status === "active",
   );
   if (!organizationAffiliation) return false;
-  const targetTeamAffiliations = allPlayerAffiliations(playerId).filter((affiliation) =>
-    affiliation.kind === "team" && affiliation.teamId === teamId,
+  const targetTeamAffiliations = allPlayerAffiliations(playerId).filter(
+    (affiliation) => affiliation.kind === "team" && affiliation.teamId === teamId,
   );
-  if (targetTeamAffiliations.some((affiliation) =>
-    affiliation.status !== "ended" || !affiliation.effectiveTo || MOCK_TODAY <= affiliation.effectiveTo,
-  )) return false;
+  if (
+    targetTeamAffiliations.some(
+      (affiliation) =>
+        affiliation.status !== "ended" ||
+        !affiliation.effectiveTo ||
+        MOCK_TODAY <= affiliation.effectiveTo,
+    )
+  )
+    return false;
   const currentTeamAffiliation = player.teamId
-    ? allPlayerAffiliations(playerId).find((affiliation) =>
-        affiliation.kind === "team" && affiliation.teamId === player.teamId && affiliation.status !== "ended",
+    ? allPlayerAffiliations(playerId).find(
+        (affiliation) =>
+          affiliation.kind === "team" &&
+          affiliation.teamId === player.teamId &&
+          affiliation.status !== "ended",
       )
     : undefined;
-  if (currentTeamAffiliation?.effectiveFrom && MOCK_TODAY < currentTeamAffiliation.effectiveFrom) return false;
-  const takenNumbers = new Set(listPlayers({ teamId }).map((member) => member.jersey).filter((number): number is number => number !== undefined));
+  if (currentTeamAffiliation?.effectiveFrom && MOCK_TODAY < currentTeamAffiliation.effectiveFrom)
+    return false;
+  const takenNumbers = new Set(
+    listPlayers({ teamId })
+      .map((member) => member.jersey)
+      .filter((number): number is number => number !== undefined),
+  );
   let jersey = 1;
   while (takenNumbers.has(jersey) && jersey <= 99) jersey++;
   if (jersey > 99) return false;
-  if (currentTeamAffiliation && !endPlayerAffiliation(playerId, currentTeamAffiliation.id, MOCK_TODAY, "Reassigned to another team").ok) return false;
+  if (
+    currentTeamAffiliation &&
+    !endPlayerAffiliation(
+      playerId,
+      currentTeamAffiliation.id,
+      MOCK_TODAY,
+      "Reassigned to another team",
+    ).ok
+  )
+    return false;
   const addedAffiliation = addPlayerAffiliation({
     playerId,
     organizationId: team.orgId,
@@ -428,28 +646,46 @@ export const removePlayerFromTeam = (playerId: string, teamId: string, actor: Wo
   const player = getPlayer(playerId);
   const team = getTeam(teamId);
   if (
-    !actor || actor.subjectId !== CURRENT_USER.footballId || actor.role !== "org_admin" ||
-    actor.organizationId !== "garuda" || actor.teamId !== teamId || !team || team.orgId !== actor.organizationId ||
-    !player || player.orgId !== actor.organizationId || player.teamId !== teamId
-  ) return false;
-  const affiliation = allPlayerAffiliations(playerId).find((item) =>
-    item.kind === "team" && item.teamId === teamId && item.status !== "ended",
+    !actor ||
+    actor.subjectId !== CURRENT_USER.footballId ||
+    actor.role !== "org_admin" ||
+    actor.organizationId !== "garuda" ||
+    actor.teamId !== teamId ||
+    !team ||
+    team.orgId !== actor.organizationId ||
+    !player ||
+    player.orgId !== actor.organizationId ||
+    player.teamId !== teamId
+  )
+    return false;
+  const affiliation = allPlayerAffiliations(playerId).find(
+    (item) => item.kind === "team" && item.teamId === teamId && item.status !== "ended",
   );
-  return affiliation ? endPlayerAffiliation(playerId, affiliation.id, MOCK_TODAY, "Removed from team").ok : false;
+  return affiliation
+    ? endPlayerAffiliation(playerId, affiliation.id, MOCK_TODAY, "Removed from team").ok
+    : false;
 };
 export const listCompetitions = () => competitions;
-export const listMatches = (filter?: { competitionId?: string | undefined; teamId?: string | undefined; categoryId?: string | undefined }) =>
+export const listMatches = (filter?: {
+  competitionId?: string | undefined;
+  teamId?: string | undefined;
+  categoryId?: string | undefined;
+}) =>
   matches
-    .filter((m) =>
-      (!filter?.competitionId || m.competitionId === filter.competitionId) &&
-      (!filter?.categoryId || m.categoryId === filter.categoryId) &&
-      (!filter?.teamId || m.homeId === filter.teamId || m.awayId === filter.teamId))
+    .filter(
+      (m) =>
+        (!filter?.competitionId || m.competitionId === filter.competitionId) &&
+        (!filter?.categoryId || m.categoryId === filter.categoryId) &&
+        (!filter?.teamId || m.homeId === filter.teamId || m.awayId === filter.teamId),
+    )
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 
 export const upcomingMatches = (teamId?: string) =>
   listMatches({ teamId }).filter((m) => m.status === "scheduled" || m.status === "live");
 export const recentMatches = (teamId?: string) =>
-  listMatches({ teamId }).filter((m) => m.status === "completed").reverse();
+  listMatches({ teamId })
+    .filter((m) => m.status === "completed")
+    .reverse();
 
 export const listSchedule = (teamIds?: string[]) =>
   schedule
@@ -459,31 +695,45 @@ export const listSchedule = (teamIds?: string[]) =>
 export const listTodaySchedule = (teamIds?: string[]) =>
   listSchedule(teamIds).filter((item) => item.date === MOCK_TODAY);
 
-export const listNotifications = (role: string) => notifications.filter((n) => n.roles.includes(role));
+export const listNotifications = (role: string) =>
+  notifications.filter((n) => n.roles.includes(role));
 
 export function listPlayerJourney(
   playerId: string,
-  options: { from?: string | undefined; to?: string | undefined; sourceDomain?: JourneySourceDomain | undefined } = {},
+  options: {
+    from?: string | undefined;
+    to?: string | undefined;
+    sourceDomain?: JourneySourceDomain | undefined;
+  } = {},
 ): JourneyEvent[] {
   if (!getPlayer(playerId)) return [];
   return [...(journeys[playerId] ?? []), ...(journeyUpdates.get(playerId) ?? [])]
-    .filter((event) =>
-      isCalendarDate(event.date) &&
-      event.id.trim().length > 0 &&
-      event.title.trim().length > 0 &&
-      (!event.provenance || event.provenance.sourceRecordId.trim().length > 0),
+    .filter(
+      (event) =>
+        isCalendarDate(event.date) &&
+        event.id.trim().length > 0 &&
+        event.title.trim().length > 0 &&
+        (!event.provenance || event.provenance.sourceRecordId.trim().length > 0),
     )
     .filter((event) => !options.from || event.date >= options.from)
     .filter((event) => !options.to || event.date <= options.to)
-    .filter((event) => !options.sourceDomain || event.provenance?.sourceDomain === options.sourceDomain)
-    .map((event) => ({ ...event, provenance: event.provenance ? { ...event.provenance } : undefined }))
+    .filter(
+      (event) => !options.sourceDomain || event.provenance?.sourceDomain === options.sourceDomain,
+    )
+    .map((event) => ({
+      ...event,
+      provenance: event.provenance ? { ...event.provenance } : undefined,
+    }))
     .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 }
 
 export interface PlayerAccessProjection {
   player: Player;
-  scope: { kind: "player" } | { kind: "guardian"; guardianId: string } |
-    { kind: "organization"; organizationId: string } | { kind: "team"; teamId: string };
+  scope:
+    | { kind: "player" }
+    | { kind: "guardian"; guardianId: string }
+    | { kind: "organization"; organizationId: string }
+    | { kind: "team"; teamId: string };
   affiliations: PlayerAffiliation[];
   journey: JourneyEvent[];
   permissions: {
@@ -498,17 +748,33 @@ export interface PlayerAccessProjection {
 
 export type PlayerAccessResult =
   | { ok: true; access: PlayerAccessProjection }
-  | { ok: false; reason: "player_not_found" | "forbidden" | "scope_unavailable" | Extract<GuardianAccessDecision, { allowed: false }>["reason"] };
+  | {
+      ok: false;
+      reason:
+        | "player_not_found"
+        | "forbidden"
+        | "scope_unavailable"
+        | Extract<GuardianAccessDecision, { allowed: false }>["reason"];
+    };
 
 function normalizedActorName(name: string) {
-  return name.trim().replace(/^coach\s+/i, "").toLowerCase();
+  return name
+    .trim()
+    .replace(/^coach\s+/i, "")
+    .toLowerCase();
 }
 
 function assignedTeamIdsForCurrentCoach() {
   const coachName = normalizedActorName(CURRENT_USER.name);
-  return new Set(teams.filter((team) =>
-    [team.coach, team.assistant].some((name) => name && normalizedActorName(name) === coachName),
-  ).map((team) => team.id));
+  return new Set(
+    teams
+      .filter((team) =>
+        [team.coach, team.assistant].some(
+          (name) => name && normalizedActorName(name) === coachName,
+        ),
+      )
+      .map((team) => team.id),
+  );
 }
 
 function journeyForCoach(playerId: string, teamId: string) {
@@ -516,44 +782,64 @@ function journeyForCoach(playerId: string, teamId: string) {
   return listPlayerJourney(playerId).filter((event) => {
     const provenance = event.provenance;
     if (!provenance) return false;
-    const sourceTeamId = provenance.sourceTeamId ?? affiliations.find((affiliation) =>
-      affiliation.id === provenance.sourceRecordId && affiliation.kind === "team",
-    )?.teamId;
+    const sourceTeamId =
+      provenance.sourceTeamId ??
+      affiliations.find(
+        (affiliation) =>
+          affiliation.id === provenance.sourceRecordId && affiliation.kind === "team",
+      )?.teamId;
     return sourceTeamId === teamId;
   });
 }
 
 function journeyForOrganization(playerId: string, organizationId: string) {
-  return listPlayerJourney(playerId).filter((event) =>
-    event.provenance?.sourceOrganizationId === organizationId ||
-    (!event.provenance?.sourceOrganizationId && event.provenance?.sourceDomain === "player_identity"),
+  return listPlayerJourney(playerId).filter(
+    (event) =>
+      event.provenance?.sourceOrganizationId === organizationId ||
+      (!event.provenance?.sourceOrganizationId &&
+        event.provenance?.sourceDomain === "player_identity"),
   );
 }
 
 function guardianJourneyCategory(event: JourneyEvent): GuardianDataCategory | undefined {
   switch (event.provenance?.sourceDomain) {
-    case "player_identity": return "profile";
+    case "player_identity":
+      return "profile";
     case "player_affiliation":
-    case "team_affiliation": return "affiliations";
-    case "match": return "matches";
-    case "competition": return "competitions";
-    case "achievement": return "achievements";
-    case "training_session": return "schedule";
-    case "attendance_record": return "attendance";
-    case "development_assessment": return "development_assessments";
-    case "coach_observation": return "coach_observations";
+    case "team_affiliation":
+      return "affiliations";
+    case "match":
+      return "matches";
+    case "competition":
+      return "competitions";
+    case "achievement":
+      return "achievements";
+    case "training_session":
+      return "schedule";
+    case "attendance_record":
+      return "attendance";
+    case "development_assessment":
+      return "development_assessments";
+    case "coach_observation":
+      return "coach_observations";
     default:
       if (event.type === "identity" || event.type === "verification") return "profile";
-      if (event.type === "join" || event.type === "leave" || event.type === "team") return "affiliations";
+      if (event.type === "join" || event.type === "leave" || event.type === "team")
+        return "affiliations";
       if (event.type === "competition") return "competitions";
       if (event.type === "achievement") return "achievements";
       return undefined;
   }
 }
 
-export function getPlayerAccessForActor(playerId: string, actor: WorkspaceActor): PlayerAccessResult {
-  if (!actor || actor.subjectId !== CURRENT_USER.footballId) return { ok: false, reason: "forbidden" };
-  if (!players.some((player) => player.id === playerId)) return { ok: false, reason: "player_not_found" };
+export function getPlayerAccessForActor(
+  playerId: string,
+  actor: WorkspaceActor,
+): PlayerAccessResult {
+  if (!actor || actor.subjectId !== CURRENT_USER.footballId)
+    return { ok: false, reason: "forbidden" };
+  if (!players.some((player) => player.id === playerId))
+    return { ok: false, reason: "player_not_found" };
 
   let scope: PlayerAccessProjection["scope"];
   let affiliations: PlayerAffiliation[];
@@ -571,7 +857,7 @@ export function getPlayerAccessForActor(playerId: string, actor: WorkspaceActor)
       canViewPlayerStats: true,
       canViewSchedule: true,
       canViewAchievements: true,
-      canViewDocuments: true,
+      canViewDocuments: false,
     };
   } else if (actor.role === "parent") {
     const guardianId = getCurrentGuardianId();
@@ -581,10 +867,14 @@ export function getPlayerAccessForActor(playerId: string, actor: WorkspaceActor)
       if (!decision.allowed) return { ok: false, reason: decision.reason };
     }
     scope = { kind: "guardian", guardianId };
-    affiliations = listPlayerAffiliations(playerId).filter((affiliation) => affiliation.status === "active");
+    affiliations = listPlayerAffiliations(playerId).filter(
+      (affiliation) => affiliation.status === "active",
+    );
     journey = listPlayerJourney(playerId).filter((event) => {
       const category = guardianJourneyCategory(event);
-      return category !== undefined && getGuardianAccessDecision(guardianId, playerId, category).allowed;
+      return (
+        category !== undefined && getGuardianAccessDecision(guardianId, playerId, category).allowed
+      );
     });
     permissions = {
       canViewDevelopment: false,
@@ -596,14 +886,19 @@ export function getPlayerAccessForActor(playerId: string, actor: WorkspaceActor)
     };
   } else if (actor.role === "coach") {
     const assignedTeamIds = assignedTeamIdsForCurrentCoach();
-    const activeTeamAffiliation = allPlayerAffiliations(playerId).find((affiliation) =>
-      affiliation.kind === "team" && affiliation.status === "active" &&
-      Boolean(affiliation.teamId && assignedTeamIds.has(affiliation.teamId)),
+    const activeTeamAffiliation = allPlayerAffiliations(playerId).find(
+      (affiliation) =>
+        affiliation.kind === "team" &&
+        affiliation.status === "active" &&
+        Boolean(affiliation.teamId && assignedTeamIds.has(affiliation.teamId)),
     );
     if (!activeTeamAffiliation?.teamId) return { ok: false, reason: "forbidden" };
     scope = { kind: "team", teamId: activeTeamAffiliation.teamId };
-    affiliations = listPlayerAffiliations(playerId).filter((affiliation) =>
-      affiliation.kind === "team" && affiliation.status === "active" && affiliation.teamId === activeTeamAffiliation.teamId,
+    affiliations = listPlayerAffiliations(playerId).filter(
+      (affiliation) =>
+        affiliation.kind === "team" &&
+        affiliation.status === "active" &&
+        affiliation.teamId === activeTeamAffiliation.teamId,
     );
     journey = journeyForCoach(playerId, activeTeamAffiliation.teamId);
     permissions = {
@@ -617,13 +912,17 @@ export function getPlayerAccessForActor(playerId: string, actor: WorkspaceActor)
   } else if (actor.role === "org_admin") {
     const organizationId = actor.organizationId;
     if (organizationId !== "garuda") return { ok: false, reason: "scope_unavailable" };
-    const activeOrganizationAffiliation = allPlayerAffiliations(playerId).find((affiliation) =>
-      affiliation.kind === "organization" && affiliation.organizationId === organizationId && affiliation.status !== "ended",
+    const activeOrganizationAffiliation = allPlayerAffiliations(playerId).find(
+      (affiliation) =>
+        affiliation.kind === "organization" &&
+        affiliation.organizationId === organizationId &&
+        affiliation.status !== "ended",
     );
     if (!activeOrganizationAffiliation) return { ok: false, reason: "forbidden" };
     scope = { kind: "organization", organizationId };
-    affiliations = listPlayerAffiliations(playerId).filter((affiliation) =>
-      affiliation.organizationId === organizationId && affiliation.status !== "ended",
+    affiliations = listPlayerAffiliations(playerId).filter(
+      (affiliation) =>
+        affiliation.organizationId === organizationId && affiliation.status !== "ended",
     );
     journey = journeyForOrganization(playerId, organizationId);
     permissions = {
@@ -632,7 +931,7 @@ export function getPlayerAccessForActor(playerId: string, actor: WorkspaceActor)
       canViewPlayerStats: false,
       canViewSchedule: false,
       canViewAchievements: false,
-      canViewDocuments: true,
+      canViewDocuments: false,
     };
   } else {
     return { ok: false, reason: "forbidden" };
@@ -654,22 +953,26 @@ export const getMemberships = (playerId: string) => {
       role: organizationAffiliation.role,
       from: organizationAffiliation.effectiveFrom,
       to: organizationAffiliation.effectiveTo,
-      status: organizationAffiliation.status === "ended" ? "completed" : organizationAffiliation.status,
+      status:
+        organizationAffiliation.status === "ended" ? "completed" : organizationAffiliation.status,
       teams: [
         ...(organizationAffiliation.legacyTeamNames ?? []),
         ...teamAffiliations
-          .filter((teamAffiliation) => teamAffiliation.organizationAffiliationId === organizationAffiliation.id)
+          .filter(
+            (teamAffiliation) =>
+              teamAffiliation.organizationAffiliationId === organizationAffiliation.id,
+          )
           .map((teamAffiliation) => getTeam(teamAffiliation.teamId)?.name)
           .filter((name): name is string => name !== undefined),
       ],
     }));
 };
 export const getAchievements = (playerId: string) => achievements[playerId] ?? [];
-export function getDocuments(playerId: string, actor: WorkspaceActor): PlayerDocument[] | undefined {
-  if (!actor || actor.subjectId !== CURRENT_USER.footballId) return undefined;
-  const access = getPlayerAccessForActor(playerId, actor);
-  if (!access.ok || !access.access.permissions.canViewDocuments) return undefined;
-  return documents[playerId] ?? [];
+export function getDocuments(
+  _playerId: string,
+  _actor: WorkspaceActor,
+): PlayerDocument[] | undefined {
+  return undefined;
 }
 export const listChildRegistrations = (childId?: string) =>
   childRegistrations
@@ -681,7 +984,14 @@ export const listChildPayments = (childId?: string) =>
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 
 export interface StandingRow {
-  teamId: string; p: number; w: number; d: number; l: number; gf: number; ga: number; pts: number;
+  teamId: string;
+  p: number;
+  w: number;
+  d: number;
+  l: number;
+  gf: number;
+  ga: number;
+  pts: number;
 }
 
 /** Computes group standings from completed matches. */
@@ -694,12 +1004,28 @@ export function computeStandings(teamIds: string[], source: Match[]): StandingRo
     const h = rows.get(m.homeId);
     const a = rows.get(m.awayId);
     if (!h || !a) continue;
-    h.p++; a.p++;
-    h.gf += m.score.home; h.ga += m.score.away;
-    a.gf += m.score.away; a.ga += m.score.home;
-    if (m.score.home > m.score.away) { h.w++; a.l++; h.pts += 3; }
-    else if (m.score.home < m.score.away) { a.w++; h.l++; a.pts += 3; }
-    else { h.d++; a.d++; h.pts++; a.pts++; }
+    h.p++;
+    a.p++;
+    h.gf += m.score.home;
+    h.ga += m.score.away;
+    a.gf += m.score.away;
+    a.ga += m.score.home;
+    if (m.score.home > m.score.away) {
+      h.w++;
+      a.l++;
+      h.pts += 3;
+    } else if (m.score.home < m.score.away) {
+      a.w++;
+      h.l++;
+      a.pts += 3;
+    } else {
+      h.d++;
+      a.d++;
+      h.pts++;
+      a.pts++;
+    }
   }
-  return [...rows.values()].sort((x, y) => y.pts - x.pts || (y.gf - y.ga) - (x.gf - x.ga) || y.gf - x.gf);
+  return [...rows.values()].sort(
+    (x, y) => y.pts - x.pts || y.gf - y.ga - (x.gf - x.ga) || y.gf - x.gf,
+  );
 }

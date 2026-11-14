@@ -14,6 +14,8 @@ Under DECISION-002 (`APPROVED`), adult test accounts may be used for account/aut
 
 Real child data remains out of scope until safeguards have been designed, implemented, independently reviewed, and tested, with every release gate in [phase-0-readiness-checklist.md](phase-0-readiness-checklist.md) approved. No legal age threshold is inferred.
 
+These are policy controls, not evidence of technical enforcement. The current application uses synthetic fixture data and prototype client-side access checks; no database schema, RLS policy, or persistent domain-data path is present in the repository. Do not enter real child data into the application or its test fixtures.
+
 ## Classification matrix
 
 | Class | Examples | Default visibility | Authorized roles / scope | Consent/access condition | Retention status | Indexing | Export | Analytics |

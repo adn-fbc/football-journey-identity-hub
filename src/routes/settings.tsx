@@ -13,7 +13,7 @@ import { FootballIdTag } from "@/components/ds/football-id";
 import { PersonAvatar } from "@/components/ds/avatars";
 import { PageTabs, PageTabsContent, PageTabsList, PageTabsTrigger } from "@/components/ds/page-tabs";
 import { ROLES } from "@/config/roles";
-import { CURRENT_USER } from "@/data/mock";
+import { getCurrentUser } from "@/data/repository";
 import { useRole } from "@/lib/role-context";
 import { pageHead } from "@/lib/seo";
 
@@ -24,6 +24,7 @@ export const Route = createFileRoute("/settings")({
 
 function SettingsPage() {
   const { role } = useRole();
+  const currentUser = getCurrentUser();
   return (
     <div className="space-y-6">
       <PageHeader title="Settings" description="One account for every role you hold in football." />
@@ -37,15 +38,15 @@ function SettingsPage() {
         <PageTabsContent value="account">
           <Section title="Profile" className="max-w-2xl">
             <div className="flex items-center gap-4">
-              <PersonAvatar name={CURRENT_USER.name} size="lg" />
+              <PersonAvatar name={currentUser.name} size="lg" />
               <div>
-                <div className="text-h3">{CURRENT_USER.name}</div>
-                <FootballIdTag id={CURRENT_USER.footballId} className="mt-1" />
+                <div className="text-h3">{currentUser.name}</div>
+                <FootballIdTag id={currentUser.footballId} className="mt-1" />
               </div>
             </div>
             <form className="mt-6 grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); toast.success("Profile saved"); }}>
-              <div className="space-y-1.5"><Label htmlFor="name">Full name</Label><Input id="name" defaultValue={CURRENT_USER.name} /></div>
-              <div className="space-y-1.5"><Label htmlFor="email">Email</Label><Input id="email" type="email" defaultValue={CURRENT_USER.email} /></div>
+              <div className="space-y-1.5"><Label htmlFor="name">Full name</Label><Input id="name" defaultValue={currentUser.name} /></div>
+              <div className="space-y-1.5"><Label htmlFor="email">Email</Label><Input id="email" type="email" defaultValue={currentUser.email} /></div>
               <div className="space-y-1.5">
                 <Label>Language</Label>
                 <Select defaultValue="id"><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="id">Bahasa Indonesia</SelectItem><SelectItem value="en">English</SelectItem></SelectContent></Select>

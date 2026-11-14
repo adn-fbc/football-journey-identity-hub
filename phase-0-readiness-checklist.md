@@ -4,7 +4,7 @@
 
 ## Provider readiness
 
-- [x] Repository dependency/source scan found no Supabase SDK, schema, migration, or configured Auth provider.
+- [x] Repository scan found the Supabase SDK and generated client/auth scaffolds, plus `supabase/config.toml` with a project reference. No application callsites, registered Supabase auth middleware, schema, or migrations were found; remote connection state remains unverified.
 - [x] `AGENTS.md` confirms Lovable manages database changes; manual `supabase/migrations/` and `drizzle/` edits are prohibited.
 - [x] `.lovable/project.json` contains only a template/revision identifier, not a backend/project ID.
 - [x] **Owner-confirmed:** A Lovable project exists and is connected to GitHub.
@@ -29,7 +29,7 @@
 
 ## Authentication readiness
 
-- [x] Current onboarding is a local preview; no real authentication/session management is present.
+- [x] Identity onboarding remains a local preview. The Supabase client has session-storage support and a claims-checking middleware scaffold exists, but no sign-in lifecycle or protected domain server-function path is wired; active role remains client-side presentation state.
 - [x] Current role context is client-side presentation state, not identity proof.
 - [x] Under DECISION-002 (`APPROVED`), use adult test accounts only for account/authentication testing; do not use a child's real account or credentials.
 - [ ] **`OWNER_DECISION_REQUIRED`:** Select provider-owned account lifecycle: registration, login, logout, session expiry/revocation, password recovery, email/phone verification, MFA/step-up needs and support recovery.
@@ -64,7 +64,7 @@
 
 ## Database workflow readiness
 
-- [x] No schema/migrations exist in this workspace inventory.
+- [x] No database schema or migration files exist in this workspace inventory; `supabase/config.toml` is configuration metadata, not a schema or migration.
 - [x] `AGENTS.md` requires Lovable-managed DB work; do not hand-edit or execute migrations through repository tools.
 - [ ] **`OWNER_DECISION_REQUIRED`:** Confirm provider and designated schema owner; identify the approved Lovable workflow and how schema/migration/type generation is reviewed and recorded.
 - [ ] Resolve `player_affiliations` versus `team_members` and date-containment invariants without changing ADR-10 or the Phase 1 specification silently.

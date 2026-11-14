@@ -15,7 +15,7 @@ import {
   ASSOCIATION_NAME, ASSOCIATION_OFFICIAL, ORGANIZER_COMPETITION_IDS, competitionDates, competitionName, listAuditLog,
   listRegistrations, listSanctionRequests, organizationName, type AuditEntry, type OrgRegistration, type SanctionRequest,
 } from "@/data/association-repository";
-import { MOCK_TODAY } from "@/data/mock";
+import { getReferenceDate } from "@/data/repository";
 import { getAssociationView, MANAGED_ORGANIZATION_ID } from "@/lib/association-access";
 import { fmtDate } from "@/lib/format";
 import { useRole } from "@/lib/role-context";
@@ -26,7 +26,7 @@ import {
 } from "./association-model";
 
 /** Prototype "now": the mock calendar date with the real clock time. */
-const nowStamp = () => `${MOCK_TODAY}T${new Date().toTimeString().slice(0, 8)}`;
+const nowStamp = () => `${getReferenceDate()}T${new Date().toTimeString().slice(0, 8)}`;
 const fmtStamp = (at: string) => fmtDate(at.slice(0, 10)) + " · " + at.slice(11, 16);
 
 /** Role-aware association workspace: officials decide, organizations and organizers track their requests. */
@@ -88,7 +88,7 @@ function OfficialView({
   registrations: OrgRegistration[]; sanctions: SanctionRequest[]; audit: AuditEntry[];
   onRegistration: (r: OrgRegistration, e: AuditEntry) => void; onSanction: (r: SanctionRequest, e: AuditEntry) => void;
 }) {
-  const states = registrations.map((r) => registrationState(r, MOCK_TODAY));
+  const states = registrations.map((r) => registrationState(r, getReferenceDate()));
   const pendingRegs = registrations.filter((r) => r.decision === "pending");
   const pendingSanctions = sanctions.filter((s) => s.decision === "pending");
   const median = medianDaysToDecision(sanctions);
@@ -145,7 +145,7 @@ function Count({ n }: { n: number }) {
 }
 
 function RegistrationRow({ reg, onDecide }: { reg: OrgRegistration; onDecide: (r: OrgRegistration, e: AuditEntry) => void }) {
-  const state = registrationState(reg, MOCK_TODAY);
+  const state = registrationState(reg, getReferenceDate());
   const name = organizationName(reg.organizationId);
   const badge = REGISTRATION_BADGE[state];
   const met = criteriaMet(reg);
@@ -269,10 +269,10 @@ function AuditList({ entries }: { entries: AuditEntry[] }) {
 /* ------------------------------------------------------------ Organization */
 
 function OrganizationView({ registration, onRenew }: { registration: OrgRegistration; onRenew: (r: OrgRegistration) => void }) {
-  const state = registrationState(registration, MOCK_TODAY);
+  const state = registrationState(registration, getReferenceDate());
   const badge = REGISTRATION_BADGE[state];
   const name = organizationName(registration.organizationId);
-  const left = registration.validTo ? daysUntil(registration.validTo, MOCK_TODAY) : undefined;
+  const left = registration.validTo ? daysUntil(registration.validTo, getReferenceDate()) : undefined;
   const needsRenewal = state === "expiring" || state === "expired";
 
   return (

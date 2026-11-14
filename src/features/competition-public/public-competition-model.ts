@@ -6,7 +6,7 @@ import {
   getTeam,
   listMatches,
 } from "@/data/repository";
-import { MOCK_TODAY } from "@/data/mock";
+import { getReferenceDate } from "@/data/repository";
 
 export interface PublicMatchSummary {
   id: string;
@@ -85,7 +85,7 @@ export function getPublicCompetitionSnapshot(competitionId: string) {
   const upcoming = matches
     .filter(
       (match) =>
-        (match.status === "scheduled" || match.status === "live") && match.date >= MOCK_TODAY,
+        (match.status === "scheduled" || match.status === "live") && match.date >= getReferenceDate(),
     )
     .sort((left, right) => (left.date + left.time).localeCompare(right.date + right.time));
   const featuredMatch =
@@ -118,7 +118,7 @@ export function getPublicCompetitionSnapshot(competitionId: string) {
   return {
     competition,
     matches,
-    todayMatches: matches.filter((match) => match.date === MOCK_TODAY),
+    todayMatches: matches.filter((match) => match.date === getReferenceDate()),
     upcomingMatches: upcoming,
     latestResults: completed.slice(0, 3),
     featuredMatch,

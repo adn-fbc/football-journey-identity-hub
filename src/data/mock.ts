@@ -154,7 +154,7 @@ export const childPayments: ChildPayment[] = [
 
 export const journeys: Record<string, JourneyEvent[]> = {
   "p-123": [
-    { id: "j1", date: "2022-03-04", year: 2022, type: "identity", title: "Football ID created", detail: "Registered by guardian Andi Pratama. Identity verified with birth certificate.", verifiedBy: "Football ID Registry", provenance: { sourceDomain: "player_identity", sourceRecordId: "p-123", verificationStatus: "verified" } },
+    { id: "j1", date: "2022-03-04", year: 2022, type: "identity", title: "Football ID created", detail: "Registered by guardian Andi Pratama. Identity verification completed.", verifiedBy: "Football ID Registry", provenance: { sourceDomain: "player_identity", sourceRecordId: "p-123", verificationStatus: "verified" } },
     { id: "j2", date: "2022-07-16", year: 2022, type: "join", title: "Joined SSB Alpha Maros", detail: "First football school · U6 group", orgId: "alpha", verifiedBy: "SSB Alpha Maros", provenance: { sourceDomain: "player_affiliation", sourceRecordId: "p-123-org-alpha", sourceOrganizationId: "alpha" } },
     { id: "j3", date: "2024-02-10", year: 2024, type: "competition", title: "Festival Sepak Bola Usia Dini", detail: "First competition · Alpha U8 · 4 matches, 3 goals", orgId: "alpha" },
     { id: "j4", date: "2025-03-22", year: 2025, type: "competition", title: "Played in Makassar Youth Cup 2025", detail: "Alpha U10 · Quarter-finalist · 5 matches, 6 goals", orgId: "alpha" },

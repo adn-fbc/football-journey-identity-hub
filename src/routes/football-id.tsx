@@ -215,7 +215,7 @@ function FootballIdPage() {
                     : "Verification pending"}
                 </div>
                 <div className="text-muted-foreground">
-                  Birth certificate checked by Football ID Registry
+                  Identity proof checked by Football ID Registry
                 </div>
               </div>
             </div>

@@ -21,19 +21,18 @@ import { EmptyState, PermissionState } from "@/components/ds/states";
 import { ConfirmDialog } from "@/components/ds/confirm-dialog";
 import { FilterChips, SearchInput } from "@/components/ds/filter-bar";
 import { VerifiedMark } from "@/components/ds/football-id";
-import { activity } from "@/data/mock";
 import { ageCategoryFor } from "@/lib/format";
 import {
-  assignPlayerToTeam,
+  getWorkspaceActor,
   getOrganization,
   getPlayer,
   getTeam,
-  getWorkspaceActor,
+  listActivity,
   listPlayers,
   recentMatches,
-  removePlayerFromTeam,
   upcomingMatches,
 } from "@/data/repository";
+import { domainServices } from "@/data/domain-services";
 import type { Position, Team } from "@/data/types";
 import { useRole } from "@/lib/role-context";
 import { coachCanAccessTeam } from "@/lib/coach-access";
@@ -203,8 +202,13 @@ function TeamManagementPage({ team, actor }: { team: Team; actor: ReturnType<typ
                     </div>
                     <Button
                       size="sm"
-                      onClick={() => {
-                        if (assignPlayerToTeam(player.id, team.id, actor)) {
+                      onClick={async () => {
+                        const result = await domainServices.affiliations.assignToTeam({
+                          playerId: player.id,
+                          teamId: team.id,
+                          actor,
+                        });
+                        if (result.ok) {
                           setRoster(
                             listPlayers({ teamId: team.id }).sort(
                               (a, b) => (a.jersey ?? 99) - (b.jersey ?? 99),
@@ -215,8 +219,7 @@ function TeamManagementPage({ team, actor }: { team: Team; actor: ReturnType<typ
                           toast.success(`${player.name} added to ${team.name}`);
                         } else {
                           toast.error("Player could not be assigned", {
-                            description:
-                              "Check the organization relationship and membership status.",
+                            description: result.error.message,
                           });
                         }
                       }}
@@ -334,14 +337,23 @@ function TeamManagementPage({ team, actor }: { team: Team; actor: ReturnType<typ
                           description="This only removes the team assignment. The player's organization relationship and Football ID remain unchanged."
                           confirmLabel="Remove from team"
                           destructive
-                          onConfirm={() => {
-                            if (removePlayerFromTeam(p.id, team.id, actor)) {
+                          onConfirm={async () => {
+                            const result = await domainServices.affiliations.removeFromTeam({
+                              playerId: p.id,
+                              teamId: team.id,
+                              actor,
+                            });
+                            if (result.ok) {
                               setRoster(
                                 listPlayers({ teamId: team.id }).sort(
                                   (a, b) => (a.jersey ?? 99) - (b.jersey ?? 99),
                                 ),
                               );
                               toast.success(`${p.name} removed from ${team.name}`);
+                            } else {
+                              toast.error("Player could not be removed", {
+                                description: result.error.message,
+                              });
                             }
                           }}
                         />}
@@ -392,7 +404,7 @@ function TeamManagementPage({ team, actor }: { team: Team; actor: ReturnType<typ
           </Section>
           <Section title="Recent activity">
             <ol className="space-y-3 text-small">
-              {activity.slice(0, 3).map((a) => (
+              {listActivity().slice(0, 3).map((a) => (
                 <li key={a.id}>
                   <b>{a.who}</b>{" "}
                   <span className="text-muted-foreground">

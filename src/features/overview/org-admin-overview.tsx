@@ -9,8 +9,7 @@ import { StatusBadge } from "@/components/ds/status-badge";
 import { PersonAvatar } from "@/components/ds/avatars";
 import { ScheduleRow } from "@/components/ds/schedule-row";
 import { MatchRow } from "@/components/ds/match-card";
-import { activity } from "@/data/mock";
-import { getOrganization, getTeam, listPlayers, listSchedule, upcomingMatches } from "@/data/repository";
+import { getOrganization, getTeam, listActivity, listPlayers, listSchedule, upcomingMatches } from "@/data/repository";
 
 const ORG_ID = "garuda";
 
@@ -110,7 +109,7 @@ export function OrgAdminOverview() {
 
           <Section title="Recent activity">
             <ol className="space-y-4">
-              {activity.map((a) => (
+              {listActivity().map((a) => (
                 <li key={a.id} className="flex gap-3">
                   <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary/60" />
                   <div className="text-small">

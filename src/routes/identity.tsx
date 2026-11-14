@@ -6,7 +6,7 @@ export const Route = createFileRoute("/identity")({
   head: () =>
     pageHead(
       "Identity setup",
-      "Create a Football ID preview and select the roles that belong to one person.",
+      "Preview identity setup with synthetic adult data. No account or Football ID is created.",
     ),
   component: IdentityRoute,
 });

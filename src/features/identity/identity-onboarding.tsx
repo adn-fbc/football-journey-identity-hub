@@ -1,75 +1,67 @@
 import { useState, type FormEvent } from "react";
-import { BadgeCheck, Fingerprint, LockKeyhole, ShieldCheck } from "lucide-react";
+import { Fingerprint, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { PageHeader } from "@/components/ds/page-header";
 import { Section } from "@/components/ds/section";
-import { FootballIdTag } from "@/components/ds/football-id";
 import { PersonAvatar } from "@/components/ds/avatars";
-import { JourneyTimeline } from "@/components/ds/journey-timeline";
-import { useRole } from "@/lib/role-context";
-import type { JourneyEvent } from "@/data/types";
 import type { RoleId } from "@/config/roles";
 import { FootballRoleList, IdentityRolePicker } from "./identity-roles";
+import {
+  SIGN_IN_UNAVAILABLE_MESSAGE,
+  SYNTHETIC_ADULT_TEST_PLAYER,
+  validatePreviewRoles,
+  validateSyntheticAdultTestEmail,
+  type OnboardingValidationError,
+} from "./identity-onboarding-model";
 
-const STEPS = ["Welcome", "Account", "Identity", "Roles", "Profile", "Football ID"] as const;
+const STEPS = [
+  "Welcome",
+  "Account registration",
+  "Player identity",
+  "Roles",
+  "Profile",
+  "Preview status",
+] as const;
 
 export function IdentityOnboarding() {
-  const { setRole } = useRole();
   const [step, setStep] = useState(0);
   const [accountMode, setAccountMode] = useState<"signup" | "signin">("signup");
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [fullName, setFullName] = useState("");
-  const [birthYear, setBirthYear] = useState("");
-  const [displayName, setDisplayName] = useState("");
   const [roles, setRoles] = useState<RoleId[]>(["player"]);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<OnboardingValidationError | { message: string }>();
 
   const continueFlow = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setError("");
+    setError(undefined);
 
     if (step === 1) {
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        setError("Enter an email address to continue.");
+      const emailError = validateSyntheticAdultTestEmail(email);
+      if (emailError) {
+        setError(emailError);
         return;
       }
-      if (password.length < 8) {
-        setError("Use at least 8 characters for this demo step.");
-        return;
-      }
-      setPassword("");
-    }
-
-    if (step === 2) {
-      const year = Number(birthYear);
-      if (
-        !fullName.trim() ||
-        !Number.isInteger(year) ||
-        year < 1900 ||
-        year > new Date().getFullYear()
-      ) {
-        setError("Enter your name and a valid birth year.");
+      setEmail("");
+      if (accountMode === "signin") {
+        setError({ message: SIGN_IN_UNAVAILABLE_MESSAGE });
         return;
       }
     }
 
-    if (step === 3 && !roles.length) {
-      setError("Choose at least one role. You can add more later.");
-      return;
-    }
-
-    if (step === 4) {
-      setRole(roles[0]!);
+    if (step === 3) {
+      const rolesError = validatePreviewRoles(roles);
+      if (rolesError) {
+        setError(rolesError);
+        return;
+      }
     }
     setStep((current) => Math.min(current + 1, STEPS.length - 1));
   };
 
   const goBack = () => {
-    setError("");
+    setError(undefined);
     setStep((current) => Math.max(current - 1, 0));
   };
 
@@ -77,31 +69,16 @@ export function IdentityOnboarding() {
     setStep(0);
     setAccountMode("signup");
     setEmail("");
-    setPassword("");
-    setFullName("");
-    setBirthYear("");
-    setDisplayName("");
     setRoles(["player"]);
-    setError("");
-  };
-
-  const footballId = `IDN-FB-${birthYear}-000999`;
-  const profileName = displayName.trim() || fullName.trim();
-  const previewEvent: JourneyEvent = {
-    id: "identity-preview",
-    date: new Date().toISOString().slice(0, 10),
-    year: new Date().getFullYear(),
-    type: "identity",
-    title: "Football ID preview created",
-    detail: "This is a local prototype preview, not a registry record.",
+    setError(undefined);
   };
 
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="One identity · many roles"
-        title={step === STEPS.length - 1 ? "Your Football ID profile" : "Set up your Football ID"}
-        description="A single identity that stays yours as your football journey grows."
+        eyebrow="Identity preview"
+        title="Identity setup preview"
+        description="Preview account and player identity states. This flow creates no account or Football ID."
       />
 
       {step < STEPS.length - 1 ? (
@@ -128,7 +105,11 @@ export function IdentityOnboarding() {
             </div>
           )}
 
-          <form onSubmit={continueFlow} className="space-y-5">
+          <form
+            aria-label="Account registration preview"
+            onSubmit={continueFlow}
+            className="space-y-5"
+          >
             {step === 0 && (
               <div className="max-w-2xl space-y-4">
                 <div className="grid size-12 place-items-center rounded-xl bg-ink text-signal">
@@ -136,14 +117,14 @@ export function IdentityOnboarding() {
                 </div>
                 <h2 className="text-h2">The player owns the journey.</h2>
                 <p className="text-body text-muted-foreground">
-                  Your Football ID belongs to you. Clubs, teams, and competitions connect through
-                  relationships that can change without taking your identity with them.
+                  Account access, a Player record, verification, and Football ID issuance are
+                  separate operations. This screen previews their states without performing them.
                 </p>
                 <div className="flex items-start gap-3 rounded-lg bg-muted/50 p-4 text-small text-muted-foreground">
                   <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" />
                   <span>
-                    Start with only the details needed to create your profile. Sensitive documents
-                    are not requested in this setup preview.
+                    Only synthetic adult test data is shown. No credentials, identity documents, or
+                    child-player registration are accepted by this preview.
                   </span>
                 </div>
               </div>
@@ -159,125 +140,103 @@ export function IdentityOnboarding() {
                   <button
                     type="button"
                     aria-pressed={accountMode === "signup"}
-                    onClick={() => setAccountMode("signup")}
+                    onClick={() => {
+                      setAccountMode("signup");
+                      setError(undefined);
+                    }}
                     className={`rounded-md px-3 py-1.5 text-small font-semibold ${accountMode === "signup" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}
                   >
-                    Sign up
+                    Create account preview
                   </button>
                   <button
                     type="button"
                     aria-pressed={accountMode === "signin"}
-                    onClick={() => setAccountMode("signin")}
+                    onClick={() => {
+                      setAccountMode("signin");
+                      setError(undefined);
+                    }}
                     className={`rounded-md px-3 py-1.5 text-small font-semibold ${accountMode === "signin" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}
                   >
                     Sign in
                   </button>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="identity-email">Email</Label>
+                  <Label htmlFor="identity-email">Synthetic adult test email</Label>
                   <Input
                     id="identity-email"
                     type="email"
-                    autoComplete="email"
+                    autoComplete="off"
                     required
                     value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    placeholder="you@example.com"
+                    aria-invalid={error?.field === "email"}
+                    aria-describedby={
+                      error?.field === "email"
+                        ? "account-preview-note onboarding-error"
+                        : "account-preview-note"
+                    }
+                    onChange={(event) => {
+                      setEmail(event.target.value);
+                      setError(undefined);
+                    }}
+                    placeholder="adult.test@example.invalid"
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="identity-password">Password</Label>
-                  <Input
-                    id="identity-password"
-                    type="password"
-                    autoComplete={accountMode === "signup" ? "new-password" : "current-password"}
-                    required
-                    minLength={8}
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                  />
-                </div>
-                <p className="flex items-start gap-2 text-small text-muted-foreground">
-                  <LockKeyhole className="mt-0.5 size-3.5 shrink-0" />
-                  Demo only. Do not enter a real password; credentials are not transmitted or saved.
+                <p id="account-preview-note" className="text-small text-muted-foreground">
+                  No Auth provider is connected. No account is registered or linked, and no password
+                  is requested or stored. Sign-in cannot check an existing account.
                 </p>
               </div>
             )}
 
             {step === 2 && (
-              <div className="max-w-md space-y-5">
-                <div className="space-y-2">
-                  <Label htmlFor="identity-name">Full name</Label>
-                  <Input
-                    id="identity-name"
-                    autoComplete="name"
-                    required
-                    value={fullName}
-                    onChange={(event) => setFullName(event.target.value)}
-                    placeholder="Your name"
-                  />
+              <div className="max-w-lg space-y-4" aria-label="Synthetic Player identity preview">
+                <div className="flex items-center gap-4">
+                  <PersonAvatar name={SYNTHETIC_ADULT_TEST_PLAYER.name} size="lg" />
+                  <div className="min-w-0">
+                    <h2 className="text-h2">{SYNTHETIC_ADULT_TEST_PLAYER.name}</h2>
+                    <p className="text-small text-muted-foreground">
+                      Birth year {SYNTHETIC_ADULT_TEST_PLAYER.birthYear} · synthetic adult fixture
+                    </p>
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="identity-birth-year">Birth year</Label>
-                  <Input
-                    id="identity-birth-year"
-                    type="number"
-                    inputMode="numeric"
-                    min="1900"
-                    max={new Date().getFullYear()}
-                    required
-                    value={birthYear}
-                    onChange={(event) => setBirthYear(event.target.value)}
-                    placeholder="2016"
-                  />
-                  <p className="text-small text-muted-foreground">
-                    Only the year is requested here. No full birth date or identity documents.
-                  </p>
-                </div>
+                <p className="text-small text-muted-foreground">
+                  This is a fixed preview fixture. No Player record is created, and no child
+                  identity or personal data can be entered here.
+                </p>
               </div>
             )}
 
             {step === 3 && (
               <div className="space-y-4">
                 <p className="text-small text-muted-foreground">
-                  Choose every role that applies to this person. Roles share one identity; they do
-                  not create separate accounts.
+                  Choose roles for display in this preview only. No account role or access grant is
+                  assigned.
                 </p>
                 <IdentityRolePicker value={roles} onChange={setRoles} />
               </div>
             )}
 
             {step === 4 && (
-              <div className="max-w-lg space-y-5">
-                <div className="space-y-2">
-                  <Label htmlFor="identity-display-name">
-                    Preferred name{" "}
-                    <span className="font-normal text-muted-foreground">(optional)</span>
-                  </Label>
-                  <Input
-                    id="identity-display-name"
-                    autoComplete="nickname"
-                    value={displayName}
-                    onChange={(event) => setDisplayName(event.target.value)}
-                    placeholder={fullName || "How should we address you?"}
-                  />
-                </div>
+              <div className="max-w-lg space-y-4">
+                <h2 className="text-h2">{SYNTHETIC_ADULT_TEST_PLAYER.name}</h2>
+                <p className="text-small text-muted-foreground">
+                  Synthetic profile preview only. No profile fields are saved.
+                </p>
                 <div>
-                  <div className="mb-2 text-label text-muted-foreground">
-                    Selected football roles
-                  </div>
+                  <div className="mb-2 text-label text-muted-foreground">Preview roles</div>
                   <FootballRoleList roles={roles} />
                 </div>
-                <p className="text-small text-muted-foreground">
-                  You can complete other profile details later. Contact details and documents are
-                  kept out of the Football ID profile preview.
-                </p>
               </div>
             )}
 
             {error && (
-              <p role="alert" className="text-small font-medium text-destructive">
-                {error}
+              <p
+                id="onboarding-error"
+                role="alert"
+                aria-live="polite"
+                className="text-small font-medium text-destructive"
+              >
+                {error.message}
               </p>
             )}
 
@@ -295,9 +254,11 @@ export function IdentityOnboarding() {
               >
                 {step === 0
                   ? "Get started"
-                  : step === 4
-                    ? "Create Football ID preview"
-                    : "Continue"}
+                  : step === 1 && accountMode === "signin"
+                    ? "Check sign-in status"
+                    : step === STEPS.length - 2
+                      ? "Review preview status"
+                      : "Continue"}
               </Button>
             </div>
           </form>
@@ -305,54 +266,51 @@ export function IdentityOnboarding() {
       ) : (
         <div className="space-y-6">
           <Section
-            title="Football ID preview"
-            description="This sample ID is not reserved or registered. No account or identity data was sent to a service."
+            title="Identity lifecycle status"
+            description="This is a local display fixture. No account or Player identity was created."
           >
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-              <PersonAvatar name={profileName} size="xl" />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <BadgeCheck className="size-4 text-info" />
-                  <span className="text-label text-info">Preview only</span>
+            <dl className="grid gap-3 sm:grid-cols-2">
+              {[
+                ["Account registration", "Not performed"],
+                ["Player identity creation", "Synthetic preview only; not saved"],
+                ["Football ID issuance", "Not issued"],
+                ["Identity verification", "Not started"],
+                ["Duplicate/conflict check", "Not run; no registry lookup"],
+              ].map(([label, status]) => (
+                <div key={label} className="rounded-lg border p-4">
+                  <dt className="text-label text-muted-foreground">{label}</dt>
+                  <dd className="mt-1 text-sm font-semibold">{status}</dd>
                 </div>
-                <h2 className="mt-1 truncate text-h2">{profileName}</h2>
-                <p className="mt-1 text-small text-muted-foreground">Birth year {birthYear}</p>
-                <FootballIdTag id={footballId} className="mt-3" copy={false} />
-              </div>
-            </div>
+              ))}
+            </dl>
           </Section>
 
           <div className="grid gap-6 lg:grid-cols-3">
-            <Section title="Football roles" description="One person can hold multiple roles.">
-              <FootballRoleList roles={roles} activeRole={roles[0]} />
-            </Section>
             <Section
-              title="Organization relationships"
-              description="Organizations connect to your identity; they do not own it."
+              title="Synthetic adult profile"
+              description="A fixed fixture for preview only."
             >
-              <p className="text-small text-muted-foreground">
-                No organization relationship in this preview.
-              </p>
+              <div className="flex items-center gap-3">
+                <PersonAvatar name={SYNTHETIC_ADULT_TEST_PLAYER.name} size="md" />
+                <div>
+                  <div className="text-sm font-semibold">{SYNTHETIC_ADULT_TEST_PLAYER.name}</div>
+                  <div className="text-small text-muted-foreground">
+                    Birth year {SYNTHETIC_ADULT_TEST_PLAYER.birthYear}
+                  </div>
+                </div>
+              </div>
             </Section>
-            <Section
-              title="Team relationships"
-              description="Team membership is separate from your Football ID."
-            >
-              <p className="text-small text-muted-foreground">
-                No team relationship in this preview.
-              </p>
+            <Section title="Football roles" description="Selected for display only.">
+              <FootballRoleList roles={roles} />
+            </Section>
+            <Section title="Organization relationships" description="No affiliation was created.">
+              <p className="text-small text-muted-foreground">None</p>
             </Section>
           </div>
 
-          <Section
-            title="Football journey"
-            description="Your history follows your identity between teams and organizations."
-          >
-            <JourneyTimeline events={[previewEvent]} />
-          </Section>
           <div className="flex justify-end">
             <Button variant="outline" onClick={restart}>
-              Start another preview
+              Restart preview
             </Button>
           </div>
         </div>

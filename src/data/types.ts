@@ -248,6 +248,7 @@ export type GuardianDataCategory =
   | "registrations"
   | "payments"
   | "notifications"
+  | "media"
   | "primary_context"
   | "sensitive_records";
 

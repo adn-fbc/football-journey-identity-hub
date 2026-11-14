@@ -58,7 +58,7 @@ The role switcher selects a workspace; it does not create an identity. Coach UI 
 
 `src/data/types.ts` defines domain contracts. `src/data/mock.ts` is fixture storage. `src/data/repository.ts` is the intended data-access boundary and currently implements synchronous reads and a few in-memory mutations over those fixtures; route and feature code should depend on repository functions, not mock arrays.
 
-There are no current HTTP, Supabase, or other backend calls in the route data path. Query integration and asynchronous repository contracts remain future work. Direct fixture imports remain in the shell profile menu, organization-admin overview, Football ID route, settings route, and team detail route; move them one module at a time behind repository contracts. Keep API credentials and persistence concerns outside browser UI when a backend is added.
+There are no current HTTP, Supabase, or other backend calls in the domain data path. Supabase SDK clients, a claims-checking function middleware, preview auth storage, and a project reference exist as integration scaffolding, but the middleware is not registered in `src/start.ts`, no application callsites use the clients, and no domain database operations are wired. The database types contain no tables, and no schema or migrations are present. Query integration and asynchronous repository contracts remain future work. Direct fixture imports remain in the shell profile menu, organization-admin overview, Football ID route, settings route, and team detail route; move them one module at a time behind repository contracts. Keep API credentials and persistence concerns outside browser UI when a backend is added.
 
 ## Module Dependencies
 
@@ -80,10 +80,10 @@ Allowed dependency direction: route -> feature -> shared design system; route/fe
 
 ## Modular Implementation Plan
 
-1. **Children and Parent Workspace** (implemented): guardian-child selection and access checks use the repository; Parent Home summarizes schedule, attention, and journey records; the reusable child selector is shared by Home, child profiles, and Schedule.
-2. **Organizations** (workspace UI implemented): one `orgId` context powers dashboard, players, teams, training, attendance, competitions, finance overview, and staff for SSB, Club, and Academy types.
-3. **Competitions and matches** (UI implemented): category, schedule, result, and standings selectors/components are shared; detail view/category navigation is URL-addressable; Match Detail links back to its competition context.
-4. **Players** (implemented): directory filters live in a pure feature model and the directory presentation is owned by `features/players`; the existing route, Garuda organization scope, shared table/cards, and profile access behavior are preserved.
+1. **Children and Parent Workspace** (prototype slice): guardian-child selection and access checks use the mock-backed repository; Parent Home summarizes fixture schedule, attention, and journey records; the reusable child selector is shared by Home, child profiles, and Schedule. No records are persisted to a backend.
+2. **Organizations** (prototype workspace UI): one `orgId` context powers dashboard, players, teams, training, attendance, competitions, finance overview, and staff views over fixture data for SSB, Club, and Academy types.
+3. **Competitions and matches** (prototype UI): category, schedule, result, and standings selectors/components are shared; detail view/category navigation is URL-addressable; Match Detail links back to its competition context. Records are not database-backed.
+4. **Players** (prototype slice): directory filters live in a pure feature model and the directory presentation is owned by `features/players`; the existing route, Garuda organization scope, shared table/cards, and profile access behavior are preserved over fixtures and in-memory mutations.
 5. **Teams**: move roster, assignment, and activity selections behind a feature/repository boundary; preserve the existing organization and team routes.
 6. **Identity and overview**: clarify the preview-only handoff, remove direct fixture imports, and keep role-aware compositions on repository-backed view data.
 7. **Schedule, notifications, settings**: complete direct-mock cleanup, then adopt server-backed query state where appropriate.
@@ -118,7 +118,7 @@ Phase 0 is not a rebuild. It is a controlled alignment exercise to make the plat
 ### Key findings
 1. The shell and role architecture are intentionally good and should be kept.
 2. The source-of-truth principle is mostly clear in concept, but not uniformly enforced in code.
-3. The app already contains a meaningful Association membership flow; the gap is the lifecycle/public verification layer.
+3. The app contains a meaningful prototype Association membership UI flow over fixture-backed data; persistence, lifecycle, and public verification remain unimplemented.
 4. Future modules are architecture-ready in nav shell terms, but not domain-ready in product terms.
 5. Repository boundaries need stricter enforcement only where direct mock dependencies create risk.
 
@@ -128,11 +128,11 @@ Phase 0 is not a rebuild. It is a controlled alignment exercise to make the plat
 
 | Domain | Primary owner | Source of truth | Consumers | Current implementation | Known GAP |
 | --- | --- | --- | --- | --- | --- |
-| Football ID | Identity / core platform | Football ID record and identity profile | Player, parent, coach, organization, association, future services | Implemented in core routes and identity features; persisted as prototype data and route-based display | Not yet a canonical API contract or formal identity registry boundary |
-| Player | Player domain | Player profile and football journey records | Parent, coach, org admin, scouting, analytics, AI | Player directory, player profile, team and journey views exist | Journey lifecycle, training/attendance/development integration remain partial |
-| Organization | Organization domain | Organization profile, teams, staff, membership context | Org admin, coach, parent, competition organizer | Organization workspace and directory are implemented | Organization data is still fixture-backed and not fully normalized against a sovereign domain contract |
-| Competition | Competition domain | Competition records, categories, fixtures, standings, match state | Organizer, public portal, players, refs, followers | Private organizer and public portal are implemented and connected to the same domain model | API-ready contracts and deeper official workflow integration still need formalization |
-| Membership | Association membership domain | Membership status, validity, role, and governance record | Association users, KTA, public verification, future lifecycle workflows | Directory/detail/review queue/detail flow exists | Membership lifecycle and renewal are not implemented |
+| Football ID | Identity / core platform | Football ID record and identity profile | Player, parent, coach, organization, association, future services | Prototype routes and identity UI exist; records come from fixtures and are not durably persisted | No canonical API contract or formal identity registry boundary |
+| Player | Player domain | Player profile and football journey records | Parent, coach, org admin, scouting, analytics, AI | Directory, profile, team, and journey UI exist over mock fixtures; repository mutations are in-memory | Journey lifecycle, training/attendance/development integration remain partial; no database persistence |
+| Organization | Organization domain | Organization profile, teams, staff, membership context | Org admin, coach, parent, competition organizer | Workspace and directory UI exist over fixtures | No persistent organization store; domain contract is not fully normalized |
+| Competition | Competition domain | Competition records, categories, fixtures, standings, match state | Organizer, public portal, players, refs, followers | Organizer and public portal UI use the prototype data/repository model | No persistent data or official workflow integration; API-ready contracts remain future work |
+| Membership | Association membership domain | Membership status, validity, role, and governance record | Association users, KTA, public verification, future lifecycle workflows | Directory/detail/review/KTA prototype routes exist over fixture-backed data | Membership lifecycle, renewal, public verification, and persistence are not implemented |
 | Digital KTA | Membership presentation layer | Membership validity + trusted status snapshot | Association users and public verification consumers | KTA screen exists and is route-connected | It is still a presentation layer, not a complete source-of-truth system |
 | Training | Coach / org ops domain | Session plans, training assignments, drills | Coach, org admin, player, parent | Future module only | No domain contract or real feature implementation |
 | Attendance | Player ops / club ops | Check-ins, attendance state, reasons, trends | Coach, org admin, parent | Future module only | No domain contract or real feature implementation |

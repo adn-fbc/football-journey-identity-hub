@@ -10,7 +10,7 @@ import {
   listMatches,
   listSchedule,
 } from "@/data/repository";
-import { MOCK_TODAY } from "@/data/mock";
+import { getReferenceDate } from "@/data/repository";
 import type { Match, ScheduleItem } from "@/data/types";
 import { getCoachAssignedTeams } from "@/lib/coach-access";
 
@@ -78,9 +78,9 @@ function activityFromSchedule(item: ScheduleItem): CheckInActivity {
     teamIds,
     availability: completedOrCancelled
       ? "closed"
-      : (match?.date ?? item.date) === MOCK_TODAY
+      : (match?.date ?? item.date) === getReferenceDate()
         ? "available"
-        : (match?.date ?? item.date) > MOCK_TODAY
+        : (match?.date ?? item.date) > getReferenceDate()
           ? "not_open"
           : "closed",
   };
@@ -99,9 +99,9 @@ function activityFromMatch(match: Match): CheckInActivity {
     availability:
       match.status === "completed" || match.status === "cancelled"
         ? "closed"
-        : match.date === MOCK_TODAY
+        : match.date === getReferenceDate()
           ? "available"
-          : match.date > MOCK_TODAY
+          : match.date > getReferenceDate()
             ? "not_open"
             : "closed",
   };

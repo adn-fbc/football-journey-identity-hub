@@ -21,7 +21,7 @@ import {
   setPrimaryPlayerContext,
 } from "@/data/repository";
 import * as repository from "@/data/repository";
-import { documents, guardianConsentGrants, playerAffiliations, players, teams } from "@/data/mock";
+import { guardianConsentGrants, playerAffiliations, players, teams } from "@/data/mock";
 
 describe("global player identity repository", () => {
   it("resolves the same stable identity by player ID and Football ID", () => {
@@ -59,9 +59,18 @@ describe("guardian child repository", () => {
   });
 
   it("denies missing, expired, revoked, and relationship-only access", () => {
-    expect(getPlayerAccessForActor("p-148", getWorkspaceActor("parent"))).toEqual({ ok: false, reason: "relationship_unverified" });
-    expect(getPlayerAccessForActor("p-125", getWorkspaceActor("parent"))).toEqual({ ok: false, reason: "grant_expired" });
-    expect(getGuardianAccessDecision("g-1", "p-125", "matches")).toEqual({ allowed: false, reason: "grant_revoked" });
+    expect(getPlayerAccessForActor("p-148", getWorkspaceActor("parent"))).toEqual({
+      ok: false,
+      reason: "relationship_unverified",
+    });
+    expect(getPlayerAccessForActor("p-125", getWorkspaceActor("parent"))).toEqual({
+      ok: false,
+      reason: "grant_expired",
+    });
+    expect(getGuardianAccessDecision("g-1", "p-125", "matches")).toEqual({
+      allowed: false,
+      reason: "grant_revoked",
+    });
     expect(getGuardianAccessDecision("g-1", "p-123", "sensitive_records")).toEqual({
       allowed: false,
       reason: "sensitive_records_excluded",
@@ -89,7 +98,9 @@ describe("guardian child repository", () => {
   });
 
   it("fails closed when an otherwise applicable grant has invalid dates", () => {
-    const grant = guardianConsentGrants.find((item) => item.id === "mock-grant-p123-profile-journey");
+    const grant = guardianConsentGrants.find(
+      (item) => item.id === "mock-grant-p123-profile-journey",
+    );
     if (!grant) throw new Error("Expected the p-123 consent grant fixture");
     const originalEffectiveFrom = grant.effectiveFrom;
     try {
@@ -109,8 +120,12 @@ describe("guardian child repository", () => {
 
     expect(playerView.ok && playerView.access.scope.kind).toBe("player");
     expect(guardianView.ok && guardianView.access.scope.kind).toBe("guardian");
-    expect(playerView.ok && playerView.access.affiliations.some((item) => item.status === "ended")).toBe(true);
-    expect(guardianView.ok && guardianView.access.affiliations.every((item) => item.status === "active")).toBe(true);
+    expect(
+      playerView.ok && playerView.access.affiliations.some((item) => item.status === "ended"),
+    ).toBe(true);
+    expect(
+      guardianView.ok && guardianView.access.affiliations.every((item) => item.status === "active"),
+    ).toBe(true);
     expect(guardianView.ok && guardianView.access.permissions).toMatchObject({
       canViewPlayerStats: false,
       canViewSchedule: false,
@@ -118,17 +133,23 @@ describe("guardian child repository", () => {
       canViewMatches: true,
     });
     expect(guardianView.ok && guardianView.access.journey.map((event) => event.id)).toEqual([
-      "j1", "j2", "j5", "j6", "j8",
+      "j1",
+      "j2",
+      "j5",
+      "j6",
+      "j8",
     ]);
     expect(playerView.ok && playerView.access.journey.map((event) => event.id)).toContain("j7");
     expect(getPlayerAccessForActor("p-148", getWorkspaceActor("parent"))).toEqual({
       ok: false,
       reason: "relationship_unverified",
     });
-    expect(getPlayerAccessForActor("p-123", {
-      role: "parent",
-      subjectId: "unrecognized-client-identity",
-    })).toEqual({ ok: false, reason: "forbidden" });
+    expect(
+      getPlayerAccessForActor("p-123", {
+        role: "parent",
+        subjectId: "unrecognized-client-identity",
+      }),
+    ).toEqual({ ok: false, reason: "forbidden" });
   });
 
   it("requires an explicit primary-context grant for guardians", () => {
@@ -136,9 +157,15 @@ describe("guardian child repository", () => {
       ok: false,
       reason: "forbidden",
     });
-    expect(setPrimaryPlayerContext("p-123", {
-      organizationAffiliationId: "p-123-org-garuda",
-    }, getWorkspaceActor("parent")).ok).toBe(true);
+    expect(
+      setPrimaryPlayerContext(
+        "p-123",
+        {
+          organizationAffiliationId: "p-123-org-garuda",
+        },
+        getWorkspaceActor("parent"),
+      ).ok,
+    ).toBe(true);
   });
 });
 
@@ -146,15 +173,23 @@ describe("player affiliation repository", () => {
   it("returns organization and team affiliation history without collapsing the player identity", () => {
     const affiliations = listPlayerAffiliations("p-123");
 
-    expect(affiliations).toEqual(expect.arrayContaining([
-      expect.objectContaining({ id: "p-123-org-alpha", kind: "organization", status: "ended" }),
-      expect.objectContaining({ id: "p-123-org-garuda", kind: "organization", status: "active" }),
-      expect.objectContaining({ id: "p-123-team-garuda-u10", kind: "team", status: "active" }),
-    ]));
-    expect(getMemberships("p-123")).toEqual(expect.arrayContaining([
-      expect.objectContaining({ orgId: "alpha", status: "completed", teams: ["Alpha U6", "Alpha U8", "Alpha U10"] }),
-      expect.objectContaining({ orgId: "garuda", status: "active", teams: ["Garuda U10"] }),
-    ]));
+    expect(affiliations).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: "p-123-org-alpha", kind: "organization", status: "ended" }),
+        expect.objectContaining({ id: "p-123-org-garuda", kind: "organization", status: "active" }),
+        expect.objectContaining({ id: "p-123-team-garuda-u10", kind: "team", status: "active" }),
+      ]),
+    );
+    expect(getMemberships("p-123")).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          orgId: "alpha",
+          status: "completed",
+          teams: ["Alpha U6", "Alpha U8", "Alpha U10"],
+        }),
+        expect.objectContaining({ orgId: "garuda", status: "active", teams: ["Garuda U10"] }),
+      ]),
+    );
   });
 
   it("does not export low-level affiliation mutation helpers", () => {
@@ -163,14 +198,25 @@ describe("player affiliation repository", () => {
   });
 
   it("ends a team affiliation through an authorized roster operation and preserves history", () => {
-    const ended = removePlayerFromTeam("p-123", "garuda-u10", getWorkspaceActor("org_admin", "garuda-u10"));
+    const ended = removePlayerFromTeam(
+      "p-123",
+      "garuda-u10",
+      getWorkspaceActor("org_admin", "garuda-u10"),
+    );
     expect(ended).toBe(true);
-    expect(listPlayerAffiliations("p-123", { includeHistorical: false }))
-      .not.toEqual(expect.arrayContaining([expect.objectContaining({ id: "p-123-team-garuda-u10" })]));
-    expect(listPlayerAffiliations("p-123")).toEqual(expect.arrayContaining([
-      expect.objectContaining({ id: "p-123-team-garuda-u10", status: "ended", effectiveTo: "2027-02-14" }),
-      expect.objectContaining({ id: "p-123-org-garuda", status: "active" }),
-    ]));
+    expect(listPlayerAffiliations("p-123", { includeHistorical: false })).not.toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: "p-123-team-garuda-u10" })]),
+    );
+    expect(listPlayerAffiliations("p-123")).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: "p-123-team-garuda-u10",
+          status: "ended",
+          effectiveTo: "2027-02-14",
+        }),
+        expect.objectContaining({ id: "p-123-org-garuda", status: "active" }),
+      ]),
+    );
     expect(getPlayerIdentity("p-123")).toEqual({ id: "p-123", footballId: "IDN-FB-2016-000123" });
   });
 
@@ -180,70 +226,115 @@ describe("player affiliation repository", () => {
     const assigned = listPlayerAffiliations("p-148").find(
       (affiliation) => affiliation.kind === "team" && affiliation.teamId === "garuda-u10",
     );
-    expect(assigned).toEqual(expect.objectContaining({ status: "active", organizationAffiliationId: "p-148-org-garuda" }));
+    expect(assigned).toEqual(
+      expect.objectContaining({ status: "active", organizationAffiliationId: "p-148-org-garuda" }),
+    );
     expect(removePlayerFromTeam("p-148", "garuda-u10", actor)).toBe(true);
 
-    expect(listPlayerAffiliations("p-148")).toEqual(expect.arrayContaining([
-      expect.objectContaining({ id: assigned?.id, status: "ended", effectiveTo: "2027-02-14" }),
-    ]));
+    expect(listPlayerAffiliations("p-148")).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: assigned?.id, status: "ended", effectiveTo: "2027-02-14" }),
+      ]),
+    );
     expect(getPlayer("p-148")?.teamId).toBeUndefined();
     expect(getPlayerIdentity("p-148")).toEqual({ id: "p-148", footballId: "IDN-FB-2016-000148" });
-    expect(getJourney("p-148").filter((event) => event.provenance?.sourceRecordId === assigned?.id))
-      .toHaveLength(2);
+    expect(
+      getJourney("p-148").filter((event) => event.provenance?.sourceRecordId === assigned?.id),
+    ).toHaveLength(2);
   });
 
-  it("authorizes direct document selector reads only for the player actor", () => {
-    expect(getDocuments("p-123", getWorkspaceActor("player"))).toEqual(documents["p-123"]);
-    expect(getDocuments("p-123", getWorkspaceActor("org_admin"))).toEqual(documents["p-123"]);
-    expect(getDocuments("p-123", {
-      ...getWorkspaceActor("org_admin"),
-      organizationId: "phinisi",
-    })).toBeUndefined();
-    for (const role of ["parent", "coach", "scout", "association"] as const) {
+  it("does not return sensitive document fixtures through the client repository", () => {
+    for (const role of [
+      "player",
+      "parent",
+      "coach",
+      "org_admin",
+      "scout",
+      "association",
+    ] as const) {
       expect(getDocuments("p-123", getWorkspaceActor(role))).toBeUndefined();
     }
     expect(getDocuments("p-148", getWorkspaceActor("player"))).toBeUndefined();
+    const playerAccess = getPlayerAccessForActor("p-123", getWorkspaceActor("player"));
+    const organizationAccess = getPlayerAccessForActor("p-123", getWorkspaceActor("org_admin"));
+    expect(playerAccess.ok && playerAccess.access.permissions.canViewDocuments).toBe(false);
+    expect(organizationAccess.ok && organizationAccess.access.permissions.canViewDocuments).toBe(
+      false,
+    );
   });
 });
 
 describe("primary player context repository", () => {
   it("sets and clears a player-selected context without changing affiliation state", () => {
     const affiliationsBefore = listPlayerAffiliations("p-123");
-    const selected = setPrimaryPlayerContext("p-123", {
-      organizationAffiliationId: "p-123-org-garuda",
-    }, getWorkspaceActor("player"));
+    const selected = setPrimaryPlayerContext(
+      "p-123",
+      {
+        organizationAffiliationId: "p-123-org-garuda",
+      },
+      getWorkspaceActor("player"),
+    );
 
-    expect(selected).toEqual({ ok: true, context: {
-      playerId: "p-123",
-      organizationAffiliationId: "p-123-org-garuda",
-    } });
+    expect(selected).toEqual({
+      ok: true,
+      context: {
+        playerId: "p-123",
+        organizationAffiliationId: "p-123-org-garuda",
+      },
+    });
     expect(getPrimaryPlayerContext("p-123")).toEqual(selected.ok ? selected.context : undefined);
     expect(listPlayerAffiliations("p-123")).toEqual(affiliationsBefore);
 
-    expect(setPrimaryPlayerContext("p-123", null, getWorkspaceActor("player")))
-      .toEqual({ ok: true, context: undefined });
+    expect(setPrimaryPlayerContext("p-123", null, getWorkspaceActor("player"))).toEqual({
+      ok: true,
+      context: undefined,
+    });
     expect(getPrimaryPlayerContext("p-123")).toBeUndefined();
   });
 
   it("rejects ended, mismatched, and unlinked affiliation contexts", () => {
-    expect(setPrimaryPlayerContext("p-123", {
-      organizationAffiliationId: "p-123-org-alpha",
-    }, getWorkspaceActor("player"))).toEqual({ ok: false, reason: "organization_affiliation_not_active" });
+    expect(
+      setPrimaryPlayerContext(
+        "p-123",
+        {
+          organizationAffiliationId: "p-123-org-alpha",
+        },
+        getWorkspaceActor("player"),
+      ),
+    ).toEqual({ ok: false, reason: "organization_affiliation_not_active" });
 
-    expect(setPrimaryPlayerContext("p-123", {
-      organizationAffiliationId: "p-123-org-garuda",
-      teamAffiliationId: "p-125-team-garuda-putri-u9",
-    }, getWorkspaceActor("player"))).toEqual({ ok: false, reason: "team_affiliation_not_active" });
+    expect(
+      setPrimaryPlayerContext(
+        "p-123",
+        {
+          organizationAffiliationId: "p-123-org-garuda",
+          teamAffiliationId: "p-125-team-garuda-putri-u9",
+        },
+        getWorkspaceActor("player"),
+      ),
+    ).toEqual({ ok: false, reason: "team_affiliation_not_active" });
 
-    expect(setPrimaryPlayerContext("p-148", {
-      organizationAffiliationId: "p-148-org-garuda",
-    }, getWorkspaceActor("parent"))).toEqual({ ok: false, reason: "forbidden" });
+    expect(
+      setPrimaryPlayerContext(
+        "p-148",
+        {
+          organizationAffiliationId: "p-148-org-garuda",
+        },
+        getWorkspaceActor("parent"),
+      ),
+    ).toEqual({ ok: false, reason: "forbidden" });
   });
 
   it("allows a guardian with explicit primary-context authorization", () => {
-    expect(setPrimaryPlayerContext("p-123", {
-      organizationAffiliationId: "p-123-org-garuda",
-    }, getWorkspaceActor("parent")).ok).toBe(true);
+    expect(
+      setPrimaryPlayerContext(
+        "p-123",
+        {
+          organizationAffiliationId: "p-123-org-garuda",
+        },
+        getWorkspaceActor("parent"),
+      ).ok,
+    ).toBe(true);
     expect(getPrimaryPlayerContext("p-123")).toEqual({
       playerId: "p-123",
       organizationAffiliationId: "p-123-org-garuda",
@@ -256,7 +347,16 @@ describe("player journey repository", () => {
     const journey = listPlayerJourney("p-123");
 
     expect(journey.map((event) => event.id)).toEqual([
-      "j1", "j2", "j3", "j4", "j5", "j6", "j7", "j8", "j9", "p-123-team-garuda-u10-ended",
+      "j1",
+      "j2",
+      "j3",
+      "j4",
+      "j5",
+      "j6",
+      "j7",
+      "j8",
+      "j9",
+      "p-123-team-garuda-u10-ended",
     ]);
     expect(journey.find((event) => event.id === "j8")?.provenance).toEqual({
       sourceDomain: "team_affiliation",
@@ -264,8 +364,9 @@ describe("player journey repository", () => {
       sourceOrganizationId: "garuda",
       sourceTeamId: "garuda-u10",
     });
-    expect(listPlayerJourney("p-123", { sourceDomain: "player_affiliation" })
-      .map((event) => event.id)).toEqual(["j2", "j5", "j6"]);
+    expect(
+      listPlayerJourney("p-123", { sourceDomain: "player_affiliation" }).map((event) => event.id),
+    ).toEqual(["j2", "j5", "j6"]);
   });
 
   it("does not synthesize identity or affiliation events from current profile fields", () => {
@@ -281,12 +382,18 @@ describe("player journey repository", () => {
 
     const assignedAccess = getPlayerAccessForActor("p-142", currentCoach);
     expect(assignedAccess.ok).toBe(true);
-    expect(assignedAccess.ok && assignedAccess.access.scope).toEqual({ kind: "team", teamId: "garuda-u8" });
+    expect(assignedAccess.ok && assignedAccess.access.scope).toEqual({
+      kind: "team",
+      teamId: "garuda-u8",
+    });
     expect(assignedAccess.ok && assignedAccess.access.journey).toEqual([]);
 
     team.coach = "Coach Assignment Ended";
     try {
-      expect(getPlayerAccessForActor("p-142", currentCoach)).toEqual({ ok: false, reason: "forbidden" });
+      expect(getPlayerAccessForActor("p-142", currentCoach)).toEqual({
+        ok: false,
+        reason: "forbidden",
+      });
     } finally {
       team.coach = originalCoach;
     }
@@ -296,7 +403,11 @@ describe("player journey repository", () => {
 describe("roster mutation authorization", () => {
   it("denies unsupported actors and wrong organization or team scope without changing any state", () => {
     const playerActor = getWorkspaceActor("player");
-    setPrimaryPlayerContext("p-123", { organizationAffiliationId: "p-123-org-garuda" }, playerActor);
+    setPrimaryPlayerContext(
+      "p-123",
+      { organizationAffiliationId: "p-123-org-garuda" },
+      playerActor,
+    );
     const beforeP123 = {
       player: getPlayer("p-123"),
       affiliations: listPlayerAffiliations("p-123"),
@@ -315,32 +426,59 @@ describe("roster mutation authorization", () => {
       primaryContext: getPrimaryPlayerContext("p-148"),
       journey: getJourney("p-148"),
     };
-    const unauthorizedRoles = ["parent", "player", "scout", "coach", "association", "competition_organizer"] as const;
+    const unauthorizedRoles = [
+      "parent",
+      "player",
+      "scout",
+      "coach",
+      "association",
+      "competition_organizer",
+    ] as const;
 
     try {
       for (const role of unauthorizedRoles) {
-        expect(assignPlayerToTeam("p-148", "garuda-u10", getWorkspaceActor(role, "garuda-u10"))).toBe(false);
-        expect(removePlayerFromTeam("p-124", "garuda-u10", getWorkspaceActor(role, "garuda-u10"))).toBe(false);
+        expect(
+          assignPlayerToTeam("p-148", "garuda-u10", getWorkspaceActor(role, "garuda-u10")),
+        ).toBe(false);
+        expect(
+          removePlayerFromTeam("p-124", "garuda-u10", getWorkspaceActor(role, "garuda-u10")),
+        ).toBe(false);
       }
-      expect(assignPlayerToTeam("p-148", "phinisi-u10", getWorkspaceActor("org_admin", "phinisi-u10"))).toBe(false);
-      expect(assignPlayerToTeam("p-148", "garuda-u10", getWorkspaceActor("org_admin", "garuda-u8"))).toBe(false);
-      expect(removePlayerFromTeam("p-124", "garuda-u10", getWorkspaceActor("org_admin", "garuda-u8"))).toBe(false);
-      expect(assignPlayerToTeam("p-148", "garuda-u10", {
-        ...getWorkspaceActor("org_admin", "garuda-u10"),
-        organizationId: "phinisi",
-      })).toBe(false);
-      expect(removePlayerFromTeam("p-124", "garuda-u10", {
-        ...getWorkspaceActor("org_admin", "garuda-u10"),
-        organizationId: "phinisi",
-      })).toBe(false);
-      expect(assignPlayerToTeam("p-148", "garuda-u10", undefined as unknown as WorkspaceActor)).toBe(false);
-      expect(removePlayerFromTeam("p-124", "garuda-u10", undefined as unknown as WorkspaceActor)).toBe(false);
-      expect(assignPlayerToTeam("p-148", "garuda-u10", {
-        subjectId: "unrecognized-client-identity",
-        role: "org_admin",
-        organizationId: "garuda",
-        teamId: "garuda-u10",
-      })).toBe(false);
+      expect(
+        assignPlayerToTeam("p-148", "phinisi-u10", getWorkspaceActor("org_admin", "phinisi-u10")),
+      ).toBe(false);
+      expect(
+        assignPlayerToTeam("p-148", "garuda-u10", getWorkspaceActor("org_admin", "garuda-u8")),
+      ).toBe(false);
+      expect(
+        removePlayerFromTeam("p-124", "garuda-u10", getWorkspaceActor("org_admin", "garuda-u8")),
+      ).toBe(false);
+      expect(
+        assignPlayerToTeam("p-148", "garuda-u10", {
+          ...getWorkspaceActor("org_admin", "garuda-u10"),
+          organizationId: "phinisi",
+        }),
+      ).toBe(false);
+      expect(
+        removePlayerFromTeam("p-124", "garuda-u10", {
+          ...getWorkspaceActor("org_admin", "garuda-u10"),
+          organizationId: "phinisi",
+        }),
+      ).toBe(false);
+      expect(
+        assignPlayerToTeam("p-148", "garuda-u10", undefined as unknown as WorkspaceActor),
+      ).toBe(false);
+      expect(
+        removePlayerFromTeam("p-124", "garuda-u10", undefined as unknown as WorkspaceActor),
+      ).toBe(false);
+      expect(
+        assignPlayerToTeam("p-148", "garuda-u10", {
+          subjectId: "unrecognized-client-identity",
+          role: "org_admin",
+          organizationId: "garuda",
+          teamId: "garuda-u10",
+        }),
+      ).toBe(false);
 
       expect(getPlayer("p-123")).toEqual(beforeP123.player);
       expect(listPlayerAffiliations("p-123")).toEqual(beforeP123.affiliations);
@@ -360,15 +498,19 @@ describe("roster mutation authorization", () => {
   });
 
   it("does not fall back from viewer organization scope to the target organization", () => {
-    expect(getPlayerAccessForActor("p-123", {
-      ...getWorkspaceActor("org_admin"),
-      organizationId: "phinisi",
-    })).toEqual({
+    expect(
+      getPlayerAccessForActor("p-123", {
+        ...getWorkspaceActor("org_admin"),
+        organizationId: "phinisi",
+      }),
+    ).toEqual({
       ok: false,
       reason: "scope_unavailable",
     });
 
-    const organizationAffiliation = playerAffiliations.find((item) => item.id === "p-148-org-garuda");
+    const organizationAffiliation = playerAffiliations.find(
+      (item) => item.id === "p-148-org-garuda",
+    );
     if (!organizationAffiliation) throw new Error("Expected the p-148 Garuda affiliation fixture");
     const originalStatus = organizationAffiliation.status;
     const originalEffectiveTo = organizationAffiliation.effectiveTo;
@@ -392,7 +534,9 @@ describe("roster mutation authorization", () => {
     } finally {
       organizationAffiliation.status = originalStatus;
       organizationAffiliation.effectiveTo = originalEffectiveTo;
-      const fixtureIndex = playerAffiliations.findIndex((item) => item.id === "test-p148-org-phinisi");
+      const fixtureIndex = playerAffiliations.findIndex(
+        (item) => item.id === "test-p148-org-phinisi",
+      );
       if (fixtureIndex >= 0) playerAffiliations.splice(fixtureIndex, 1);
     }
   });
