@@ -13,6 +13,7 @@ import { OrgCrest, TeamCrest } from "@/components/ds/team-crest";
 import { FilterChips } from "@/components/ds/filter-bar";
 import { PermissionState } from "@/components/ds/states";
 import { CoachProfile } from "@/features/identity/coach-profile";
+import { OfficialProfile } from "@/features/identity/official-profile";
 import {
   getPlayerAccessForActor,
   getWorkspaceActor,
@@ -66,6 +67,15 @@ function FootballIdPage() {
 
   if (role === "coach") {
     return <CoachProfile />;
+  }
+
+  if (
+    role === "referee" ||
+    role === "scout" ||
+    role === "competition_organizer" ||
+    role === "association"
+  ) {
+    return <OfficialProfile role={role} />;
   }
 
   if (!player) {
