@@ -48,7 +48,7 @@ export const MODULES: AppModule[] = [
   { id: "training", title: "Training", description: "Session plans & drills", icon: Dumbbell, path: "/training", group: "future", status: "preview", roles: ["coach", "org_admin"] },
   { id: "attendance", title: "Attendance", description: "Check-ins & attendance rates", icon: ClipboardCheck, path: "/attendance", group: "future", status: "live", roles: ["coach", "org_admin", "parent", "player"] },
   { id: "development", title: "Player Development", description: "Skills, goals & progress", icon: TrendingUp, path: "/development", group: "future", status: "preview", roles: ["coach", "parent", "player", "org_admin"] },
-  { id: "finance", title: "Finance & Payments", description: "Fees, invoices & payouts", icon: Wallet, path: "/modules/finance", group: "future", status: "soon", roles: ["org_admin", "parent"] },
+  { id: "finance", title: "Finance & Payments", description: "Fees, invoices & payouts", icon: Wallet, path: "/finance", group: "future", status: "preview", roles: ["org_admin", "parent"] },
   { id: "coach", title: "Coach Platform", description: "Licences & coaching career", icon: Megaphone, path: "/coach", group: "future", status: "preview", roles: ["coach"] },
   { id: "referee", title: "Referee Platform", description: "Assignments & match reports", icon: Flag, path: "/referee", group: "future", status: "preview", roles: ["referee", "competition_organizer"] },
   { id: "scouting", title: "Scouting", description: "Consent-based talent discovery", icon: Telescope, path: "/modules/scouting", group: "future", status: "soon", roles: ["scout", "org_admin", "parent"] },

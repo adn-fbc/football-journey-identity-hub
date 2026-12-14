@@ -413,7 +413,7 @@ Read these documents first; they are the detailed source of truth: player-develo
 
 ## Finance & Payments
 
-**Fees, invoices & payouts** · Status: coming soon · Route: `/modules/finance` · Wave 1
+**Fees, invoices & payouts** · Status: prototype available (mock data) · Route: `/finance` · Wave 1
 
 Membership fees, invoices and payment status for organizations and guardians.
 
@@ -496,7 +496,7 @@ _None — can start independently._
 - [ ] Add realistic fictional mock data to `src/data/mock.ts` and expose it only through `src/data/repository.ts`
 - [ ] Write access rules in `src/lib/finance-access.ts` with tests, covering every Privacy & consent rule
 - [ ] Build the UI in `src/features/finance/` from `src/components/ds` and the existing status system; mobile-first for players and guardians
-- [ ] Create the route files that replace the `/modules/finance` blueprint page, each with its own `head()`
+- [ ] Promote the prototype route `/finance` from sample data to the real data layer, keeping its `head()`
 - [ ] Confirm the module writes nothing to the Football Journey timeline
 - [ ] Add loading, empty and error states for every new screen
 - [ ] Turn each acceptance criterion above into at least one test and make them pass (`bunx vitest run`)
@@ -507,7 +507,7 @@ Paste into Copilot Chat (agent mode) from the repository root.
 
 ```text
 You are working in the Youth Football Ecosystem Platform (TanStack Start, React 19, Tailwind CSS v4, TypeScript).
-Build the first release of the "Finance & Payments" module (id `finance`, currently a blueprint page at `/modules/finance`).
+Build the first release of the "Finance & Payments" module (id `finance`, an interactive prototype on sample data at `/finance`; extend it instead of starting over).
 
 ## Context
 Membership fees, invoices and payment status for organizations and guardians.
@@ -567,7 +567,7 @@ Football Journey events: none; do not write to the timeline
 - [ ] Keep payment data out of every player, team and journey view (add a test that guards this)
 - [ ] Do not start digital payments until a licensed provider is chosen
 - [ ] Build the UI in `src/features/finance/` from `src/components/ds` and the existing status system; mobile-first for players and guardians
-- [ ] Create the route files that replace the `/modules/finance` blueprint page, each with its own `head()`
+- [ ] Promote the prototype route `/finance` from sample data to the real data layer, keeping its `head()`
 - [ ] Confirm the module writes nothing to the Football Journey timeline
 - [ ] Add loading, empty and error states for every new screen
 - [ ] Turn each acceptance criterion above into at least one test and make them pass (`bunx vitest run`)
