@@ -589,7 +589,7 @@ Bring coaches, referees and scouts onto the same identity layer and open consent
 
 ## Coach Platform
 
-**Licences & coaching career** · Status: coming soon · Route: `/modules/coach` · Wave 2
+**Licences & coaching career** · Status: prototype available (mock data) · Route: `/coach` · Wave 2
 
 A coaching career on the coach's own Football ID: licences, courses and coaching history across organizations.
 
@@ -666,7 +666,7 @@ A coaching career on the coach's own Football ID: licences, courses and coaching
 - [ ] Add realistic fictional mock data to `src/data/mock.ts` and expose it only through `src/data/repository.ts`
 - [ ] Write access rules in `src/lib/coach-access.ts` with tests, covering every Privacy & consent rule
 - [ ] Build the UI in `src/features/coach/` from `src/components/ds` and the existing status system; mobile-first for players and guardians
-- [ ] Create the route files that replace the `/modules/coach` blueprint page, each with its own `head()`
+- [ ] Promote the prototype route `/coach` from sample data to the real data layer, keeping its `head()`
 - [ ] Publish the Football Journey events listed above to the player timeline
 - [ ] Add loading, empty and error states for every new screen
 - [ ] Turn each acceptance criterion above into at least one test and make them pass (`bunx vitest run`)
@@ -677,7 +677,7 @@ Paste into Copilot Chat (agent mode) from the repository root.
 
 ```text
 You are working in the Youth Football Ecosystem Platform (TanStack Start, React 19, Tailwind CSS v4, TypeScript).
-Build the first release of the "Coach Platform" module (id `coach`, currently a blueprint page at `/modules/coach`).
+Build the first release of the "Coach Platform" module (id `coach`, an interactive prototype on sample data at `/coach`; extend it instead of starting over).
 
 ## Context
 A coaching career on the coach's own Football ID: licences, courses and coaching history across organizations.
@@ -732,7 +732,7 @@ Football Journey events: Coach licence verified (on the coach's own journey)
 - [ ] Add per-item public or private visibility controls for the coach
 - [ ] Keep safeguarding checks visible only to authorized administrators
 - [ ] Build the UI in `src/features/coach/` from `src/components/ds` and the existing status system; mobile-first for players and guardians
-- [ ] Create the route files that replace the `/modules/coach` blueprint page, each with its own `head()`
+- [ ] Promote the prototype route `/coach` from sample data to the real data layer, keeping its `head()`
 - [ ] Publish the Football Journey events listed above to the player timeline
 - [ ] Add loading, empty and error states for every new screen
 - [ ] Turn each acceptance criterion above into at least one test and make them pass (`bunx vitest run`)
@@ -748,7 +748,7 @@ Football Journey events: Coach licence verified (on the coach's own journey)
 
 ## Referee Platform
 
-**Assignments & match reports** · Status: coming soon · Route: `/modules/referee` · Wave 2
+**Assignments & match reports** · Status: prototype available (mock data) · Route: `/referee` · Wave 2
 
 Match assignments, digital match reports and referee development for referees and organizers.
 
@@ -827,7 +827,7 @@ _None — can start independently._
 - [ ] Add realistic fictional mock data to `src/data/mock.ts` and expose it only through `src/data/repository.ts`
 - [ ] Write access rules in `src/lib/referee-access.ts` with tests, covering every Privacy & consent rule
 - [ ] Build the UI in `src/features/referee/` from `src/components/ds` and the existing status system; mobile-first for players and guardians
-- [ ] Create the route files that replace the `/modules/referee` blueprint page, each with its own `head()`
+- [ ] Promote the prototype route `/referee` from sample data to the real data layer, keeping its `head()`
 - [ ] Publish the Football Journey events listed above to the player timeline
 - [ ] Add loading, empty and error states for every new screen
 - [ ] Turn each acceptance criterion above into at least one test and make them pass (`bunx vitest run`)
@@ -838,7 +838,7 @@ Paste into Copilot Chat (agent mode) from the repository root.
 
 ```text
 You are working in the Youth Football Ecosystem Platform (TanStack Start, React 19, Tailwind CSS v4, TypeScript).
-Build the first release of the "Referee Platform" module (id `referee`, currently a blueprint page at `/modules/referee`).
+Build the first release of the "Referee Platform" module (id `referee`, an interactive prototype on sample data at `/referee`; extend it instead of starting over).
 
 ## Context
 Match assignments, digital match reports and referee development for referees and organizers.
@@ -895,7 +895,7 @@ Football Journey events: Confirmed match reports feed match events on players' j
 - [ ] Route confirmed reports into results and the existing standings calculation
 - [ ] Add access rules for disciplinary details with tests
 - [ ] Build the UI in `src/features/referee/` from `src/components/ds` and the existing status system; mobile-first for players and guardians
-- [ ] Create the route files that replace the `/modules/referee` blueprint page, each with its own `head()`
+- [ ] Promote the prototype route `/referee` from sample data to the real data layer, keeping its `head()`
 - [ ] Publish the Football Journey events listed above to the player timeline
 - [ ] Add loading, empty and error states for every new screen
 - [ ] Turn each acceptance criterion above into at least one test and make them pass (`bunx vitest run`)

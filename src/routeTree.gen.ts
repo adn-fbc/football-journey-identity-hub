@@ -15,11 +15,13 @@ import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as AssociationRouteImport } from './routes/association'
 import { Route as AttendanceRouteImport } from './routes/attendance'
 import { Route as CheckInRouteImport } from './routes/check-in'
+import { Route as CoachRouteImport } from './routes/coach'
 import { Route as DevelopmentRouteImport } from './routes/development'
 import { Route as FederationRouteImport } from './routes/federation'
 import { Route as FootballIdRouteImport } from './routes/football-id'
 import { Route as IdentityRouteImport } from './routes/identity'
 import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as RefereeRouteImport } from './routes/referee'
 import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TrainingRouteImport } from './routes/training'
@@ -76,6 +78,11 @@ const CheckInRoute = CheckInRouteImport.update({
   path: '/check-in',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CoachRoute = CoachRouteImport.update({
+  id: '/coach',
+  path: '/coach',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DevelopmentRoute = DevelopmentRouteImport.update({
   id: '/development',
   path: '/development',
@@ -99,6 +106,11 @@ const IdentityRoute = IdentityRouteImport.update({
 const NotificationsRoute = NotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RefereeRoute = RefereeRouteImport.update({
+  id: '/referee',
+  path: '/referee',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ScheduleRoute = ScheduleRouteImport.update({
@@ -237,11 +249,13 @@ export interface FileRoutesByFullPath {
   '/association': typeof AssociationRoute
   '/attendance': typeof AttendanceRoute
   '/check-in': typeof CheckInRoute
+  '/coach': typeof CoachRoute
   '/development': typeof DevelopmentRoute
   '/federation': typeof FederationRoute
   '/football-id': typeof FootballIdRoute
   '/identity': typeof IdentityRoute
   '/notifications': typeof NotificationsRoute
+  '/referee': typeof RefereeRoute
   '/schedule': typeof ScheduleRoute
   '/settings': typeof SettingsRoute
   '/training': typeof TrainingRoute
@@ -275,11 +289,13 @@ export interface FileRoutesByTo {
   '/association': typeof AssociationRoute
   '/attendance': typeof AttendanceRoute
   '/check-in': typeof CheckInRoute
+  '/coach': typeof CoachRoute
   '/development': typeof DevelopmentRoute
   '/federation': typeof FederationRoute
   '/football-id': typeof FootballIdRoute
   '/identity': typeof IdentityRoute
   '/notifications': typeof NotificationsRoute
+  '/referee': typeof RefereeRoute
   '/schedule': typeof ScheduleRoute
   '/settings': typeof SettingsRoute
   '/training': typeof TrainingRoute
@@ -314,11 +330,13 @@ export interface FileRoutesById {
   '/association': typeof AssociationRoute
   '/attendance': typeof AttendanceRoute
   '/check-in': typeof CheckInRoute
+  '/coach': typeof CoachRoute
   '/development': typeof DevelopmentRoute
   '/federation': typeof FederationRoute
   '/football-id': typeof FootballIdRoute
   '/identity': typeof IdentityRoute
   '/notifications': typeof NotificationsRoute
+  '/referee': typeof RefereeRoute
   '/schedule': typeof ScheduleRoute
   '/settings': typeof SettingsRoute
   '/training': typeof TrainingRoute
@@ -354,11 +372,13 @@ export interface FileRouteTypes {
     | '/association'
     | '/attendance'
     | '/check-in'
+    | '/coach'
     | '/development'
     | '/federation'
     | '/football-id'
     | '/identity'
     | '/notifications'
+    | '/referee'
     | '/schedule'
     | '/settings'
     | '/training'
@@ -392,11 +412,13 @@ export interface FileRouteTypes {
     | '/association'
     | '/attendance'
     | '/check-in'
+    | '/coach'
     | '/development'
     | '/federation'
     | '/football-id'
     | '/identity'
     | '/notifications'
+    | '/referee'
     | '/schedule'
     | '/settings'
     | '/training'
@@ -430,11 +452,13 @@ export interface FileRouteTypes {
     | '/association'
     | '/attendance'
     | '/check-in'
+    | '/coach'
     | '/development'
     | '/federation'
     | '/football-id'
     | '/identity'
     | '/notifications'
+    | '/referee'
     | '/schedule'
     | '/settings'
     | '/training'
@@ -469,11 +493,13 @@ export interface RootRouteChildren {
   AssociationRoute: typeof AssociationRoute
   AttendanceRoute: typeof AttendanceRoute
   CheckInRoute: typeof CheckInRoute
+  CoachRoute: typeof CoachRoute
   DevelopmentRoute: typeof DevelopmentRoute
   FederationRoute: typeof FederationRoute
   FootballIdRoute: typeof FootballIdRoute
   IdentityRoute: typeof IdentityRoute
   NotificationsRoute: typeof NotificationsRoute
+  RefereeRoute: typeof RefereeRoute
   ScheduleRoute: typeof ScheduleRoute
   SettingsRoute: typeof SettingsRoute
   TrainingRoute: typeof TrainingRoute
@@ -542,6 +568,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckInRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/coach': {
+      id: '/coach'
+      path: '/coach'
+      fullPath: '/coach'
+      preLoaderRoute: typeof CoachRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/development': {
       id: '/development'
       path: '/development'
@@ -575,6 +608,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/referee': {
+      id: '/referee'
+      path: '/referee'
+      fullPath: '/referee'
+      preLoaderRoute: typeof RefereeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/schedule': {
@@ -800,11 +840,13 @@ const rootRouteChildren: RootRouteChildren = {
   AssociationRoute: AssociationRoute,
   AttendanceRoute: AttendanceRoute,
   CheckInRoute: CheckInRoute,
+  CoachRoute: CoachRoute,
   DevelopmentRoute: DevelopmentRoute,
   FederationRoute: FederationRoute,
   FootballIdRoute: FootballIdRoute,
   IdentityRoute: IdentityRoute,
   NotificationsRoute: NotificationsRoute,
+  RefereeRoute: RefereeRoute,
   ScheduleRoute: ScheduleRoute,
   SettingsRoute: SettingsRoute,
   TrainingRoute: TrainingRoute,
