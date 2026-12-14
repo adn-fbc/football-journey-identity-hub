@@ -6,6 +6,8 @@ import {
   achievements,
   childPayments,
   childRegistrations,
+  attendanceRecords as attendanceRecordSeeds,
+  absenceNotices as absenceNoticeSeeds,
   competitions,
   journeys,
   matches,
@@ -18,6 +20,7 @@ import {
   guardians,
   guardianRelationships,
   guardianConsentGrants,
+  CURRENT_PLAYER_ID,
   CURRENT_USER,
   MOCK_TODAY,
   activity,
@@ -25,6 +28,10 @@ import {
 import type {
   GuardianConsentGrant,
   GuardianDataCategory,
+  AbsenceNotice,
+  AttendanceRecord,
+  AttendanceStatus,
+  AttendanceSummary,
   JourneyEvent,
   Match,
   Membership,
@@ -34,6 +41,7 @@ import type {
   PlayerDocument,
   PlayerIdentity,
   PrimaryPlayerContext,
+  ScheduleItem,
 } from "./types";
 import type { RoleId } from "@/config/roles";
 import { ageCategoryFor } from "@/lib/format";
@@ -43,9 +51,12 @@ const playerUpdates = new Map<string, Partial<Player>>();
 const affiliationUpdates = new Map<string, PlayerAffiliation[]>();
 const primaryContextPreferences = new Map<string, PrimaryPlayerContext>();
 const journeyUpdates = new Map<string, JourneyEvent[]>();
+const attendanceRecordUpdates = new Map<string, AttendanceRecord>();
+const absenceNoticeUpdates = new Map<string, AbsenceNotice>();
 let nextAffiliationId = 1;
 
 export const getCurrentUser = () => ({ ...CURRENT_USER });
+export const getCurrentPlayerId = () => CURRENT_PLAYER_ID;
 export const getReferenceDate = () => MOCK_TODAY;
 export const listActivity = () => activity.map((item) => ({ ...item }));
 export const getCurrentGuardianId = () =>
@@ -534,6 +545,17 @@ export function getGuardianAccessDecision(
   return { allowed: true, grant: validGrants[0]! };
 }
 
+export function isVerifiedGuardianOfPlayer(guardianId: string, playerId: string) {
+  const guardian = guardians.find((item) => item.id === guardianId);
+  const player = getPlayer(playerId);
+  const relationship = guardianRelationships.find(
+    (item) => item.guardianId === guardianId && item.playerId === playerId && item.verificationStatus === "verified",
+  );
+  return Boolean(
+    guardian && player && guardian.childIds.includes(playerId) && player.guardianIds.includes(guardianId) && relationship,
+  );
+}
+
 export const listGuardianChildren = (guardianId: string) => {
   const guardian = guardians.find((item) => item.id === guardianId);
   if (!guardian) return [];
@@ -694,6 +716,255 @@ export const listSchedule = (teamIds?: string[]) =>
 
 export const listTodaySchedule = (teamIds?: string[]) =>
   listSchedule(teamIds).filter((item) => item.date === MOCK_TODAY);
+
+export const getAttendanceSession = (sessionId: string) =>
+  schedule.find((item) => item.id === sessionId && (item.type === "training" || item.type === "match"));
+
+export const listAttendanceSessions = (teamId?: string) =>
+  schedule
+    .filter((item) =>
+      (item.type === "training" || item.type === "match") &&
+      item.date >= MOCK_TODAY &&
+      (!teamId || item.teamId === teamId),
+    )
+    .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+
+export const listAttendanceRoster = (sessionId: string) => {
+  const session = getAttendanceSession(sessionId);
+  return session?.teamId ? listPlayers({ teamId: session.teamId }) : [];
+};
+
+export function listAttendanceRecords(filter: {
+  teamId?: string | undefined;
+  sessionId?: string | undefined;
+  playerId?: string | undefined;
+} = {}): AttendanceRecord[] {
+  const records = new Map<string, AttendanceRecord>();
+  for (const record of attendanceRecordSeeds) records.set(`${record.sessionId}:${record.playerId}`, record);
+  for (const record of attendanceRecordUpdates.values()) records.set(`${record.sessionId}:${record.playerId}`, record);
+  return [...records.values()]
+    .filter((record) => !filter.teamId || record.teamId === filter.teamId)
+    .filter((record) => !filter.sessionId || record.sessionId === filter.sessionId)
+    .filter((record) => !filter.playerId || record.playerId === filter.playerId)
+    .map((record) => ({ ...record }));
+}
+
+type AttendanceActionFailure = { ok: false; reason: string; message: string };
+
+function normalizedCoachName(name: string) {
+  return name.trim().replace(/^coach\s+/i, "").toLowerCase();
+}
+
+function isAssignedCoach(teamId: string, coachName: string) {
+  const team = getTeam(teamId);
+  if (!team) return false;
+  const coachKey = normalizedCoachName(coachName);
+  return [team.coach, team.assistant].some((assigned) =>
+    assigned !== undefined && normalizedCoachName(assigned) === coachKey,
+  );
+}
+
+function sessionStartAt(session: ScheduleItem) {
+  return new Date(`${session.date}T${session.start}:00`);
+}
+
+function storeAttendanceRecord(record: AttendanceRecord) {
+  attendanceRecordUpdates.set(`${record.sessionId}:${record.playerId}`, record);
+  return { ...record };
+}
+
+export function saveCoachAttendance(input: {
+  sessionId: string;
+  coachName: string;
+  actorId: string;
+  recordedAt: string;
+  updates: { playerId: string; status: AttendanceStatus }[];
+}): { ok: true; records: AttendanceRecord[] } | AttendanceActionFailure {
+  const session = getAttendanceSession(input.sessionId);
+  if (!session?.teamId) return { ok: false, reason: "session_not_found", message: "This session is no longer available." };
+  if (!isAssignedCoach(session.teamId, input.coachName)) {
+    return { ok: false, reason: "team_access_denied", message: "You can only record attendance for your assigned teams." };
+  }
+  const rosterIds = new Set(listAttendanceRoster(session.id).map((player) => player.id));
+  if (input.updates.some((update) => !rosterIds.has(update.playerId))) {
+    return { ok: false, reason: "player_not_in_team", message: "One or more players are not on this session roster." };
+  }
+  const records = input.updates.map((update) => storeAttendanceRecord({
+    id: `att-${session.id}-${update.playerId}`,
+    sessionId: session.id,
+    teamId: session.teamId!,
+    playerId: update.playerId,
+    status: update.status,
+    recordedByActorId: input.actorId,
+    recordedByRole: "coach",
+    recordedAt: input.recordedAt,
+  }));
+  return { ok: true, records };
+}
+
+function guardianCanRecordAttendance(guardianId: string, session: ScheduleItem, playerId: string) {
+  if (!session.teamId || getPlayer(playerId)?.teamId !== session.teamId) return false;
+  return isVerifiedGuardianOfPlayer(guardianId, playerId);
+}
+
+function newGuardianAttendanceRecord(
+  session: ScheduleItem,
+  guardianId: string,
+  playerId: string,
+  status: AttendanceStatus,
+  recordedAt: string,
+): AttendanceRecord {
+  return {
+    id: `att-${session.id}-${playerId}`,
+    sessionId: session.id,
+    teamId: session.teamId!,
+    playerId,
+    status,
+    recordedByActorId: guardianId,
+    recordedByRole: "parent",
+    recordedAt,
+  };
+}
+
+export function guardianSelfCheckIn(input: {
+  sessionId: string;
+  guardianId: string;
+  playerId: string;
+  now: Date;
+}): { ok: true; record: AttendanceRecord } | AttendanceActionFailure {
+  const session = getAttendanceSession(input.sessionId);
+  if (!session?.teamId) return { ok: false, reason: "session_not_found", message: "This session is no longer available." };
+  if (!guardianCanRecordAttendance(input.guardianId, session, input.playerId)) {
+    return { ok: false, reason: "guardian_access_denied", message: "This child is not available to your guardian account for attendance." };
+  }
+  const startsAt = sessionStartAt(session).getTime();
+  const now = input.now.getTime();
+  if (now < startsAt - 30 * 60_000 || now > startsAt + 15 * 60_000) {
+    return {
+      ok: false,
+      reason: "check_in_window_closed",
+      message: "Check-in opens 30 minutes before session start and closes 15 minutes after.",
+    };
+  }
+  const record = storeAttendanceRecord(
+    newGuardianAttendanceRecord(session, input.guardianId, input.playerId, "present", input.now.toISOString()),
+  );
+  return { ok: true, record };
+}
+
+export function playerSelfCheckIn(input: {
+  sessionId: string;
+  playerId: string;
+  now: Date;
+}): { ok: true; record: AttendanceRecord } | AttendanceActionFailure {
+  const session = getAttendanceSession(input.sessionId);
+  if (!session?.teamId) return { ok: false, reason: "session_not_found", message: "This session is no longer available." };
+  if (input.playerId !== CURRENT_PLAYER_ID || getPlayer(input.playerId)?.teamId !== session.teamId) {
+    return { ok: false, reason: "player_access_denied", message: "You can only check in for your own player identity." };
+  }
+  const startsAt = sessionStartAt(session).getTime();
+  const now = input.now.getTime();
+  if (now < startsAt - 30 * 60_000 || now > startsAt + 15 * 60_000) {
+    return {
+      ok: false,
+      reason: "check_in_window_closed",
+      message: "Check-in opens 30 minutes before session start and closes 15 minutes after.",
+    };
+  }
+  const record = storeAttendanceRecord({
+    id: `att-${session.id}-${input.playerId}`,
+    sessionId: session.id,
+    teamId: session.teamId,
+    playerId: input.playerId,
+    status: "present",
+    recordedByActorId: input.playerId,
+    recordedByRole: "player",
+    recordedAt: input.now.toISOString(),
+  });
+  return { ok: true, record };
+}
+
+export function reportGuardianAbsence(input: {
+  sessionId: string;
+  guardianId: string;
+  playerId: string;
+  reason: string;
+  now: Date;
+}): { ok: true; record: AttendanceRecord } | AttendanceActionFailure {
+  const session = getAttendanceSession(input.sessionId);
+  if (!session?.teamId) return { ok: false, reason: "session_not_found", message: "This session is no longer available." };
+  if (!guardianCanRecordAttendance(input.guardianId, session, input.playerId)) {
+    return { ok: false, reason: "guardian_access_denied", message: "This child is not available to your guardian account for attendance." };
+  }
+  if (input.now.getTime() >= sessionStartAt(session).getTime()) {
+    return { ok: false, reason: "session_started", message: "An advance absence can only be reported before the session starts." };
+  }
+  const reason = input.reason.trim();
+  if (!reason) return { ok: false, reason: "reason_required", message: "Add a reason before reporting an absence." };
+
+  const submittedAt = input.now.toISOString();
+  const record = storeAttendanceRecord(
+    newGuardianAttendanceRecord(session, input.guardianId, input.playerId, "excused", submittedAt),
+  );
+  const notice: AbsenceNotice = {
+    id: `absence-${session.id}-${input.playerId}`,
+    sessionId: session.id,
+    teamId: session.teamId,
+    playerId: input.playerId,
+    guardianId: input.guardianId,
+    reason,
+    submittedAt,
+  };
+  absenceNoticeUpdates.set(`${session.id}:${input.playerId}`, notice);
+  return { ok: true, record };
+}
+
+export function getTeamAttendanceSummary(teamId: string, fromDate = attendanceThirtyDayStart()): AttendanceSummary[] {
+  const records = listAttendanceRecords({ teamId }).filter((record) => record.recordedAt.slice(0, 10) >= fromDate);
+  return listPlayers({ teamId }).map((player) => calculateAttendanceSummary(player.id, records));
+}
+
+export function calculateAttendanceSummary(playerId: string, records: AttendanceRecord[]): AttendanceSummary {
+  const playerRecords = records.filter((record) => record.playerId === playerId);
+  const excusedSessions = playerRecords.filter((record) => record.status === "excused").length;
+  const attendedSessions = playerRecords.filter((record) => record.status === "present" || record.status === "late").length;
+  const denominator = playerRecords.length - excusedSessions;
+  return {
+    playerId,
+    totalSessions: playerRecords.length,
+    attendedSessions,
+    excusedSessions,
+    absentSessions: playerRecords.filter((record) => record.status === "absent").length,
+    rate: denominator ? Math.round((attendedSessions / denominator) * 1000) / 10 : 0,
+  };
+}
+
+export function calculateTeamAttendanceRate(summaries: AttendanceSummary[]) {
+  const attended = summaries.reduce((total, summary) => total + summary.attendedSessions, 0);
+  const countable = summaries.reduce((total, summary) => total + summary.totalSessions - summary.excusedSessions, 0);
+  return countable ? Math.round((attended / countable) * 1000) / 10 : 0;
+}
+
+function attendanceThirtyDayStart() {
+  const date = new Date(`${MOCK_TODAY}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() - 29);
+  return date.toISOString().slice(0, 10);
+}
+
+export function getAttendanceAbsenceNotices(
+  teamId: string,
+  actor: { role: RoleId; coachName?: string | undefined; guardianId?: string | undefined },
+): AbsenceNotice[] {
+  const team = getTeam(teamId);
+  const allowed = actor.role === "org_admin"
+    ? team?.orgId === "garuda"
+    : actor.role === "coach" && actor.coachName !== undefined && isAssignedCoach(teamId, actor.coachName);
+  if (!allowed) return [];
+  const notices = new Map<string, AbsenceNotice>();
+  for (const notice of absenceNoticeSeeds) notices.set(`${notice.sessionId}:${notice.playerId}`, notice);
+  for (const notice of absenceNoticeUpdates.values()) notices.set(`${notice.sessionId}:${notice.playerId}`, notice);
+  return [...notices.values()].filter((notice) => notice.teamId === teamId).map((notice) => ({ ...notice }));
+}
 
 export const listNotifications = (role: string) =>
   notifications.filter((n) => n.roles.includes(role));

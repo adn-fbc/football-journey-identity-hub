@@ -7,6 +7,8 @@ import { PlayerOverview } from "@/features/overview/player-overview";
 import { CoachOverview } from "@/features/overview/coach-overview";
 import { OrganizerOverview } from "@/features/overview/organizer-overview";
 import { AssociationOverview } from "@/features/overview/association-overview";
+import { RefereeOverview } from "@/features/overview/referee-overview";
+import { ScoutOverview } from "@/features/overview/scout-overview";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -33,6 +35,9 @@ function Overview() {
     case "coach": return <CoachOverview />;
     case "competition_organizer": return <OrganizerOverview />;
     case "association": return <AssociationOverview />;
-    default: return <OrgAdminOverview />;
+    case "referee": return <RefereeOverview />;
+    case "scout": return <ScoutOverview />;
+    case "org_admin": return <OrgAdminOverview />;
+    default: return <PermissionState title="Overview unavailable" description="No dashboard is available for the active workspace role." />;
   }
 }

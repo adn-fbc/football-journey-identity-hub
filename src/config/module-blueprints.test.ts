@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MODULES } from "./modules";
+import { getModule, MODULES } from "./modules";
 import { MODULE_BLUEPRINTS, getBlueprint } from "./module-blueprints";
 
 const soon = MODULES.filter((m) => m.status !== "live");
@@ -18,8 +18,8 @@ describe("future module blueprints", () => {
     for (const bp of MODULE_BLUEPRINTS) {
       for (const dep of bp.dependsOn) {
         const target = getBlueprint(dep);
-        expect(target, `${bp.id} -> ${dep}`).toBeDefined();
-        expect(target!.wave).toBeLessThanOrEqual(bp.wave);
+        if (target) expect(target.wave).toBeLessThanOrEqual(bp.wave);
+        else expect(getModule(dep)?.status, `${bp.id} -> ${dep}`).toBe("live");
       }
     }
   });

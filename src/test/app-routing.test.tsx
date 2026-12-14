@@ -46,4 +46,17 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).toBe("/competitions/oversight/$competitionId");
   });
+
+  it("registers the Federation and AI Assistant preview routes", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/federation").at(-1)?.routeId).toBe("/federation");
+    expect(router.matchRoutes("/assistant").at(-1)?.routeId).toBe("/assistant");
+  });
+
+  it("registers the live Attendance route", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/attendance").at(-1)?.routeId).toBe("/attendance");
+  });
 });

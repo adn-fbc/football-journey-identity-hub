@@ -11,8 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
+import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as AssociationRouteImport } from './routes/association'
+import { Route as AttendanceRouteImport } from './routes/attendance'
 import { Route as CheckInRouteImport } from './routes/check-in'
+import { Route as FederationRouteImport } from './routes/federation'
 import { Route as FootballIdRouteImport } from './routes/football-id'
 import { Route as IdentityRouteImport } from './routes/identity'
 import { Route as NotificationsRouteImport } from './routes/notifications'
@@ -51,14 +54,29 @@ const AnalyticsRoute = AnalyticsRouteImport.update({
   path: '/analytics',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AssistantRoute = AssistantRouteImport.update({
+  id: '/assistant',
+  path: '/assistant',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AssociationRoute = AssociationRouteImport.update({
   id: '/association',
   path: '/association',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AttendanceRoute = AttendanceRouteImport.update({
+  id: '/attendance',
+  path: '/attendance',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CheckInRoute = CheckInRouteImport.update({
   id: '/check-in',
   path: '/check-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FederationRoute = FederationRouteImport.update({
+  id: '/federation',
+  path: '/federation',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FootballIdRoute = FootballIdRouteImport.update({
@@ -203,8 +221,11 @@ const PublicCompetitionsCompetitionIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
+  '/assistant': typeof AssistantRoute
   '/association': typeof AssociationRoute
+  '/attendance': typeof AttendanceRoute
   '/check-in': typeof CheckInRoute
+  '/federation': typeof FederationRoute
   '/football-id': typeof FootballIdRoute
   '/identity': typeof IdentityRoute
   '/notifications': typeof NotificationsRoute
@@ -236,8 +257,11 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
+  '/assistant': typeof AssistantRoute
   '/association': typeof AssociationRoute
+  '/attendance': typeof AttendanceRoute
   '/check-in': typeof CheckInRoute
+  '/federation': typeof FederationRoute
   '/football-id': typeof FootballIdRoute
   '/identity': typeof IdentityRoute
   '/notifications': typeof NotificationsRoute
@@ -270,8 +294,11 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
+  '/assistant': typeof AssistantRoute
   '/association': typeof AssociationRoute
+  '/attendance': typeof AttendanceRoute
   '/check-in': typeof CheckInRoute
+  '/federation': typeof FederationRoute
   '/football-id': typeof FootballIdRoute
   '/identity': typeof IdentityRoute
   '/notifications': typeof NotificationsRoute
@@ -305,8 +332,11 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/analytics'
+    | '/assistant'
     | '/association'
+    | '/attendance'
     | '/check-in'
+    | '/federation'
     | '/football-id'
     | '/identity'
     | '/notifications'
@@ -338,8 +368,11 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/analytics'
+    | '/assistant'
     | '/association'
+    | '/attendance'
     | '/check-in'
+    | '/federation'
     | '/football-id'
     | '/identity'
     | '/notifications'
@@ -371,8 +404,11 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/analytics'
+    | '/assistant'
     | '/association'
+    | '/attendance'
     | '/check-in'
+    | '/federation'
     | '/football-id'
     | '/identity'
     | '/notifications'
@@ -405,8 +441,11 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AnalyticsRoute: typeof AnalyticsRoute
+  AssistantRoute: typeof AssistantRoute
   AssociationRoute: typeof AssociationRoute
+  AttendanceRoute: typeof AttendanceRoute
   CheckInRoute: typeof CheckInRoute
+  FederationRoute: typeof FederationRoute
   FootballIdRoute: typeof FootballIdRoute
   IdentityRoute: typeof IdentityRoute
   NotificationsRoute: typeof NotificationsRoute
@@ -449,6 +488,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AnalyticsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/assistant': {
+      id: '/assistant'
+      path: '/assistant'
+      fullPath: '/assistant'
+      preLoaderRoute: typeof AssistantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/association': {
       id: '/association'
       path: '/association'
@@ -456,11 +502,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AssociationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/attendance': {
+      id: '/attendance'
+      path: '/attendance'
+      fullPath: '/attendance'
+      preLoaderRoute: typeof AttendanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/check-in': {
       id: '/check-in'
       path: '/check-in'
       fullPath: '/check-in'
       preLoaderRoute: typeof CheckInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/federation': {
+      id: '/federation'
+      path: '/federation'
+      fullPath: '/federation'
+      preLoaderRoute: typeof FederationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/football-id': {
@@ -696,8 +756,11 @@ const MembersReviewRouteWithChildren = MembersReviewRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AnalyticsRoute: AnalyticsRoute,
+  AssistantRoute: AssistantRoute,
   AssociationRoute: AssociationRoute,
+  AttendanceRoute: AttendanceRoute,
   CheckInRoute: CheckInRoute,
+  FederationRoute: FederationRoute,
   FootballIdRoute: FootballIdRoute,
   IdentityRoute: IdentityRoute,
   NotificationsRoute: NotificationsRoute,

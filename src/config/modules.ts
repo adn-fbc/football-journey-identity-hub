@@ -46,7 +46,7 @@ export const MODULES: AppModule[] = [
 
   // ---- Future modules (architecture prepared, UI placeholder only) ----
   { id: "training", title: "Training", description: "Session plans & drills", icon: Dumbbell, path: "/modules/training", group: "future", status: "soon", roles: ["coach", "org_admin"] },
-  { id: "attendance", title: "Attendance", description: "Check-ins & attendance rates", icon: ClipboardCheck, path: "/modules/attendance", group: "future", status: "soon", roles: ["coach", "org_admin", "parent"] },
+  { id: "attendance", title: "Attendance", description: "Check-ins & attendance rates", icon: ClipboardCheck, path: "/attendance", group: "future", status: "live", roles: ["coach", "org_admin", "parent", "player"] },
   { id: "development", title: "Player Development", description: "Skills, goals & progress", icon: TrendingUp, path: "/modules/development", group: "future", status: "soon", roles: ["coach", "parent", "player", "org_admin"] },
   { id: "finance", title: "Finance & Payments", description: "Fees, invoices & payouts", icon: Wallet, path: "/modules/finance", group: "future", status: "soon", roles: ["org_admin", "parent"] },
   { id: "coach", title: "Coach Platform", description: "Licences & coaching career", icon: Megaphone, path: "/modules/coach", group: "future", status: "soon", roles: ["coach"] },
@@ -55,8 +55,8 @@ export const MODULES: AppModule[] = [
   { id: "opportunities", title: "Opportunities", description: "Trials, camps & scholarships", icon: Sparkles, path: "/modules/opportunities", group: "future", status: "soon", roles: ["player", "parent"] },
   { id: "analytics", title: "Analytics", description: "Insights across your data", icon: BarChart3, path: "/analytics", group: "future", status: "preview", roles: ["org_admin", "competition_organizer"] },
   { id: "association", title: "Association", description: "Regional governance", icon: Landmark, path: "/association", group: "future", status: "preview", roles: ["org_admin", "competition_organizer", "association"] },
-  { id: "federation", title: "Federation", description: "National registry & licensing", icon: Globe2, path: "/federation", group: "future", status: "preview", roles: ["competition_organizer"] },
-  { id: "ai", title: "AI Assistant", description: "Ask anything about your football data", icon: Bot, path: "/assistant", group: "future", status: "preview", roles: ALL },
+  { id: "federation", title: "Federation", description: "National registry & licensing", icon: Globe2, path: "/federation", group: "future", status: "preview", roles: [...ALL, "association"] },
+  { id: "ai", title: "AI Assistant", description: "Ask anything about your football data", icon: Bot, path: "/assistant", group: "future", status: "preview", roles: [...ALL, "association"] },
 ];
 
 export const GROUP_LABELS: Record<ModuleGroup, string> = {

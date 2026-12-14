@@ -193,6 +193,38 @@ export interface ScheduleItem {
   matchId?: string | undefined;
 }
 
+export type AttendanceStatus = "present" | "late" | "excused" | "absent";
+
+export interface AttendanceRecord {
+  id: string;
+  sessionId: string;
+  teamId: string;
+  playerId: string;
+  status: AttendanceStatus;
+  recordedByActorId: string;
+  recordedByRole: "coach" | "parent" | "player";
+  recordedAt: string;
+}
+
+export interface AbsenceNotice {
+  id: string;
+  sessionId: string;
+  teamId: string;
+  playerId: string;
+  guardianId: string;
+  reason: string;
+  submittedAt: string;
+}
+
+export interface AttendanceSummary {
+  playerId: string;
+  totalSessions: number;
+  attendedSessions: number;
+  excusedSessions: number;
+  absentSessions: number;
+  rate: number;
+}
+
 export interface Notification {
   id: string;
   type: "registration" | "match" | "consent" | "verification" | "schedule" | "system";

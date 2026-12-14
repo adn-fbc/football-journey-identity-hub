@@ -57,61 +57,6 @@ export const WAVES: Record<RolloutWave, { label: string; title: string; goal: st
 export const MODULE_BLUEPRINTS: ModuleBlueprint[] = [
   // ---------------- Wave 1 — Club operations ----------------
   {
-    id: "attendance",
-    wave: 1,
-    summary: "Fast check-in for training sessions and matches, with attendance history for players, guardians and coaches.",
-    problem: "Most SSBs track attendance on paper or in chat groups, so coaches cannot see trends and guardians are not told when a child misses training.",
-    roleJobs: [
-      { role: "coach", job: "Take attendance at the pitch in under a minute and see who is falling behind." },
-      { role: "org_admin", job: "Monitor attendance rates per team and follow up on long absences." },
-      { role: "parent", job: "Check a child in, report an absence in advance and see attendance history." },
-    ],
-    scope: {
-      mvp: [
-        "Coach roster check-in per session (present, late, excused, absent)",
-        "Guardian and player self check-in within an authorized activity window",
-        "Advance absence reporting with a reason",
-        "Attendance rate per player and per team (last 30 days, season)",
-      ],
-      next: [
-        "QR check-in at the venue",
-        "Automatic guardian notification on unexcused absence",
-        "Low-attendance alerts for coaches and admins",
-      ],
-      later: ["Offline check-in with sync", "Attendance export for association reporting"],
-    },
-    entities: [
-      { name: "AttendanceRecord", description: "One person, one activity, one status, with who recorded it and when." },
-      { name: "AbsenceNotice", description: "An advance absence reported by a guardian or adult player." },
-      { name: "AttendanceSummary", description: "Derived rates per player and team; never edited by hand." },
-    ],
-    consumes: ["Schedule items (training and matches)", "Team rosters and active affiliations", "Guardian relationships and consent"],
-    journeyEvents: ["Attendance milestones (e.g. 50 sessions attended) as attendance_record events"],
-    privacy: [
-      "Guardians see only their own linked children's records.",
-      "Coaches see records only for teams they are assigned to.",
-      "Attendance is evidence of participation, never a development score.",
-    ],
-    dependsOn: [],
-    foundations: ["Check-in page for players and guardians", "Attendance column in the organization workspace", "Schedule module"],
-    metrics: ["Share of sessions with attendance recorded", "Median time to complete a roster check-in", "Guardian absence notices submitted before the session"],
-    outOfScope: ["GPS or location tracking of minors", "Paying or penalizing based on attendance"],
-    acceptance: [
-      { given: "a coach assigned to Garuda U10 opens today's training session", when: "they mark each rostered player present, late, excused or absent and save", then: "one AttendanceRecord per player is stored with the coach as recorder and a timestamp" },
-      { given: "a guardian with a linked child and an open check-in window", when: "they check the child in", then: "the child's record shows present, recorded by the guardian, and a check-in outside the window is rejected with a clear message" },
-      { given: "a guardian reports an absence with a reason before the session starts", when: "the coach opens the roster", then: "the child is pre-marked excused and the reason is visible to the coach only" },
-      { given: "a player with 20 recorded sessions this season", when: "an admin opens the team attendance view", then: "the 30-day and season rates match the records, and excused sessions are not counted as absences" },
-      { given: "a coach who is not assigned to a team", when: "they try to open that team's attendance", then: "access is denied and no records are shown" },
-    ],
-    checklist: [
-      "Extend the existing check-in model (src/features/check-in) instead of creating a second check-in flow",
-      "Derive AttendanceSummary from records in a pure function with unit tests; never store hand-edited rates",
-      "Add an attendance tab to the team page and a summary to the guardian child card",
-      "Add access rules (coach: assigned teams; guardian: linked children) with tests",
-      "Publish milestone journey events (e.g. 50 sessions) from the summary, not on every check-in",
-    ],
-  },
-  {
     id: "training",
     wave: 1,
     summary: "Session planning, a shared drill library and team training calendars for coaches.",

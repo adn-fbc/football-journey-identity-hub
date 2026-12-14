@@ -5,7 +5,7 @@
 import rizkyPhoto from "@/assets/player-rizky.jpg";
 import aisyahPhoto from "@/assets/player-aisyah.jpg";
 import type {
-  Achievement, ChildPayment, ChildRegistration, Competition, Guardian, GuardianConsentGrant, GuardianRelationship, JourneyEvent, Match, Membership,
+  AbsenceNotice, Achievement, AttendanceRecord, AttendanceStatus, ChildPayment, ChildRegistration, Competition, Guardian, GuardianConsentGrant, GuardianRelationship, JourneyEvent, Match, Membership,
   Notification, Organization, Player, PlayerAffiliation, PlayerDocument, ScheduleItem, Team,
 } from "./types";
 
@@ -18,6 +18,8 @@ export const CURRENT_USER = {
   footballId: "IDN-FB-1986-004512",
   initials: "AP",
 };
+
+export const CURRENT_PLAYER_ID = "p-123";
 
 export const organizations: Organization[] = [
   { id: "garuda", name: "SSB Garuda Makassar", short: "GRD", type: "SSB", city: "Makassar", province: "Sulawesi Selatan", founded: 2012, verification: "verified", color: "160", players: 148, teams: 8, coaches: 11, homeVenue: "Lapangan Hasanuddin, Makassar", description: "Grassroots football school focused on long-term player development from U6 to U14." },
@@ -391,6 +393,30 @@ export const schedule: ScheduleItem[] = [
   { id: "s11", date: "2027-02-22", start: "09:00", end: "12:00", type: "event", title: "Football ID verification day", venue: "Garuda clubhouse" },
   { id: "s12", date: "2027-02-28", start: "10:30", end: "11:30", type: "match", title: "Phinisi U12 vs Garuda U12", teamId: "garuda-u12", venue: "Stadion Mini Tamalanrea", matchId: "m-108" },
 ];
+
+const attendanceHistoryDates = [
+  "2027-01-17", "2027-01-18", "2027-01-19", "2027-01-20", "2027-01-21",
+  "2027-01-22", "2027-01-23", "2027-01-24", "2027-01-25", "2027-01-26",
+  "2027-01-27", "2027-01-28", "2027-01-29", "2027-01-30", "2027-01-31",
+  "2027-02-01", "2027-02-03", "2027-02-05", "2027-02-08", "2027-02-12",
+];
+const attendanceHistoryStatuses: AttendanceStatus[] = [
+  "present", "present", "late", "present", "present", "excused", "present", "absent", "present", "late",
+  "present", "present", "excused", "present", "present", "absent", "present", "present", "present", "present",
+];
+
+export const attendanceRecords: AttendanceRecord[] = attendanceHistoryDates.map((date, index) => ({
+  id: `att-history-${String(index + 1).padStart(2, "0")}`,
+  sessionId: `history-garuda-u10-${String(index + 1).padStart(2, "0")}`,
+  teamId: "garuda-u10",
+  playerId: "p-123",
+  status: attendanceHistoryStatuses[index]!,
+  recordedByActorId: "coach-hendra",
+  recordedByRole: "coach",
+  recordedAt: `${date}T16:00:00.000Z`,
+}));
+
+export const absenceNotices: AbsenceNotice[] = [];
 
 export const notifications: Notification[] = [
   { id: "n1", type: "registration", title: "New registration request", body: "Bagas Setiawan (2016) requested to join Garuda U10. Guardian consent received.", time: "2027-02-14T08:12", read: false, roles: ["org_admin"], href: "/players/p-146" },
