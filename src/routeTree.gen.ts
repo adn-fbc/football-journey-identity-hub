@@ -22,8 +22,10 @@ import { Route as FinanceRouteImport } from './routes/finance'
 import { Route as FootballIdRouteImport } from './routes/football-id'
 import { Route as IdentityRouteImport } from './routes/identity'
 import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as OpportunitiesRouteImport } from './routes/opportunities'
 import { Route as RefereeRouteImport } from './routes/referee'
 import { Route as ScheduleRouteImport } from './routes/schedule'
+import { Route as ScoutingRouteImport } from './routes/scouting'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TrainingRouteImport } from './routes/training'
 import { Route as ChildrenIndexRouteImport } from './routes/children.index'
@@ -114,6 +116,11 @@ const NotificationsRoute = NotificationsRouteImport.update({
   path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OpportunitiesRoute = OpportunitiesRouteImport.update({
+  id: '/opportunities',
+  path: '/opportunities',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RefereeRoute = RefereeRouteImport.update({
   id: '/referee',
   path: '/referee',
@@ -122,6 +129,11 @@ const RefereeRoute = RefereeRouteImport.update({
 const ScheduleRoute = ScheduleRouteImport.update({
   id: '/schedule',
   path: '/schedule',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ScoutingRoute = ScoutingRouteImport.update({
+  id: '/scouting',
+  path: '/scouting',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -262,8 +274,10 @@ export interface FileRoutesByFullPath {
   '/football-id': typeof FootballIdRoute
   '/identity': typeof IdentityRoute
   '/notifications': typeof NotificationsRoute
+  '/opportunities': typeof OpportunitiesRoute
   '/referee': typeof RefereeRoute
   '/schedule': typeof ScheduleRoute
+  '/scouting': typeof ScoutingRoute
   '/settings': typeof SettingsRoute
   '/training': typeof TrainingRoute
   '/children/$playerId': typeof ChildrenPlayerIdRoute
@@ -303,8 +317,10 @@ export interface FileRoutesByTo {
   '/football-id': typeof FootballIdRoute
   '/identity': typeof IdentityRoute
   '/notifications': typeof NotificationsRoute
+  '/opportunities': typeof OpportunitiesRoute
   '/referee': typeof RefereeRoute
   '/schedule': typeof ScheduleRoute
+  '/scouting': typeof ScoutingRoute
   '/settings': typeof SettingsRoute
   '/training': typeof TrainingRoute
   '/children/$playerId': typeof ChildrenPlayerIdRoute
@@ -345,8 +361,10 @@ export interface FileRoutesById {
   '/football-id': typeof FootballIdRoute
   '/identity': typeof IdentityRoute
   '/notifications': typeof NotificationsRoute
+  '/opportunities': typeof OpportunitiesRoute
   '/referee': typeof RefereeRoute
   '/schedule': typeof ScheduleRoute
+  '/scouting': typeof ScoutingRoute
   '/settings': typeof SettingsRoute
   '/training': typeof TrainingRoute
   '/children/$playerId': typeof ChildrenPlayerIdRoute
@@ -388,8 +406,10 @@ export interface FileRouteTypes {
     | '/football-id'
     | '/identity'
     | '/notifications'
+    | '/opportunities'
     | '/referee'
     | '/schedule'
+    | '/scouting'
     | '/settings'
     | '/training'
     | '/children/$playerId'
@@ -429,8 +449,10 @@ export interface FileRouteTypes {
     | '/football-id'
     | '/identity'
     | '/notifications'
+    | '/opportunities'
     | '/referee'
     | '/schedule'
+    | '/scouting'
     | '/settings'
     | '/training'
     | '/children/$playerId'
@@ -470,8 +492,10 @@ export interface FileRouteTypes {
     | '/football-id'
     | '/identity'
     | '/notifications'
+    | '/opportunities'
     | '/referee'
     | '/schedule'
+    | '/scouting'
     | '/settings'
     | '/training'
     | '/children/$playerId'
@@ -512,8 +536,10 @@ export interface RootRouteChildren {
   FootballIdRoute: typeof FootballIdRoute
   IdentityRoute: typeof IdentityRoute
   NotificationsRoute: typeof NotificationsRoute
+  OpportunitiesRoute: typeof OpportunitiesRoute
   RefereeRoute: typeof RefereeRoute
   ScheduleRoute: typeof ScheduleRoute
+  ScoutingRoute: typeof ScoutingRoute
   SettingsRoute: typeof SettingsRoute
   TrainingRoute: typeof TrainingRoute
   ChildrenPlayerIdRoute: typeof ChildrenPlayerIdRoute
@@ -630,6 +656,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/opportunities': {
+      id: '/opportunities'
+      path: '/opportunities'
+      fullPath: '/opportunities'
+      preLoaderRoute: typeof OpportunitiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/referee': {
       id: '/referee'
       path: '/referee'
@@ -642,6 +675,13 @@ declare module '@tanstack/react-router' {
       path: '/schedule'
       fullPath: '/schedule'
       preLoaderRoute: typeof ScheduleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/scouting': {
+      id: '/scouting'
+      path: '/scouting'
+      fullPath: '/scouting'
+      preLoaderRoute: typeof ScoutingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -867,8 +907,10 @@ const rootRouteChildren: RootRouteChildren = {
   FootballIdRoute: FootballIdRoute,
   IdentityRoute: IdentityRoute,
   NotificationsRoute: NotificationsRoute,
+  OpportunitiesRoute: OpportunitiesRoute,
   RefereeRoute: RefereeRoute,
   ScheduleRoute: ScheduleRoute,
+  ScoutingRoute: ScoutingRoute,
   SettingsRoute: SettingsRoute,
   TrainingRoute: TrainingRoute,
   ChildrenPlayerIdRoute: ChildrenPlayerIdRoute,

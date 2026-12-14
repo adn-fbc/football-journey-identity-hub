@@ -911,7 +911,7 @@ Football Journey events: Confirmed match reports feed match events on players' j
 
 ## Opportunities
 
-**Trials, camps & scholarships** · Status: coming soon · Route: `/modules/opportunities` · Wave 2
+**Trials, camps & scholarships** · Status: prototype available (mock data) · Route: `/opportunities` · Wave 2
 
 Trials, selection camps and scholarships that players can apply to with their Football ID.
 
@@ -991,7 +991,7 @@ _None — can start independently._
 - [ ] Add realistic fictional mock data to `src/data/mock.ts` and expose it only through `src/data/repository.ts`
 - [ ] Write access rules in `src/lib/opportunities-access.ts` with tests, covering every Privacy & consent rule
 - [ ] Build the UI in `src/features/opportunities/` from `src/components/ds` and the existing status system; mobile-first for players and guardians
-- [ ] Create the route files that replace the `/modules/opportunities` blueprint page, each with its own `head()`
+- [ ] Promote the prototype route `/opportunities` from sample data to the real data layer, keeping its `head()`
 - [ ] Publish the Football Journey events listed above to the player timeline
 - [ ] Add loading, empty and error states for every new screen
 - [ ] Turn each acceptance criterion above into at least one test and make them pass (`bunx vitest run`)
@@ -1002,7 +1002,7 @@ Paste into Copilot Chat (agent mode) from the repository root.
 
 ```text
 You are working in the Youth Football Ecosystem Platform (TanStack Start, React 19, Tailwind CSS v4, TypeScript).
-Build the first release of the "Opportunities" module (id `opportunities`, currently a blueprint page at `/modules/opportunities`).
+Build the first release of the "Opportunities" module (id `opportunities`, an interactive prototype on sample data at `/opportunities`; extend it instead of starting over).
 
 ## Context
 Trials, selection camps and scholarships that players can apply to with their Football ID.
@@ -1060,7 +1060,7 @@ Football Journey events: Selection for a camp or academy as an achievement event
 - [ ] Build application status tracking for families and an applicant list for the host
 - [ ] Publish a selection as an achievement journey event
 - [ ] Build the UI in `src/features/opportunities/` from `src/components/ds` and the existing status system; mobile-first for players and guardians
-- [ ] Create the route files that replace the `/modules/opportunities` blueprint page, each with its own `head()`
+- [ ] Promote the prototype route `/opportunities` from sample data to the real data layer, keeping its `head()`
 - [ ] Publish the Football Journey events listed above to the player timeline
 - [ ] Add loading, empty and error states for every new screen
 - [ ] Turn each acceptance criterion above into at least one test and make them pass (`bunx vitest run`)
@@ -1076,7 +1076,7 @@ Football Journey events: Selection for a camp or academy as an achievement event
 
 ## Scouting
 
-**Consent-based talent discovery** · Status: coming soon · Route: `/modules/scouting` · Wave 2
+**Consent-based talent discovery** · Status: prototype available (mock data) · Route: `/scouting` · Wave 2
 
 Consent-based talent discovery for verified scouts, with guardian-approved contact.
 
@@ -1159,7 +1159,7 @@ _Publishes no journey events._
 - [ ] Add realistic fictional mock data to `src/data/mock.ts` and expose it only through `src/data/repository.ts`
 - [ ] Write access rules in `src/lib/scouting-access.ts` with tests, covering every Privacy & consent rule
 - [ ] Build the UI in `src/features/scouting/` from `src/components/ds` and the existing status system; mobile-first for players and guardians
-- [ ] Create the route files that replace the `/modules/scouting` blueprint page, each with its own `head()`
+- [ ] Promote the prototype route `/scouting` from sample data to the real data layer, keeping its `head()`
 - [ ] Confirm the module writes nothing to the Football Journey timeline
 - [ ] Add loading, empty and error states for every new screen
 - [ ] Turn each acceptance criterion above into at least one test and make them pass (`bunx vitest run`)
@@ -1170,7 +1170,7 @@ Paste into Copilot Chat (agent mode) from the repository root.
 
 ```text
 You are working in the Youth Football Ecosystem Platform (TanStack Start, React 19, Tailwind CSS v4, TypeScript).
-Build the first release of the "Scouting" module (id `scouting`, currently a blueprint page at `/modules/scouting`).
+Build the first release of the "Scouting" module (id `scouting`, an interactive prototype on sample data at `/scouting`; extend it instead of starting over).
 
 ## Context
 Consent-based talent discovery for verified scouts, with guardian-approved contact.
@@ -1231,7 +1231,7 @@ Football Journey events: none; do not write to the timeline
 - [ ] Add a profile view log visible to guardians
 - [ ] Add access tests that prove hidden players never leak into results
 - [ ] Build the UI in `src/features/scouting/` from `src/components/ds` and the existing status system; mobile-first for players and guardians
-- [ ] Create the route files that replace the `/modules/scouting` blueprint page, each with its own `head()`
+- [ ] Promote the prototype route `/scouting` from sample data to the real data layer, keeping its `head()`
 - [ ] Confirm the module writes nothing to the Football Journey timeline
 - [ ] Add loading, empty and error states for every new screen
 - [ ] Turn each acceptance criterion above into at least one test and make them pass (`bunx vitest run`)
