@@ -59,7 +59,7 @@ Give SSBs and academies the weekly tools they run on, producing trusted activity
 
 ## Training
 
-**Session plans & drills** · Status: coming soon · Route: `/modules/training` · Wave 1
+**Session plans & drills** · Status: prototype available (mock data) · Route: `/training` · Wave 1
 
 Session planning, a shared drill library and team training calendars for coaches.
 
@@ -142,7 +142,7 @@ Session planning, a shared drill library and team training calendars for coaches
 - [ ] Add realistic fictional mock data to `src/data/mock.ts` and expose it only through `src/data/repository.ts`
 - [ ] Write access rules in `src/lib/training-access.ts` with tests, covering every Privacy & consent rule
 - [ ] Build the UI in `src/features/training/` from `src/components/ds` and the existing status system; mobile-first for players and guardians
-- [ ] Create the route files that replace the `/modules/training` blueprint page, each with its own `head()`
+- [ ] Promote the prototype route `/training` from sample data to the real data layer, keeping its `head()`
 - [ ] Publish the Football Journey events listed above to the player timeline
 - [ ] Add loading, empty and error states for every new screen
 - [ ] Turn each acceptance criterion above into at least one test and make them pass (`bunx vitest run`)
@@ -153,7 +153,7 @@ Paste into Copilot Chat (agent mode) from the repository root.
 
 ```text
 You are working in the Youth Football Ecosystem Platform (TanStack Start, React 19, Tailwind CSS v4, TypeScript).
-Build the first release of the "Training" module (id `training`, currently a blueprint page at `/modules/training`).
+Build the first release of the "Training" module (id `training`, an interactive prototype on sample data at `/training`; extend it instead of starting over).
 
 ## Context
 Session planning, a shared drill library and team training calendars for coaches.
@@ -211,7 +211,7 @@ Football Journey events: Training session participation summaries as training_se
 - [ ] Add plan sharing rights (view or edit) for assistant coaches
 - [ ] Make sure no player-level data is stored in plans or drills
 - [ ] Build the UI in `src/features/training/` from `src/components/ds` and the existing status system; mobile-first for players and guardians
-- [ ] Create the route files that replace the `/modules/training` blueprint page, each with its own `head()`
+- [ ] Promote the prototype route `/training` from sample data to the real data layer, keeping its `head()`
 - [ ] Publish the Football Journey events listed above to the player timeline
 - [ ] Add loading, empty and error states for every new screen
 - [ ] Turn each acceptance criterion above into at least one test and make them pass (`bunx vitest run`)
@@ -227,7 +227,7 @@ Football Journey events: Training session participation summaries as training_se
 
 ## Player Development
 
-**Skills, goals & progress** · Status: coming soon · Route: `/modules/development` · Wave 1
+**Skills, goals & progress** · Status: prototype available (mock data) · Route: `/development` · Wave 1
 
 Competency-based development tracking: coach observations, periodic assessments, player goals and season reviews.
 
@@ -315,7 +315,7 @@ Competency-based development tracking: coach observations, periodic assessments,
 - [ ] Add realistic fictional mock data to `src/data/mock.ts` and expose it only through `src/data/repository.ts`
 - [ ] Write access rules in `src/lib/development-access.ts` with tests, covering every Privacy & consent rule
 - [ ] Build the UI in `src/features/development/` from `src/components/ds` and the existing status system; mobile-first for players and guardians
-- [ ] Create the route files that replace the `/modules/development` blueprint page, each with its own `head()`
+- [ ] Promote the prototype route `/development` from sample data to the real data layer, keeping its `head()`
 - [ ] Publish the Football Journey events listed above to the player timeline
 - [ ] Add loading, empty and error states for every new screen
 - [ ] Turn each acceptance criterion above into at least one test and make them pass (`bunx vitest run`)
@@ -326,7 +326,7 @@ Paste into Copilot Chat (agent mode) from the repository root.
 
 ```text
 You are working in the Youth Football Ecosystem Platform (TanStack Start, React 19, Tailwind CSS v4, TypeScript).
-Build the first release of the "Player Development" module (id `development`, currently a blueprint page at `/modules/development`).
+Build the first release of the "Player Development" module (id `development`, an interactive prototype on sample data at `/development`; extend it instead of starting over).
 
 ## Context
 Competency-based development tracking: coach observations, periodic assessments, player goals and season reviews.
@@ -388,7 +388,7 @@ Football Journey events: Published season reviews as development_assessment even
 - [ ] Build goals and season review on the existing player profile tabs
 - [ ] Add access rules for player, guardian, assessing organization and coach with tests
 - [ ] Build the UI in `src/features/development/` from `src/components/ds` and the existing status system; mobile-first for players and guardians
-- [ ] Create the route files that replace the `/modules/development` blueprint page, each with its own `head()`
+- [ ] Promote the prototype route `/development` from sample data to the real data layer, keeping its `head()`
 - [ ] Publish the Football Journey events listed above to the player timeline
 - [ ] Add loading, empty and error states for every new screen
 - [ ] Turn each acceptance criterion above into at least one test and make them pass (`bunx vitest run`)

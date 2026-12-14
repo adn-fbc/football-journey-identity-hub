@@ -15,12 +15,14 @@ import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as AssociationRouteImport } from './routes/association'
 import { Route as AttendanceRouteImport } from './routes/attendance'
 import { Route as CheckInRouteImport } from './routes/check-in'
+import { Route as DevelopmentRouteImport } from './routes/development'
 import { Route as FederationRouteImport } from './routes/federation'
 import { Route as FootballIdRouteImport } from './routes/football-id'
 import { Route as IdentityRouteImport } from './routes/identity'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as TrainingRouteImport } from './routes/training'
 import { Route as ChildrenIndexRouteImport } from './routes/children.index'
 import { Route as ChildrenPlayerIdRouteImport } from './routes/children.$playerId'
 import { Route as CompetitionsIndexRouteImport } from './routes/competitions.index'
@@ -74,6 +76,11 @@ const CheckInRoute = CheckInRouteImport.update({
   path: '/check-in',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DevelopmentRoute = DevelopmentRouteImport.update({
+  id: '/development',
+  path: '/development',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FederationRoute = FederationRouteImport.update({
   id: '/federation',
   path: '/federation',
@@ -102,6 +109,11 @@ const ScheduleRoute = ScheduleRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrainingRoute = TrainingRouteImport.update({
+  id: '/training',
+  path: '/training',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChildrenIndexRoute = ChildrenIndexRouteImport.update({
@@ -225,12 +237,14 @@ export interface FileRoutesByFullPath {
   '/association': typeof AssociationRoute
   '/attendance': typeof AttendanceRoute
   '/check-in': typeof CheckInRoute
+  '/development': typeof DevelopmentRoute
   '/federation': typeof FederationRoute
   '/football-id': typeof FootballIdRoute
   '/identity': typeof IdentityRoute
   '/notifications': typeof NotificationsRoute
   '/schedule': typeof ScheduleRoute
   '/settings': typeof SettingsRoute
+  '/training': typeof TrainingRoute
   '/children/$playerId': typeof ChildrenPlayerIdRoute
   '/competitions/$competitionId': typeof CompetitionsCompetitionIdRoute
   '/competitions/oversight': typeof CompetitionsOversightRouteWithChildren
@@ -261,12 +275,14 @@ export interface FileRoutesByTo {
   '/association': typeof AssociationRoute
   '/attendance': typeof AttendanceRoute
   '/check-in': typeof CheckInRoute
+  '/development': typeof DevelopmentRoute
   '/federation': typeof FederationRoute
   '/football-id': typeof FootballIdRoute
   '/identity': typeof IdentityRoute
   '/notifications': typeof NotificationsRoute
   '/schedule': typeof ScheduleRoute
   '/settings': typeof SettingsRoute
+  '/training': typeof TrainingRoute
   '/children/$playerId': typeof ChildrenPlayerIdRoute
   '/competitions/$competitionId': typeof CompetitionsCompetitionIdRoute
   '/competitions/oversight': typeof CompetitionsOversightRouteWithChildren
@@ -298,12 +314,14 @@ export interface FileRoutesById {
   '/association': typeof AssociationRoute
   '/attendance': typeof AttendanceRoute
   '/check-in': typeof CheckInRoute
+  '/development': typeof DevelopmentRoute
   '/federation': typeof FederationRoute
   '/football-id': typeof FootballIdRoute
   '/identity': typeof IdentityRoute
   '/notifications': typeof NotificationsRoute
   '/schedule': typeof ScheduleRoute
   '/settings': typeof SettingsRoute
+  '/training': typeof TrainingRoute
   '/children/$playerId': typeof ChildrenPlayerIdRoute
   '/competitions/$competitionId': typeof CompetitionsCompetitionIdRoute
   '/competitions/oversight': typeof CompetitionsOversightRouteWithChildren
@@ -336,12 +354,14 @@ export interface FileRouteTypes {
     | '/association'
     | '/attendance'
     | '/check-in'
+    | '/development'
     | '/federation'
     | '/football-id'
     | '/identity'
     | '/notifications'
     | '/schedule'
     | '/settings'
+    | '/training'
     | '/children/$playerId'
     | '/competitions/$competitionId'
     | '/competitions/oversight'
@@ -372,12 +392,14 @@ export interface FileRouteTypes {
     | '/association'
     | '/attendance'
     | '/check-in'
+    | '/development'
     | '/federation'
     | '/football-id'
     | '/identity'
     | '/notifications'
     | '/schedule'
     | '/settings'
+    | '/training'
     | '/children/$playerId'
     | '/competitions/$competitionId'
     | '/competitions/oversight'
@@ -408,12 +430,14 @@ export interface FileRouteTypes {
     | '/association'
     | '/attendance'
     | '/check-in'
+    | '/development'
     | '/federation'
     | '/football-id'
     | '/identity'
     | '/notifications'
     | '/schedule'
     | '/settings'
+    | '/training'
     | '/children/$playerId'
     | '/competitions/$competitionId'
     | '/competitions/oversight'
@@ -445,12 +469,14 @@ export interface RootRouteChildren {
   AssociationRoute: typeof AssociationRoute
   AttendanceRoute: typeof AttendanceRoute
   CheckInRoute: typeof CheckInRoute
+  DevelopmentRoute: typeof DevelopmentRoute
   FederationRoute: typeof FederationRoute
   FootballIdRoute: typeof FootballIdRoute
   IdentityRoute: typeof IdentityRoute
   NotificationsRoute: typeof NotificationsRoute
   ScheduleRoute: typeof ScheduleRoute
   SettingsRoute: typeof SettingsRoute
+  TrainingRoute: typeof TrainingRoute
   ChildrenPlayerIdRoute: typeof ChildrenPlayerIdRoute
   CompetitionsCompetitionIdRoute: typeof CompetitionsCompetitionIdRoute
   CompetitionsOversightRoute: typeof CompetitionsOversightRouteWithChildren
@@ -516,6 +542,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckInRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/development': {
+      id: '/development'
+      path: '/development'
+      fullPath: '/development'
+      preLoaderRoute: typeof DevelopmentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/federation': {
       id: '/federation'
       path: '/federation'
@@ -556,6 +589,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/training': {
+      id: '/training'
+      path: '/training'
+      fullPath: '/training'
+      preLoaderRoute: typeof TrainingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/children/': {
@@ -760,12 +800,14 @@ const rootRouteChildren: RootRouteChildren = {
   AssociationRoute: AssociationRoute,
   AttendanceRoute: AttendanceRoute,
   CheckInRoute: CheckInRoute,
+  DevelopmentRoute: DevelopmentRoute,
   FederationRoute: FederationRoute,
   FootballIdRoute: FootballIdRoute,
   IdentityRoute: IdentityRoute,
   NotificationsRoute: NotificationsRoute,
   ScheduleRoute: ScheduleRoute,
   SettingsRoute: SettingsRoute,
+  TrainingRoute: TrainingRoute,
   ChildrenPlayerIdRoute: ChildrenPlayerIdRoute,
   CompetitionsCompetitionIdRoute: CompetitionsCompetitionIdRoute,
   CompetitionsOversightRoute: CompetitionsOversightRouteWithChildren,

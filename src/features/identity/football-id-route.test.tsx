@@ -6,7 +6,8 @@ import { RoleProvider, useRole } from "@/lib/role-context";
 import type { OfficialRole } from "@/features/identity/official-profile-model";
 
 vi.mock("@tanstack/react-router", async () => {
-  const actual = await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
+  const actual =
+    await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
   return { ...actual, useNavigate: () => vi.fn() };
 });
 
