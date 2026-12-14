@@ -7,6 +7,7 @@ import type {
   ConsentDecision,
   ConsentDecisionReason,
   ConsentGrantRecord,
+  ConsentMutationAction,
   ConsentRecipient,
   ConsentRepository,
   ConsentScope,
@@ -97,6 +98,7 @@ export class GuardianConsentService {
     }
 
     const record: ConsentGrantRecord = {
+      id: globalThis.crypto.randomUUID(),
       guardianId: command.guardianId,
       playerId: command.playerId,
       purposeCode: command.purposeCode.trim(),

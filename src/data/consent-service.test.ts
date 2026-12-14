@@ -22,7 +22,11 @@ function createService(options: { relationshipVerified?: boolean; authorizedActo
 }
 
 function grantInput(
-  overrides: Partial<ConsentScope> & { purpose?: string; expiresAt?: string } = {},
+  overrides: Partial<ConsentScope> & {
+    actorId?: string;
+    purpose?: string;
+    expiresAt?: string;
+  } = {},
 ) {
   return {
     guardianId,

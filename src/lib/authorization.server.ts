@@ -196,7 +196,7 @@ const GUARDIAN_DOCUMENT_VIEWS: Partial<Record<DocumentView, readonly DocumentPur
   content: ["guardian_care"],
 };
 
-const DOCUMENT_ACCESS_POLICY = {
+const DOCUMENT_ACCESS_POLICY: Record<DocumentCategory, DocumentRolePolicy> = {
   birth_certificate: {
     player: SELF_SERVICE_DOCUMENT_VIEWS,
     parent: GUARDIAN_DOCUMENT_VIEWS,
@@ -312,9 +312,16 @@ function hasRequiredScope(request: AuthorizationRequest, role: RoleId): boolean 
 
 function scopeMatches(grant: TrustedPermissionGrant, request: AuthorizationRequest): boolean {
   const keys = ["organizationId", "playerId", "teamId", "competitionId", "matchId"] as const;
+  const requestedScopes: Record<(typeof keys)[number], string | undefined> = {
+    organizationId: "organizationId" in request ? request.organizationId : undefined,
+    playerId: "playerId" in request ? request.playerId : undefined,
+    teamId: "teamId" in request ? request.teamId : undefined,
+    competitionId: "competitionId" in request ? request.competitionId : undefined,
+    matchId: "matchId" in request ? request.matchId : undefined,
+  };
 
   for (const key of keys) {
-    const requestedValue = request[key];
+    const requestedValue = requestedScopes[key];
     if (requestedValue !== undefined && grant[key] !== requestedValue) return false;
   }
 

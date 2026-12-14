@@ -72,6 +72,7 @@ export function IdentityOnboarding() {
     setRoles(["player"]);
     setError(undefined);
   };
+  const errorField = error && "field" in error ? error.field : undefined;
 
   return (
     <div className="space-y-6">
@@ -168,9 +169,9 @@ export function IdentityOnboarding() {
                     autoComplete="off"
                     required
                     value={email}
-                    aria-invalid={error?.field === "email"}
+                    aria-invalid={errorField === "email"}
                     aria-describedby={
-                      error?.field === "email"
+                      errorField === "email"
                         ? "account-preview-note onboarding-error"
                         : "account-preview-note"
                     }

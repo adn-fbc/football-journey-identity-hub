@@ -9,14 +9,24 @@ import {
 
 const TODAY = new Date("2026-11-14T12:00:00.000Z");
 
-function grant(overrides: Partial<TrustedPermissionGrant> = {}): TrustedPermissionGrant {
-  return {
+type GrantOverrides = Omit<Partial<TrustedPermissionGrant>, "organizationId"> & {
+  organizationId?: string | undefined;
+};
+
+function grant(overrides: GrantOverrides = {}): TrustedPermissionGrant {
+  const { organizationId: overrideOrganizationId, ...otherOverrides } = overrides;
+  const merged: TrustedPermissionGrant = {
     role: "org_admin",
     permission: "organization.read",
     status: "active",
-    organizationId: "org-a",
-    ...overrides,
+    organizationId: overrideOrganizationId ?? "org-a",
+    ...otherOverrides,
   };
+  if ("organizationId" in overrides && overrideOrganizationId === undefined) {
+    const { organizationId: _organizationId, ...withoutOrganizationId } = merged;
+    return withoutOrganizationId;
+  }
+  return merged;
 }
 
 function createService(grants: TrustedPermissionGrant[], userId = "auth-user-1") {

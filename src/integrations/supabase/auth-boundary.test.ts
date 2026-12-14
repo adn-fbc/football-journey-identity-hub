@@ -4,10 +4,11 @@ import { describe, expect, it, vi } from "vitest";
 import { assertAuthorized, authenticateRequest, type ClaimsVerifier } from "./auth-boundary";
 
 function request(headers?: HeadersInit, body?: string) {
+  const init: RequestInit = { method: "POST" };
+  if (headers !== undefined) init.headers = headers;
+  if (body !== undefined) init.body = body;
   return new Request("https://app.example.test/_serverFn/test", {
-    method: "POST",
-    headers,
-    body,
+    ...init,
   });
 }
 
