@@ -8,8 +8,8 @@ import { useRole } from "@/lib/role-context";
 
 export const Route = createFileRoute("/auth/callback")({
   validateSearch: (search: Record<string, unknown>) => ({
-    next: typeof search.next === "string" ? search.next : "/",
-    mode: search.mode === "recovery" ? "recovery" : "signin",
+    next: typeof search["next"] === "string" ? search["next"] : "/",
+    mode: search["mode"] === "recovery" ? "recovery" : "signin",
   }),
   component: AuthCallbackRoute,
 });
