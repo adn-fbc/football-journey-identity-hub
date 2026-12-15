@@ -1,28 +1,23 @@
 import { useEffect, useState } from "react";
-import { BadgeCheck, ShieldCheck } from "lucide-react";
+import { BadgeCheck, ExternalLink, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { Section } from "@/components/ds/section";
 import { StatusBadge } from "@/components/ds/status-badge";
 import {
   listPlayerIdentityDocuments,
-  recordIdentityDocumentUpload,
 } from "@/data/repository";
 import type { StoredIdentityDocument } from "@/data/repository";
+import { uploadIdentityDocument } from "@/data/identity-registry-service";
 import {
   DocumentUploader,
   type DocumentVerificationStatus,
   type IdentityDocumentKind,
 } from "@/features/identity/document-uploader";
-import { getPlayerIdentityStatusServerFn } from "@/features/identity/identity.server";
+import {
+  getIdentityDocumentSignedUrlServerFn,
+  getPlayerIdentityStatusServerFn,
+} from "@/features/identity/identity.server";
 import { useQuery } from "@tanstack/react-query";
 
 const DOCUMENT_LABELS: Record<IdentityDocumentKind, string> = {
@@ -47,21 +42,28 @@ function PrivacyNotice() {
     <div className="flex items-start gap-2 rounded-md border border-info/20 bg-info/10 p-3 text-small text-foreground">
       <ShieldCheck className="mt-0.5 size-4 shrink-0 text-info" aria-hidden="true" />
       <p>
-        Dokumen fisik tidak dikirim pada prototype ini; hanya metadata berkas yang dicatat. Pada
-        layanan produksi, Akta Kelahiran dan KK wajib dienkripsi. Asosiasi hanya memverifikasi
-        keabsahan usia tanpa menyebarkan berkas kepada publik atau klub lain.
+        Saat online, berkas disimpan di bucket privat dan hanya dapat dilihat wali terkait atau
+        reviewer Asosiasi berwenang. Mode mock hanya menyimpan metadata; klub dan SSB tidak mendapat
+        akses dokumen asli.
       </p>
     </div>
   );
 }
 
-function DocumentStatusList({ documents }: { documents: StoredIdentityDocument[] }) {
+function DocumentStatusList({
+  documents,
+  onOpenDocument,
+}: {
+  documents: StoredIdentityDocument[];
+  onOpenDocument?: (storagePath: string) => void;
+}) {
   const byKind = new Map(documents.map((document) => [document.kind, document]));
 
   return (
     <ul className="divide-y" aria-label="Status dokumen identitas">
       {(Object.keys(DOCUMENT_LABELS) as IdentityDocumentKind[]).map((kind) => {
         const document = byKind.get(kind);
+        const storagePath = document?.storagePath;
         const verified = document?.status === "verified";
         return (
           <li key={kind} className="flex flex-wrap items-center gap-3 py-3">
@@ -77,6 +79,17 @@ function DocumentStatusList({ documents }: { documents: StoredIdentityDocument[]
               status={verified ? "verified" : document ? "pending" : "archived"}
               label={documentStatusLabel(document)}
             />
+            {storagePath && onOpenDocument && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => onOpenDocument(storagePath)}
+              >
+                <ExternalLink aria-hidden="true" />
+                Lihat berkas
+              </Button>
+            )}
           </li>
         );
       })}
@@ -93,15 +106,19 @@ function useIdentityDocuments(playerId: string) {
 
   const upload = async (file: File, kind: IdentityDocumentKind) => {
     try {
-      await recordIdentityDocumentUpload(
-        playerId,
-        { name: file.name, size: file.size, type: file.type },
-        kind,
-      );
-      setDocuments(listPlayerIdentityDocuments(playerId));
-      toast.success(`${DOCUMENT_LABELS[kind]} berhasil dikirim`, {
-        description: "Asosiasi akan meninjau dokumen untuk verifikasi usia pemain.",
-      });
+      const uploaded = await uploadIdentityDocument(playerId, kind, file);
+      setDocuments((current) => [uploaded, ...current.filter((document) => document.kind !== kind)]);
+      toast.success(
+        uploaded.source === "mock"
+          ? `${DOCUMENT_LABELS[kind]} dicatat dalam mode mock`
+          : `${DOCUMENT_LABELS[kind]} berhasil dikirim`,
+        {
+          description:
+            uploaded.source === "mock"
+              ? "Metadata tersimpan sementara; berkas fisik belum diunggah."
+              : "Asosiasi akan meninjau dokumen untuk verifikasi usia pemain.",
+        },
+            );
     } catch (error) {
       toast.error("Dokumen belum berhasil dikirim", {
         description: error instanceof Error ? error.message : "Silakan coba kembali.",
@@ -138,8 +155,7 @@ export function IdentityDocumentsPanel({ playerId }: { playerId: string }) {
 }
 
 export function OfficialIdentityVerification({ playerId }: { playerId: string }) {
-  const { documents, statusByKind, upload } = useIdentityDocuments(playerId);
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const { documents } = useIdentityDocuments(playerId);
   const { data: serverStatus } = useQuery({
     queryKey: ["player-identity-status", playerId],
     queryFn: () => getPlayerIdentityStatusServerFn({ data: playerId }),
@@ -150,6 +166,19 @@ export function OfficialIdentityVerification({ playerId }: { playerId: string })
     ? serverStatus.player?.verificationStatus === "verified"
     : birthCertificate?.status === "verified";
   const hasMissingDocument = !birthCertificate || !familyCard;
+
+  const openDocument = async (storagePath: string) => {
+    try {
+      const { signedUrl } = await getIdentityDocumentSignedUrlServerFn({
+        data: { storagePath },
+      });
+      window.location.assign(signedUrl);
+    } catch {
+      toast.error("Dokumen tidak dapat dibuka", {
+        description: "Pastikan Anda memiliki akses reviewer Asosiasi.",
+      });
+    }
+  };
 
   return (
     <Section
@@ -188,27 +217,13 @@ export function OfficialIdentityVerification({ playerId }: { playerId: string })
       </div>
 
       <div className="mt-4">
-        <DocumentStatusList documents={documents} />
+        <DocumentStatusList documents={documents} onOpenDocument={openDocument} />
       </div>
 
       {hasMissingDocument && (
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button className="mt-3" variant="outline">
-              Lengkapi dokumen
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Lengkapi dokumen identitas</DialogTitle>
-              <DialogDescription>
-                Unggah Akta Kelahiran atau Kartu Keluarga untuk pemeriksaan Asprov PSSI Sulsel.
-              </DialogDescription>
-            </DialogHeader>
-            <PrivacyNotice />
-            <DocumentUploader statusByKind={statusByKind} onUpload={upload} />
-          </DialogContent>
-        </Dialog>
+        <p role="status" className="mt-3 text-small text-muted-foreground">
+          Dokumen belum lengkap. Wali pemain perlu mengunggah berkas untuk pemeriksaan usia.
+        </p>
       )}
     </Section>
   );

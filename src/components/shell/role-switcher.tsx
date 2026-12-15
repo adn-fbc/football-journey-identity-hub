@@ -10,10 +10,13 @@ import { useRole } from "@/lib/role-context";
 import { cn } from "@/lib/utils";
 
 export function RoleSwitcher() {
-  const { role, setRole } = useRole();
+  const { role, setRole, availableRoles, authenticated, ready } = useRole();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const current = getRole(role);
+  const visibleRoles = authenticated
+    ? ROLES.filter((candidate) => availableRoles.includes(candidate.id))
+    : ROLES;
 
   const switchTo = (id: RoleId) => {
     if (id === role) return;
@@ -22,6 +25,22 @@ export function RoleSwitcher() {
     if (!allowed && pathname !== "/") navigate({ to: "/" });
     toast.success(`Switched to ${getRole(id).label}`, { description: "Navigation and dashboard adapted to this role." });
   };
+
+  if (authenticated && !ready) {
+    return (
+      <span className="rounded-lg border bg-card px-3 py-2 text-small text-muted-foreground">
+        Memuat role...
+      </span>
+    );
+  }
+
+  if (authenticated && ready && visibleRoles.length === 0) {
+    return (
+      <span className="rounded-lg border bg-card px-3 py-2 text-small text-muted-foreground">
+        Role menunggu penetapan
+      </span>
+    );
+  }
 
   return (
     <DropdownMenu>
@@ -43,7 +62,7 @@ export function RoleSwitcher() {
       <DropdownMenuContent align="end" className="w-72">
         <DropdownMenuLabel className="text-label text-muted-foreground">Switch role · one account</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {ROLES.map((r) => (
+        {visibleRoles.map((r) => (
           <DropdownMenuItem key={r.id} onSelect={() => switchTo(r.id)} className="flex items-start gap-3 py-2">
             <span className={cn("mt-1 size-2 shrink-0 rounded-full", r.id === role ? "bg-primary" : "bg-border")} />
             <span className="flex-1">

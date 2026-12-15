@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { FileText, ShieldCheck, Upload, X } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ds/status-badge";
 
@@ -17,6 +18,12 @@ export function validateIdentityDocument(
   if (!ALLOWED_DOCUMENT_TYPES.has(file.type)) return "unsupported_type";
   if (file.size > MAX_IDENTITY_DOCUMENT_SIZE) return "file_too_large";
   return null;
+}
+
+function validationMessageFor(error: DocumentValidationError | undefined): string | undefined {
+  if (error === "file_too_large") return "Ukuran berkas melebihi batas 5 MB.";
+  if (error === "unsupported_type") return "Gunakan berkas PDF, JPG, atau PNG.";
+  return undefined;
 }
 
 type DocumentUploaderProps = {
@@ -72,6 +79,8 @@ export function DocumentUploader({
       setFile(undefined);
       setPreviewUrl(undefined);
       setValidationError(error);
+      const message = validationMessageFor(error);
+      if (message) toast.error(message);
       return;
     }
 
@@ -101,11 +110,7 @@ export function DocumentUploader({
     }
   };
 
-  const validationMessage = validationError === "file_too_large"
-    ? "Ukuran berkas melebihi batas 5 MB."
-    : validationError === "unsupported_type"
-      ? "Gunakan berkas PDF, JPG, atau PNG."
-      : undefined;
+  const validationMessage = validationMessageFor(validationError);
 
   return (
     <section className="space-y-4" aria-labelledby="identity-document-title">
@@ -124,9 +129,8 @@ export function DocumentUploader({
       <div className="flex items-start gap-2 rounded-md border border-info/20 bg-info/10 p-3 text-small text-foreground">
         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-info" aria-hidden="true" />
         <p>
-          Mock ini hanya mencatat metadata berkas, bukan menyimpan dokumen fisik. Pada layanan
-          produksi, dokumen wajib dienkripsi dan hanya dapat diakses Asosiasi/Verifikator Resmi
-          untuk validasi usia pemain muda.
+          Unggahan online masuk ke penyimpanan privat untuk wali terkait dan reviewer Asosiasi yang
+          berwenang. Mode mock hanya menyimpan metadata; klub dan SSB tidak dapat mengunduh berkas asli.
         </p>
       </div>
 

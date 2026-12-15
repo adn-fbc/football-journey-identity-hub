@@ -11,6 +11,136 @@ import type {
   PlayerIdentityRecord,
   RecoveryProofPort,
 } from "@/data/identity-registry-contract";
+import { recordIdentityDocumentUpload, type StoredIdentityDocument } from "@/data/repository";
+import { supabase } from "@/integrations/supabase/client";
+
+const IDENTITY_DOCUMENT_BUCKET = "identity-documents";
+const IDENTITY_DOCUMENT_MAX_SIZE = 5 * 1024 * 1024;
+const IDENTITY_DOCUMENT_EXTENSIONS: Record<string, string> = {
+  "application/pdf": "pdf",
+  "image/jpeg": "jpg",
+  "image/png": "png",
+};
+
+type IdentityDocumentKind = "birth_certificate" | "family_card";
+
+function isNetworkFailure(error: unknown): boolean {
+  if (error instanceof TypeError) return true;
+  if (typeof error !== "object" || error === null) return false;
+
+  const details = error as {
+    cause?: unknown;
+    message?: unknown;
+    originalError?: unknown;
+    status?: unknown;
+    statusCode?: unknown;
+  };
+  if (details.cause instanceof TypeError || details.originalError instanceof TypeError) return true;
+  if (details.status === 0 || details.statusCode === 0) return true;
+  return (
+    typeof details.message === "string" &&
+    /failed to fetch|network error|network request failed|load failed|offline/i.test(details.message)
+  );
+}
+
+function canUseMockFallback(error: unknown): boolean {
+  if (!import.meta.env.DEV) return false;
+  if (typeof navigator !== "undefined" && !navigator.onLine) return true;
+  return isNetworkFailure(error);
+}
+
+function asStoredIdentityDocument(row: {
+  id: string;
+  player_id: string;
+  document_kind: IdentityDocumentKind;
+  storage_path: string;
+  file_name: string;
+  file_size: number;
+  mime_type: string;
+  status: string | null;
+  created_at: string;
+  verification_notes: string | null;
+}): StoredIdentityDocument {
+  return {
+    id: row.id,
+    playerId: row.player_id,
+    kind: row.document_kind,
+    fileName: row.file_name,
+    fileSize: row.file_size,
+    mimeType: row.mime_type,
+    status: row.status === "verified" ? "verified" : "pending",
+    uploadedAt: row.created_at,
+    source: "supabase",
+    storagePath: row.storage_path,
+    ...(row.verification_notes ? { verificationNotes: row.verification_notes } : {}),
+  };
+}
+
+export async function uploadIdentityDocument(
+  playerId: string,
+  kind: IdentityDocumentKind,
+  file: File,
+): Promise<StoredIdentityDocument> {
+  const extension = IDENTITY_DOCUMENT_EXTENSIONS[file.type];
+  if (!extension) throw new Error("Format dokumen harus PDF, JPG, atau PNG.");
+  if (file.size < 0 || file.size > IDENTITY_DOCUMENT_MAX_SIZE) {
+    throw new Error("Ukuran dokumen maksimal 5 MB.");
+  }
+
+  const fallback = async () => ({
+    ...(await recordIdentityDocumentUpload(
+      playerId,
+      { name: file.name, size: file.size, type: file.type },
+      kind,
+    )),
+    source: "mock" as const,
+  });
+  if (typeof navigator !== "undefined" && !navigator.onLine && import.meta.env.DEV) {
+    return fallback();
+  }
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(playerId)) {
+    if (import.meta.env.DEV) return fallback();
+    throw new Error("ID pemain tidak valid untuk penyimpanan dokumen.");
+  }
+
+  const path = `${playerId}/${kind}/${crypto.randomUUID()}.${extension}`;
+  let uploadError: unknown;
+  try {
+    ({ error: uploadError } = await supabase.storage
+      .from(IDENTITY_DOCUMENT_BUCKET)
+      .upload(path, file, { contentType: file.type, upsert: false }));
+  } catch (error) {
+    if (canUseMockFallback(error)) return fallback();
+    throw new Error("Dokumen tidak dapat diunggah ke penyimpanan privat.");
+  }
+  if (uploadError) {
+    if (canUseMockFallback(uploadError)) return fallback();
+    throw new Error("Dokumen tidak dapat diunggah ke penyimpanan privat.");
+  }
+
+  const { data, error: metadataError } = await supabase
+    .from("identity_documents")
+    .insert({
+      player_id: playerId,
+      document_kind: kind,
+      storage_path: path,
+      file_name: file.name,
+      file_size: file.size,
+      mime_type: file.type,
+      status: "pending",
+    })
+    .select("*")
+    .single();
+
+  if (metadataError) {
+    try {
+      await supabase.storage.from(IDENTITY_DOCUMENT_BUCKET).remove([path]);
+    } catch {}
+    throw new Error("Berkas tersimpan, tetapi catatan verifikasi gagal dibuat. Silakan coba kembali.");
+  }
+
+  return asStoredIdentityDocument(data);
+}
 
 export interface IdentityRegistryServiceDependencies {
   repository: IdentityRegistryRepository;

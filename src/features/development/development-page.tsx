@@ -7,7 +7,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EmptyState, LoadingState, PermissionState } from "@/components/ds/states";
 import { FilterSelect } from "@/components/ds/filter-bar";
 import { PageHeader } from "@/components/ds/page-header";
-import { PrototypeNotice } from "@/components/ds/prototype-notice";
 import { Section } from "@/components/ds/section";
 import { StatCard } from "@/components/ds/stat-card";
 import { StatusBadge } from "@/components/ds/status-badge";
@@ -78,11 +77,10 @@ export function DevelopmentPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Player Development · Preview"
+        eyebrow="Player Development"
         title="Player Development"
         description="Perkembangan adalah perjalanan anak. Catatan ini hanya tersedia untuk pemain, wali dengan consent aktif, dan pelatih tim yang ditugaskan."
       />
-      <PrototypeNotice moduleId="development" />
 
       {!profile ? (
         <PermissionState

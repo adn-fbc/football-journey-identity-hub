@@ -8,15 +8,15 @@ import {
   childRegistrations,
   attendanceRecords as attendanceRecordSeeds,
   absenceNotices as absenceNoticeSeeds,
-  competitions,
+  competitions as competitionSeeds,
   journeys,
-  matches,
+  matches as matchSeeds,
   playerAffiliations,
   notifications,
-  organizations,
-  players,
+  organizations as organizationSeeds,
+  players as playerSeeds,
   schedule,
-  teams,
+  teams as teamSeeds,
   guardians,
   guardianRelationships,
   guardianConsentGrants,
@@ -40,12 +40,35 @@ import type {
   JourneySourceDomain,
   PlayerDocument,
   PlayerIdentity,
+  Organization,
+  Position,
   PrimaryPlayerContext,
   ScheduleItem,
+  Status,
+  Team,
+  Competition,
 } from "./types";
 import type { RoleId } from "@/config/roles";
 import { ageCategoryFor } from "@/lib/format";
 import { mockGuardianVerificationRepository } from "@/data/mock-guardian-verification";
+import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
+
+let players = playerSeeds;
+let organizations = organizationSeeds;
+let teams = teamSeeds;
+let competitions = competitionSeeds;
+let matches = matchSeeds;
+let referenceDataEpoch = 0;
+
+export function resetReferenceData() {
+  referenceDataEpoch++;
+  players = playerSeeds;
+  organizations = organizationSeeds;
+  teams = teamSeeds;
+  competitions = competitionSeeds;
+  matches = matchSeeds;
+}
 
 const playerUpdates = new Map<string, Partial<Player>>();
 const affiliationUpdates = new Map<string, PlayerAffiliation[]>();
@@ -64,6 +87,8 @@ export interface StoredIdentityDocument {
   mimeType: string;
   status: "pending" | "verified";
   uploadedAt: string;
+  source?: "mock" | "supabase";
+  storagePath?: string;
   verificationNotes?: string;
 }
 
@@ -156,6 +181,190 @@ export const listPlayers = (filter?: { orgId?: string | undefined; teamId?: stri
         (!filter?.orgId || p.orgId === filter.orgId) &&
         (!filter?.teamId || p.teamId === filter.teamId),
     );
+
+const DOMAIN_STATUSES: readonly Status[] = [
+  "active",
+  "pending",
+  "verified",
+  "draft",
+  "completed",
+  "cancelled",
+  "archived",
+  "scheduled",
+  "live",
+];
+
+function domainStatus(value: string): Status {
+  return DOMAIN_STATUSES.includes(value as Status) ? (value as Status) : "pending";
+}
+
+async function loadRows<T>(
+  query: () => PromiseLike<{ data: T[] | null; error: unknown }>,
+): Promise<T[] | undefined> {
+  try {
+    const { data, error } = await query();
+    return error || !data?.length ? undefined : data;
+  } catch {
+    return undefined;
+  }
+}
+
+const POSITION_LABELS: Record<Position, string> = {
+  GK: "Goalkeeper",
+  DF: "Defender",
+  MF: "Midfielder",
+  FW: "Forward",
+};
+
+function mapDatabasePlayer(row: Tables<"players">): Player {
+  const seed = playerSeeds.find((player) => player.id === row.id);
+  const position = ["GK", "DF", "MF", "FW"].includes(row.primary_position)
+    ? (row.primary_position as Position)
+    : "MF";
+  return {
+    ...(seed ?? {
+      stats: { matches: 0, goals: 0, assists: 0, minutes: 0 },
+      attendance: 0,
+      guardianIds: [],
+    }),
+    id: row.id,
+    footballId: row.football_id,
+    name: row.full_name,
+    nickname: row.nickname ?? seed?.nickname,
+    birthYear: row.birth_year,
+    gender: row.gender === "F" ? "F" : "M",
+    position,
+    positionLabel: seed?.positionLabel ?? POSITION_LABELS[position],
+    foot: row.dominant_foot === "Left" || row.dominant_foot === "Both" ? row.dominant_foot : "Right",
+    photo: row.photo_url ?? seed?.photo,
+    verification: domainStatus(row.verification_status),
+    membership: seed?.membership ?? "pending",
+    orgId: seed?.orgId,
+    teamId: seed?.teamId,
+  };
+}
+
+function mapDatabaseOrganization(row: Tables<"organizations">): Organization {
+  const seed = organizationSeeds.find((organization) => organization.id === row.id);
+  const type = row.org_type === "Academy" || row.org_type === "Club" ? row.org_type : "SSB";
+  return {
+    ...(seed ?? { players: 0, teams: 0, coaches: 0, color: "160", homeVenue: "", description: "" }),
+    id: row.id,
+    name: row.name,
+    short: row.short_name,
+    type,
+    city: row.city,
+    province: row.province,
+    founded: row.founded_year,
+    verification: domainStatus(row.verification_status),
+    color: row.crest_color,
+    homeVenue: row.home_venue ?? seed?.homeVenue ?? "",
+    description: row.description ?? seed?.description ?? "",
+  };
+}
+
+function mapDatabaseTeam(row: Tables<"teams">): Team {
+  const seed = teamSeeds.find((team) => team.id === row.id);
+  return {
+    ...(seed ?? { record: { w: 0, d: 0, l: 0 } }),
+    id: row.id,
+    name: row.name,
+    orgId: row.organization_id,
+    ageCategory: row.age_category,
+    season: row.season,
+    coach: row.head_coach_name,
+    status: domainStatus(row.status),
+  };
+}
+
+function mapDatabaseCompetition(row: Tables<"competitions">): Competition {
+  const seed = competitionSeeds.find((competition) => competition.id === row.id);
+  return {
+    ...(seed ?? {
+      short: row.name.slice(0, 3).toUpperCase(),
+      city: row.venue,
+      categories: [],
+      venues: [],
+      format: "Competition",
+      description: "",
+    }),
+    id: row.id,
+    name: row.name,
+    organizer: row.organizer_id,
+    status: domainStatus(row.status),
+    start: row.start_date,
+    end: row.end_date,
+    venues: row.venue ? [row.venue] : seed?.venues ?? [],
+  };
+}
+
+function mapDatabaseMatch(row: Tables<"matches">): Match {
+  const seed = matchSeeds.find((match) => match.id === row.id);
+  const scheduledAt = new Date(row.scheduled_at);
+  return {
+    ...(seed ?? { categoryId: "", round: "", events: [], duration: "90 minutes" }),
+    id: row.id,
+    competitionId: row.competition_id,
+    homeId: row.home_team_id,
+    awayId: row.away_team_id,
+    date: Number.isNaN(scheduledAt.getTime()) ? row.scheduled_at.slice(0, 10) : scheduledAt.toISOString().slice(0, 10),
+    time: Number.isNaN(scheduledAt.getTime()) ? "00:00" : scheduledAt.toISOString().slice(11, 16),
+    venue: row.venue,
+    status: domainStatus(row.status),
+    ...(row.home_score !== null && row.away_score !== null
+      ? { score: { home: row.home_score, away: row.away_score } }
+      : {}),
+  };
+}
+
+export async function getPlayers(): Promise<Player[]> {
+  const epoch = referenceDataEpoch;
+  const rows = await loadRows(() => supabase.from("players").select("*"));
+  if (!rows) return listPlayers();
+  if (epoch !== referenceDataEpoch) return listPlayers();
+  players = rows.map(mapDatabasePlayer);
+  return listPlayers();
+}
+
+export async function getOrganizations(): Promise<Organization[]> {
+  const epoch = referenceDataEpoch;
+  const rows = await loadRows(() => supabase.from("organizations").select("*"));
+  if (!rows) return listOrganizations();
+  if (epoch !== referenceDataEpoch) return listOrganizations();
+  organizations = rows.map(mapDatabaseOrganization);
+  return listOrganizations();
+}
+
+export async function getTeams(): Promise<Team[]> {
+  const epoch = referenceDataEpoch;
+  const rows = await loadRows(() => supabase.from("teams").select("*"));
+  if (!rows) return listTeams();
+  if (epoch !== referenceDataEpoch) return listTeams();
+  teams = rows.map(mapDatabaseTeam);
+  return listTeams();
+}
+
+export async function getCompetitions(): Promise<Competition[]> {
+  const epoch = referenceDataEpoch;
+  const rows = await loadRows(() => supabase.from("competitions").select("*"));
+  if (!rows) return listCompetitions();
+  if (epoch !== referenceDataEpoch) return listCompetitions();
+  competitions = rows.map(mapDatabaseCompetition);
+  return listCompetitions();
+}
+
+export async function getMatches(): Promise<Match[]> {
+  const epoch = referenceDataEpoch;
+  const rows = await loadRows(() => supabase.from("matches").select("*"));
+  if (!rows) return listMatches();
+  if (epoch !== referenceDataEpoch) return listMatches();
+  matches = rows.map(mapDatabaseMatch);
+  return listMatches();
+}
+
+export async function hydrateReferenceData(): Promise<void> {
+  await Promise.all([getPlayers(), getOrganizations(), getTeams(), getCompetitions(), getMatches()]);
+}
 
 function allPlayerAffiliations(playerId: string) {
   const updates = affiliationUpdates.get(playerId) ?? [];

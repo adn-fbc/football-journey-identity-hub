@@ -27,8 +27,18 @@ export const Route = createFileRoute("/competitions/$competitionId")({
   validateSearch: competitionSearch,
   head: ({ loaderData }) =>
     loaderData
-      ? pageHead(loaderData.competition.name, loaderData.competition.description)
-      : { meta: [{ title: "Unavailable · Football ID" }, { name: "robots", content: "noindex" }] },
+      ? pageHead(
+          loaderData.competition.name,
+          `${loaderData.competition.name} schedule, standings and participating team list.`,
+          {
+            fullTitle: `${loaderData.competition.name} · Competitions | Football ID`,
+            robots: "index, follow",
+          },
+        )
+      : pageHead("Unavailable", "Competition details are unavailable.", {
+          fullTitle: "Unavailable · Football ID",
+          robots: "noindex",
+        }),
   notFoundComponent: () => (
     <EmptyState
       title="Competition not found"

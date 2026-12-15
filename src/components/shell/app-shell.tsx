@@ -7,6 +7,7 @@ import { useRole } from "@/lib/role-context";
 import { associationCanAccessPath } from "@/lib/association-access";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { AuthModal } from "@/features/auth/auth-modal";
 import { AppSidebar } from "./app-sidebar";
 import { BrandMark } from "./brand";
 import { GlobalSearch } from "./global-search";
@@ -21,7 +22,8 @@ const KEY = "fid.sidebarCollapsed";
 export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const { role } = useRole();
+  const { role, authenticated, availableRoles, ready } = useRole();
+  const roleUnassigned = authenticated && ready && availableRoles.length === 0;
   const associationRestricted =
     role === "association" && !associationCanAccessPath(pathname);
   const pageTitle =
@@ -68,12 +70,22 @@ export function AppShell({ children }: { children: ReactNode }) {
               <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
                 <RoleSwitcher />
                 <NotificationCenter />
-                <ProfileMenu />
+                {authenticated ? <ProfileMenu /> : <AuthModal />}
               </div>
             </div>
           </header>
           <main className="mx-auto max-w-7xl px-4 pb-28 pt-6 md:px-8 md:pb-12 md:pt-8">
-            {associationRestricted ? (
+            {authenticated && !ready ? (
+              <PermissionState
+                title="Memuat workspace"
+                description="Peran akun sedang diverifikasi dari daftar akses Anda."
+              />
+            ) : roleUnassigned ? (
+              <PermissionState
+                title="Role belum ditetapkan"
+                description="Akun Anda sudah terverifikasi, tetapi belum memiliki workspace aktif di user_roles."
+              />
+            ) : associationRestricted ? (
               <PermissionState
                 title="Access limited"
                 description="This area is not available in your Association workspace or current regional scope."

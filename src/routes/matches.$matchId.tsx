@@ -33,13 +33,17 @@ export const Route = createFileRoute("/matches/$matchId")({
   },
   head: ({ loaderData }) => {
     if (!loaderData)
-      return {
-        meta: [{ title: "Unavailable · Football ID" }, { name: "robots", content: "noindex" }],
-      };
-    const m = loaderData.match;
+      return pageHead("Unavailable", "Match details are unavailable.", {
+        fullTitle: "Unavailable · Football ID",
+        robots: "noindex",
+      });
     return pageHead(
-      `${getTeam(m.homeId)?.name} vs ${getTeam(m.awayId)?.name}`,
-      `${getCompetition(m.competitionId)?.name} · ${m.round} · ${m.venue}`,
+      "Match Details & Official Report",
+      "Live score, match schedule, team lineups and the official match report.",
+      {
+        fullTitle: "Match Details & Official Report · Football ID",
+        robots: "index, follow",
+      },
     );
   },
   notFoundComponent: () => (

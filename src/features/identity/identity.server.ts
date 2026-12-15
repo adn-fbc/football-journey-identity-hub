@@ -102,3 +102,61 @@ export const getPlayerIdentityStatusServerFn = createServerFn({ method: "GET" })
       })),
     };
   });
+
+const identityDocumentPathSchema = z
+  .string()
+  .regex(
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/(birth_certificate|family_card)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(pdf|jpg|png)$/i,
+  );
+
+export const getIdentityDocumentSignedUrlServerFn = createServerFn({ method: "POST" })
+  .validator((data: { storagePath: string }) =>
+    z.object({ storagePath: identityDocumentPathSchema }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    const authorization = getRequest().headers.get("authorization");
+    if (!authorization?.startsWith("Bearer ")) {
+      throw new Response("Unauthorized", { status: 401 });
+    }
+
+    const token = authorization.slice("Bearer ".length).trim();
+    const supabaseUrl = process.env["SUPABASE_URL"];
+    const publishableKey = process.env["SUPABASE_PUBLISHABLE_KEY"];
+    if (!token || !supabaseUrl || !publishableKey) {
+      throw new Response("Identity verification service unavailable", { status: 503 });
+    }
+
+    const supabase = createClient<Database>(supabaseUrl, publishableKey, {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+      auth: {
+        storage: undefined,
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+      },
+    });
+    const { data: claimsData, error: claimsError } = await supabase.auth.getClaims(token);
+    const actorId = claimsData?.claims.sub;
+    if (claimsError || typeof actorId !== "string") {
+      throw new Response("Unauthorized", { status: 401 });
+    }
+
+    const { data: reviewerRole, error: roleError } = await supabase
+      .from("user_roles")
+      .select("user_id")
+      .eq("user_id", actorId)
+      .eq("role", "association")
+      .maybeSingle();
+    if (roleError) throw new Response("Reviewer access could not be verified", { status: 503 });
+    if (!reviewerRole) throw new Response("Forbidden", { status: 403 });
+
+    const { data: signedUrl, error: signingError } = await supabase.storage
+      .from("identity-documents")
+      .createSignedUrl(data.storagePath, 10 * 60);
+    if (signingError || !signedUrl) {
+      throw new Response("Document access is not allowed", { status: 403 });
+    }
+
+    return { signedUrl: signedUrl.signedUrl, expiresIn: 10 * 60 };
+  });

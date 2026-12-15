@@ -74,7 +74,7 @@ describe("PrimaryContextSection", () => {
     expect(screen.queryByText("Joined SSB Alpha Maros")).toBeNull();
   });
 
-  it("shows full historical affiliations to the player", () => {
+  it("shows full historical affiliations to the player", async () => {
     window.localStorage.setItem("fid.activeRole", "player");
     render(
       <RoleProvider>
@@ -82,7 +82,7 @@ describe("PrimaryContextSection", () => {
       </RoleProvider>,
     );
 
-    expect(screen.getByText("SSB Alpha Maros")).toBeTruthy();
+    expect(await screen.findByText("SSB Alpha Maros")).toBeTruthy();
     expect(screen.getByText("SSB Garuda Makassar")).toBeTruthy();
   });
 
@@ -121,6 +121,7 @@ describe("PrimaryContextSection", () => {
         <PrimaryContextSection player={getPlayer("p-125")!} />
       </RoleProvider>,
     );
+    await screen.findByText(/No organization affiliations are available in this view/);
     expect(screen.queryByRole("combobox", { name: "Primary organization" })).toBeNull();
     expect(screen.getByText(/No organization affiliations are available in this view/)).toBeTruthy();
 
@@ -130,6 +131,7 @@ describe("PrimaryContextSection", () => {
         <PrimaryContextSection player={getPlayer("p-148")!} />
       </RoleProvider>,
     );
+    await screen.findByText(/No organization affiliations are available in this view/);
     expect(screen.queryByRole("combobox", { name: "Primary organization" })).toBeNull();
     expect(
       screen.getByText(/No organization affiliations are available in this view/),

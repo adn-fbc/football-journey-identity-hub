@@ -20,8 +20,18 @@ export const Route = createFileRoute("/organizations/$orgId")({
   validateSearch: organizationSearch,
   head: ({ loaderData }) =>
     loaderData
-      ? pageHead(loaderData.org.name, loaderData.org.description)
-      : { meta: [{ title: "Unavailable · Football ID" }, { name: "robots", content: "noindex" }] },
+      ? pageHead(
+          loaderData.org.name,
+          `${loaderData.org.type} profile in ${loaderData.org.city}, with ${loaderData.org.teams} active teams and organization information.`,
+          {
+            fullTitle: `${loaderData.org.name} · Football Organizations | Football ID`,
+            robots: "index, follow",
+          },
+        )
+      : pageHead("Unavailable", "Organization details are unavailable.", {
+          fullTitle: "Unavailable · Football ID",
+          robots: "noindex",
+        }),
   notFoundComponent: () => (
     <EmptyState
       title="Organization not found"

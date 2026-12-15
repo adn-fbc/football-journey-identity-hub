@@ -9,8 +9,18 @@ export const Route = createFileRoute("/members/$memberId")({
   },
   head: ({ loaderData }) =>
     loaderData
-      ? pageHead("Unified member detail", "Authorized member context across identity, membership, roles and credentials.")
-      : { meta: [{ title: "Member detail unavailable · Football ID" }, { name: "robots", content: "noindex" }] },
+      ? pageHead(
+          "Member Profile & Affiliation",
+          "Member identity, organization affiliation, membership status, roles and credentials.",
+          {
+            fullTitle: "Member Profile & Affiliation · Football ID",
+            robots: "noindex",
+          },
+        )
+      : pageHead("Member detail unavailable", "Member details are unavailable.", {
+          fullTitle: "Member detail unavailable · Football ID",
+          robots: "noindex",
+        }),
   notFoundComponent: () => (
     <MemberDetail notFound />
   ),

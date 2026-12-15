@@ -17,8 +17,18 @@ export const Route = createFileRoute("/modules/$moduleId")({
     const mod = loaderData ? getModule(loaderData.id) : undefined;
     const bp = loaderData ? getBlueprint(loaderData.id) : undefined;
     return mod && bp
-      ? pageHead(`${mod.title} (coming soon)`, bp.summary)
-      : { meta: [{ title: "Unavailable · Football ID" }, { name: "robots", content: "noindex" }] };
+      ? pageHead(
+          mod.title,
+          `${bp.summary} Module purpose and scope for the Football ID platform roadmap.`,
+          {
+            fullTitle: `${mod.title} · Product Roadmap & Blueprint | Football ID`,
+            robots: "index, follow",
+          },
+        )
+      : pageHead("Unavailable", "Module roadmap details are unavailable.", {
+          fullTitle: "Unavailable · Football ID",
+          robots: "noindex",
+        });
   },
   notFoundComponent: () => (
     <EmptyState

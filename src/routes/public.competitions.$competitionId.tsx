@@ -13,15 +13,17 @@ export const Route = createFileRoute("/public/competitions/$competitionId")({
   head: ({ loaderData }) =>
     loaderData
       ? pageHead(
-          loaderData.competition.name,
-          "Public competition schedule, results, standings and team information.",
+          "Public Match Center & Standings",
+          `Open competition portal for ${loaderData.competition.name}, with public fixtures, results, standings and team information.`,
+          {
+            fullTitle: "Public Match Center & Standings · Football ID",
+            robots: "index, follow",
+          },
         )
-      : {
-          meta: [
-            { title: "Competition unavailable · Football ID" },
-            { name: "robots", content: "noindex" },
-          ],
-        },
+      : pageHead("Competition unavailable", "This competition is not published for public viewing.", {
+          fullTitle: "Competition unavailable · Football ID",
+          robots: "noindex",
+        }),
   notFoundComponent: () => (
     <main className="mx-auto flex min-h-screen max-w-xl items-center px-4">
       <EmptyState

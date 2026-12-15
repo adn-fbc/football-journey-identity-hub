@@ -128,6 +128,21 @@ type PlayerJourneyEventRow = {
 	created_at: string;
 };
 
+type IdentityDocumentRow = {
+	id: string;
+	player_id: string;
+	document_kind: "birth_certificate" | "family_card";
+	storage_path: string;
+	file_name: string;
+	file_size: number;
+	mime_type: string;
+	status: Database["public"]["Enums"]["entity_status"] | null;
+	verified_by: string | null;
+	verified_at: string | null;
+	verification_notes: string | null;
+	created_at: string;
+};
+
 type CompetitionRow = {
 	id: string;
 	organizer_id: string;
@@ -182,6 +197,10 @@ export type Database = {
 			player_journey_events: Table<
 				PlayerJourneyEventRow,
 				"player_id" | "event_type" | "title" | "organization_name" | "event_date"
+			>;
+			identity_documents: Table<
+				IdentityDocumentRow,
+				"player_id" | "document_kind" | "storage_path" | "file_name" | "file_size" | "mime_type"
 			>;
 			competitions: Table<
 				CompetitionRow,

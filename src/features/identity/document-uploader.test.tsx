@@ -6,6 +6,10 @@ import {
   validateIdentityDocument,
 } from "@/features/identity/document-uploader";
 
+const toastMock = vi.hoisted(() => ({ error: vi.fn() }));
+
+vi.mock("sonner", () => ({ toast: toastMock }));
+
 describe("identity document validation", () => {
   it.each(["application/pdf", "image/jpeg", "image/png"])("accepts %s", (type) => {
     expect(validateIdentityDocument({ type, size: 1024 })).toBeNull();
@@ -28,6 +32,7 @@ describe("identity document validation", () => {
   });
 
   it("shows the validation reason for an unsupported selected file", () => {
+    toastMock.error.mockClear();
     render(<DocumentUploader onUpload={vi.fn().mockResolvedValue(undefined)} />);
     const input = screen.getByLabelText("Pilih berkas dokumen identitas");
     const validFile = new File(["test"], "akta.pdf", { type: "application/pdf" });
@@ -41,8 +46,24 @@ describe("identity document validation", () => {
     });
 
     expect(screen.getByRole("alert")).toHaveTextContent("Gunakan berkas PDF, JPG, atau PNG.");
+    expect(toastMock.error).toHaveBeenCalledWith("Gunakan berkas PDF, JPG, atau PNG.");
     expect(screen.queryByText("akta.pdf")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Kirim untuk verifikasi" })).toBeDisabled();
+  });
+
+  it("shows a clear toast when the selected file exceeds 5 MB", () => {
+    toastMock.error.mockClear();
+    render(<DocumentUploader onUpload={vi.fn().mockResolvedValue(undefined)} />);
+    const file = new File([new Uint8Array(MAX_IDENTITY_DOCUMENT_SIZE + 1)], "akta.pdf", {
+      type: "application/pdf",
+    });
+
+    fireEvent.change(screen.getByLabelText("Pilih berkas dokumen identitas"), {
+      target: { files: [file] },
+    });
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Ukuran berkas melebihi batas 5 MB.");
+    expect(toastMock.error).toHaveBeenCalledWith("Ukuran berkas melebihi batas 5 MB.");
   });
 
   it("shows pending only after the upload callback succeeds", async () => {

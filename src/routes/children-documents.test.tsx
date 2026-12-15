@@ -59,9 +59,9 @@ describe("child identity documents tab", () => {
     });
     expect((await screen.findAllByText("Menunggu Verifikasi")).length).toBeGreaterThan(0);
     expect(toastSpy).toHaveBeenCalledWith(
-      "Kartu Keluarga (KK) berhasil dikirim",
+      "Kartu Keluarga (KK) dicatat dalam mode mock",
       expect.objectContaining({
-        description: "Asosiasi akan meninjau dokumen untuk verifikasi usia pemain.",
+        description: "Metadata tersimpan sementara; berkas fisik belum diunggah.",
       }),
     );
   });

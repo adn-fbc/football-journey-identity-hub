@@ -9,7 +9,6 @@ import { EmptyState, LoadingState, PermissionState } from "@/components/ds/state
 import { FilterBar, FilterSelect } from "@/components/ds/filter-bar";
 import { InfoList, Section } from "@/components/ds/section";
 import { PageHeader } from "@/components/ds/page-header";
-import { PrototypeNotice } from "@/components/ds/prototype-notice";
 import { StatusBadge } from "@/components/ds/status-badge";
 import {
   getTrainingActor,
@@ -63,7 +62,7 @@ export function TrainingPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Club operations · Preview"
+        eyebrow="Club operations"
         title="Training"
         description={
           isFamily
@@ -71,7 +70,6 @@ export function TrainingPage() {
             : "Rencanakan sesi latihan dan kelola drill sesuai kelompok usia."
         }
       />
-      <PrototypeNotice moduleId="training" />
 
       {!isStaff && !isFamily ? (
         <PermissionState

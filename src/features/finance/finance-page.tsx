@@ -1,5 +1,4 @@
 import { PageHeader } from "@/components/ds/page-header";
-import { PrototypeNotice } from "@/components/ds/prototype-notice";
 import { LoadingState, PermissionState } from "@/components/ds/states";
 import { OrgFinanceView } from "@/features/finance/org-finance-view";
 import { ParentFinanceView } from "@/features/finance/parent-finance-view";
@@ -14,7 +13,7 @@ export function FinancePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Club Operations · Preview"
+        eyebrow="Club Operations"
         title="Finance & Payments"
         description={
           canManageFinance(role)
@@ -24,7 +23,6 @@ export function FinancePage() {
               : "Informasi keuangan hanya tersedia untuk pengurus organisasi dan wali terhubung."
         }
       />
-      <PrototypeNotice moduleId="finance" />
       {canManageFinance(role) ? (
         <OrgFinanceView />
       ) : canViewGuardianFinance(role) ? (

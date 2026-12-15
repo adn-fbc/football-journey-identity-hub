@@ -1,9 +1,10 @@
 /**
- * Future module blueprints — the project baseline for every module registered in ./modules.ts
- * with status "soon". The /modules pages render this data and `future-modules-baseline.md`
+ * Future module blueprints — the project baseline for modules not yet live in ./modules.ts.
+ * The /modules pages render this data and `future-modules-baseline.md`
  * is generated from it (bun scripts/generate-module-baseline.ts). Edit scope here, not in the markdown.
  */
 import type { RoleId } from "./roles";
+import { getModule } from "./modules";
 
 export type RolloutWave = 1 | 2 | 3;
 
@@ -54,7 +55,7 @@ export const WAVES: Record<RolloutWave, { label: string; title: string; goal: st
   },
 };
 
-export const MODULE_BLUEPRINTS: ModuleBlueprint[] = [
+const ALL_MODULE_BLUEPRINTS: ModuleBlueprint[] = [
   // ---------------- Wave 1 — Club operations ----------------
   {
     id: "training",
@@ -554,5 +555,6 @@ export const MODULE_BLUEPRINTS: ModuleBlueprint[] = [
   },
 ];
 
-export const getBlueprint = (id: string) => MODULE_BLUEPRINTS.find((b) => b.id === id);
-export const blueprintsByWave = (wave: RolloutWave) => MODULE_BLUEPRINTS.filter((b) => b.wave === wave);
+export const MODULE_BLUEPRINTS = ALL_MODULE_BLUEPRINTS.filter((blueprint) => getModule(blueprint.id)?.status !== "live");
+export const getBlueprint = (id: string) => MODULE_BLUEPRINTS.find((blueprint) => blueprint.id === id);
+export const blueprintsByWave = (wave: RolloutWave) => MODULE_BLUEPRINTS.filter((blueprint) => blueprint.wave === wave);

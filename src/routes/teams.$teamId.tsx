@@ -50,9 +50,16 @@ export const Route = createFileRoute("/teams/$teamId")({
     loaderData
       ? pageHead(
           loaderData.team.name,
-          `${loaderData.team.ageCategory} roster, coach and fixtures · season ${loaderData.team.season}`,
+          `${loaderData.team.ageCategory} category team with squad member list, coach and fixtures for season ${loaderData.team.season}.`,
+          {
+            fullTitle: `${loaderData.team.name} · Squad & Roster | Football ID`,
+            robots: "index, follow",
+          },
         )
-      : { meta: [{ title: "Unavailable · Football ID" }, { name: "robots", content: "noindex" }] },
+      : pageHead("Unavailable", "Team details are unavailable.", {
+          fullTitle: "Unavailable · Football ID",
+          robots: "noindex",
+        }),
   notFoundComponent: () => (
     <EmptyState
       title="Team not found"
