@@ -119,8 +119,16 @@ export const supabaseAuthBoundary = createMiddleware({ type: "function" })
     const accessToken = error ? undefined : data.session?.access_token;
     return next(accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : undefined);
   })
-  .server(async ({ next }) => {
+  .server(async ({ next, serverFnMeta }) => {
     setResponseHeader("Cache-Control", "private, no-store");
-    const actor = await authenticateRequest(getRequest(), verifySupabaseClaims);
+    const sourceFile = serverFnMeta.filename.replaceAll("\\", "/");
+    const isIdentityStatusFunction =
+      serverFnMeta.name === "getPlayerIdentityStatusServerFn" &&
+      sourceFile.endsWith("src/features/identity/identity.server.ts");
+    const request = getRequest();
+    const actor =
+      isIdentityStatusFunction && !request.headers.get("authorization")
+        ? undefined
+        : await authenticateRequest(request, verifySupabaseClaims);
     return next({ context: { auth: actor } });
   });

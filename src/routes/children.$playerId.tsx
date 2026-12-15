@@ -22,12 +22,13 @@ import {
 import { PlayerHeader } from "@/features/players/player-header";
 import { PlayerJourneyTab, PlayerMatchesTab, PrimaryContextSection } from "@/features/players/player-tabs";
 import { ConsentPanel } from "@/features/children/consent-panel";
+import { IdentityDocumentsPanel } from "@/features/identity/identity-documents-panel";
 import { FootballPassport } from "@/components/ds/passport";
 import { ageCategoryFor, fmtDate, fmtDay, relativeDay } from "@/lib/format";
 import { useRole } from "@/lib/role-context";
 
 const childProfileSearch = z.object({
-  view: z.enum(["summary", "journey", "schedule", "matches", "registrations", "payments", "notifications", "consent"]).optional(),
+  view: z.enum(["summary", "journey", "schedule", "matches", "registrations", "payments", "notifications", "consent", "documents"]).optional(),
 });
 
 export function loadChildProfileRouteData(playerId: string) {
@@ -75,6 +76,7 @@ function ChildProfile() {
     "summary",
     "journey",
     "consent",
+    "documents",
     ...(canViewSchedule ? ["schedule"] : []),
     ...(canViewMatches ? ["matches"] : []),
     ...(canViewRegistrations ? ["registrations"] : []),
@@ -102,6 +104,7 @@ function ChildProfile() {
           {canViewPayments && <PageTabsTrigger value="payments">Payments</PageTabsTrigger>}
           {canViewNotifications && <PageTabsTrigger value="notifications">Notifications</PageTabsTrigger>}
           <PageTabsTrigger value="consent">Privacy & consent</PageTabsTrigger>
+          <PageTabsTrigger value="documents">Documents</PageTabsTrigger>
         </PageTabsList>
         <PageTabsContent value="summary" className="space-y-6">
           <FootballPassport player={child} />
@@ -167,6 +170,9 @@ function ChildProfile() {
           {notes.length ? <Section flush><ul className="divide-y">{notes.map((n) => <NotificationItem key={n.id} n={n} large />)}</ul></Section> : <EmptyState title="No child-specific notifications" description="Updates for this child will appear here." />}
         </PageTabsContent>}
         <PageTabsContent value="consent"><ConsentPanel child={child} /></PageTabsContent>
+        <PageTabsContent value="documents">
+          <IdentityDocumentsPanel key={child.id} playerId={child.id} />
+        </PageTabsContent>
       </PageTabs>
     </div>
   );

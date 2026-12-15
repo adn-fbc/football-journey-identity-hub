@@ -14,6 +14,7 @@ import { FilterChips } from "@/components/ds/filter-bar";
 import { PermissionState } from "@/components/ds/states";
 import { CoachProfile } from "@/features/identity/coach-profile";
 import { OfficialProfile } from "@/features/identity/official-profile";
+import { OfficialIdentityVerification } from "@/features/identity/identity-documents-panel";
 import {
   getPlayerAccessForActor,
   getWorkspaceActor,
@@ -111,6 +112,10 @@ function FootballIdPage() {
       )}
 
       <FootballPassport player={player} />
+
+      {(role === "player" || role === "parent") && (
+        <OfficialIdentityVerification key={player.id} playerId={player.id} />
+      )}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Section

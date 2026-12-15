@@ -21,6 +21,7 @@ export function validateIdentityDocument(
 
 type DocumentUploaderProps = {
   initialStatus?: DocumentVerificationStatus;
+  statusByKind?: Partial<Record<IdentityDocumentKind, DocumentVerificationStatus>>;
   onUpload: (file: File, kind: IdentityDocumentKind) => Promise<void>;
 };
 
@@ -38,15 +39,19 @@ const STATUS_BADGE: Record<DocumentVerificationStatus, "archived" | "pending" | 
 
 export function DocumentUploader({
   initialStatus = "not_uploaded",
+  statusByKind,
   onUpload,
 }: DocumentUploaderProps) {
   const [kind, setKind] = useState<IdentityDocumentKind>("birth_certificate");
   const [file, setFile] = useState<File>();
   const [previewUrl, setPreviewUrl] = useState<string>();
-  const [status, setStatus] = useState(initialStatus);
+  const [statusOverrides, setStatusOverrides] = useState<
+    Partial<Record<IdentityDocumentKind, DocumentVerificationStatus>>
+  >({});
   const [validationError, setValidationError] = useState<DocumentValidationError>();
   const [uploadError, setUploadError] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const status = statusOverrides[kind] ?? statusByKind?.[kind] ?? initialStatus;
 
   useEffect(
     () => () => {
@@ -86,7 +91,7 @@ export function DocumentUploader({
     setUploadError(false);
     try {
       await onUpload(file, kind);
-      setStatus("pending");
+      setStatusOverrides((current) => ({ ...current, [kind]: "pending" }));
       setFile(undefined);
       setPreviewUrl(undefined);
     } catch {
@@ -119,8 +124,9 @@ export function DocumentUploader({
       <div className="flex items-start gap-2 rounded-md border border-info/20 bg-info/10 p-3 text-small text-foreground">
         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-info" aria-hidden="true" />
         <p>
-          Dokumen ini dienkripsi dan hanya dapat diakses oleh Asosiasi/Verifikator Resmi untuk
-          validasi usia pemain muda.
+          Mock ini hanya mencatat metadata berkas, bukan menyimpan dokumen fisik. Pada layanan
+          produksi, dokumen wajib dienkripsi dan hanya dapat diakses Asosiasi/Verifikator Resmi
+          untuk validasi usia pemain muda.
         </p>
       </div>
 

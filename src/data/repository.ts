@@ -55,6 +55,38 @@ const attendanceRecordUpdates = new Map<string, AttendanceRecord>();
 const absenceNoticeUpdates = new Map<string, AbsenceNotice>();
 let nextAffiliationId = 1;
 
+export interface StoredIdentityDocument {
+  id: string;
+  playerId: string;
+  kind: "birth_certificate" | "family_card";
+  fileName: string;
+  fileSize: number;
+  mimeType: string;
+  status: "pending" | "verified";
+  uploadedAt: string;
+  verificationNotes?: string;
+}
+
+const identityDocuments = new Map<string, StoredIdentityDocument[]>([
+  [
+    "p-123",
+    [
+      {
+        id: "identity-doc-p123-birth-certificate",
+        playerId: "p-123",
+        kind: "birth_certificate",
+        fileName: "akta-kelahiran-muhammad-rizky-pratama.pdf",
+        fileSize: 1_245_000,
+        mimeType: "application/pdf",
+        status: "verified",
+        uploadedAt: "2026-12-10T09:00:00.000Z",
+        verificationNotes: "Usia terverifikasi oleh Asprov PSSI Sulsel.",
+      },
+    ],
+  ],
+]);
+let nextIdentityDocumentId = 1;
+
 export const getCurrentUser = () => ({ ...CURRENT_USER });
 export const getCurrentPlayerId = () => CURRENT_PLAYER_ID;
 export const getReferenceDate = () => MOCK_TODAY;
@@ -189,6 +221,53 @@ export function listPlayerAffiliations(
         (a.effectiveFrom ?? "9999-12-31").localeCompare(b.effectiveFrom ?? "9999-12-31") ||
         a.id.localeCompare(b.id),
     );
+}
+
+export function listPlayerIdentityDocuments(playerId: string): StoredIdentityDocument[] {
+  return (identityDocuments.get(playerId) ?? [])
+    .map((document) => ({ ...document }))
+    .sort((left, right) => right.uploadedAt.localeCompare(left.uploadedAt));
+}
+
+export async function recordIdentityDocumentUpload(
+  playerId: string,
+  file: { name: string; size: number; type: string },
+  kind: StoredIdentityDocument["kind"],
+): Promise<StoredIdentityDocument> {
+  const allowedTypes = new Set(["application/pdf", "image/jpeg", "image/png"]);
+  if (!getPlayer(playerId)) throw new Error("Pemain tidak ditemukan.");
+  if (!allowedTypes.has(file.type)) throw new Error("Format dokumen harus PDF, JPG, atau PNG.");
+  if (file.size < 0 || file.size > 5 * 1024 * 1024) {
+    throw new Error("Ukuran dokumen maksimal 5 MB.");
+  }
+
+  const document: StoredIdentityDocument = {
+    id: `identity-doc-${playerId}-${nextIdentityDocumentId++}`,
+    playerId,
+    kind,
+    fileName: file.name,
+    fileSize: file.size,
+    mimeType: file.type,
+    status: "pending",
+    uploadedAt: new Date().toISOString(),
+  };
+  const existing = identityDocuments.get(playerId) ?? [];
+  identityDocuments.set(playerId, [
+    ...existing.filter((stored) => stored.kind !== kind),
+    document,
+  ]);
+  return { ...document };
+}
+
+export function listPlayerConsentGrants(playerId: string) {
+  return guardianConsentGrants
+    .filter((grant) => grant.subjectPlayerId === playerId)
+    .map((grant) => ({
+      id: grant.id,
+      scopes: [...grant.categories],
+      granted: grant.status === "active",
+      expiresAt: grant.effectiveTo ?? null,
+    }));
 }
 
 export type AffiliationMutationResult =
