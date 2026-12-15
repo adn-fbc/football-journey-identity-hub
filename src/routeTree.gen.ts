@@ -22,6 +22,7 @@ import { Route as FinanceRouteImport } from './routes/finance'
 import { Route as FootballIdRouteImport } from './routes/football-id'
 import { Route as IdentityRouteImport } from './routes/identity'
 import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as OpportunitiesRouteImport } from './routes/opportunities'
 import { Route as RefereeRouteImport } from './routes/referee'
 import { Route as ScheduleRouteImport } from './routes/schedule'
@@ -115,6 +116,11 @@ const IdentityRoute = IdentityRouteImport.update({
 const NotificationsRoute = NotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OpportunitiesRoute = OpportunitiesRouteImport.update({
@@ -280,6 +286,7 @@ export interface FileRoutesByFullPath {
   '/football-id': typeof FootballIdRoute
   '/identity': typeof IdentityRoute
   '/notifications': typeof NotificationsRoute
+  '/onboarding': typeof OnboardingRoute
   '/opportunities': typeof OpportunitiesRoute
   '/referee': typeof RefereeRoute
   '/schedule': typeof ScheduleRoute
@@ -324,6 +331,7 @@ export interface FileRoutesByTo {
   '/football-id': typeof FootballIdRoute
   '/identity': typeof IdentityRoute
   '/notifications': typeof NotificationsRoute
+  '/onboarding': typeof OnboardingRoute
   '/opportunities': typeof OpportunitiesRoute
   '/referee': typeof RefereeRoute
   '/schedule': typeof ScheduleRoute
@@ -369,6 +377,7 @@ export interface FileRoutesById {
   '/football-id': typeof FootballIdRoute
   '/identity': typeof IdentityRoute
   '/notifications': typeof NotificationsRoute
+  '/onboarding': typeof OnboardingRoute
   '/opportunities': typeof OpportunitiesRoute
   '/referee': typeof RefereeRoute
   '/schedule': typeof ScheduleRoute
@@ -415,6 +424,7 @@ export interface FileRouteTypes {
     | '/football-id'
     | '/identity'
     | '/notifications'
+    | '/onboarding'
     | '/opportunities'
     | '/referee'
     | '/schedule'
@@ -459,6 +469,7 @@ export interface FileRouteTypes {
     | '/football-id'
     | '/identity'
     | '/notifications'
+    | '/onboarding'
     | '/opportunities'
     | '/referee'
     | '/schedule'
@@ -503,6 +514,7 @@ export interface FileRouteTypes {
     | '/football-id'
     | '/identity'
     | '/notifications'
+    | '/onboarding'
     | '/opportunities'
     | '/referee'
     | '/schedule'
@@ -548,6 +560,7 @@ export interface RootRouteChildren {
   FootballIdRoute: typeof FootballIdRoute
   IdentityRoute: typeof IdentityRoute
   NotificationsRoute: typeof NotificationsRoute
+  OnboardingRoute: typeof OnboardingRoute
   OpportunitiesRoute: typeof OpportunitiesRoute
   RefereeRoute: typeof RefereeRoute
   ScheduleRoute: typeof ScheduleRoute
@@ -667,6 +680,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/opportunities': {
@@ -927,6 +947,7 @@ const rootRouteChildren: RootRouteChildren = {
   FootballIdRoute: FootballIdRoute,
   IdentityRoute: IdentityRoute,
   NotificationsRoute: NotificationsRoute,
+  OnboardingRoute: OnboardingRoute,
   OpportunitiesRoute: OpportunitiesRoute,
   RefereeRoute: RefereeRoute,
   ScheduleRoute: ScheduleRoute,

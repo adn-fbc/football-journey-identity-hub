@@ -8,6 +8,7 @@ import { associationCanAccessPath } from "@/lib/association-access";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { AuthModal } from "@/features/auth/auth-modal";
+import { RoleOnboardingDashboard } from "@/features/onboarding/role-onboarding-dashboard";
 import { AppSidebar } from "./app-sidebar";
 import { BrandMark } from "./brand";
 import { GlobalSearch } from "./global-search";
@@ -25,9 +26,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { role, authenticated, availableRoles, roleLoadError, ready } = useRole();
   const roleLookupFailed = authenticated && ready && roleLoadError;
   const roleUnassigned = authenticated && ready && availableRoles.length === 0 && !roleLoadError;
+  const onboardingView = roleUnassigned || pathname === "/onboarding";
   const associationRestricted = role === "association" && !associationCanAccessPath(pathname);
-  const pageTitle =
-    pathname === "/identity"
+  const pageTitle = onboardingView
+    ? "Onboarding peran"
+    : pathname === "/identity"
       ? "Identity setup"
       : (MODULES.filter(
           (module) =>
@@ -44,30 +47,37 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <TooltipProvider delayDuration={150}>
       <div className="min-h-screen bg-background">
-        <AppSidebar collapsed={collapsed} onToggle={toggle} />
+        {!onboardingView && <AppSidebar collapsed={collapsed} onToggle={toggle} />}
         <div
           className={cn(
             "transition-[padding] duration-200",
-            collapsed ? "md:pl-[4.5rem]" : "md:pl-64",
+            !onboardingView && (collapsed ? "md:pl-[4.5rem]" : "md:pl-64"),
           )}
         >
           <header className="sticky top-0 z-20 border-b bg-background/85 backdrop-blur">
             <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 md:px-8">
-              <div className="flex min-w-0 flex-1 items-center gap-2 md:hidden">
+              <div
+                className={cn(
+                  "flex min-w-0 flex-1 items-center gap-2",
+                  onboardingView ? "md:flex" : "md:hidden",
+                )}
+              >
                 <Link to="/" aria-label="Home">
                   <BrandMark />
                 </Link>
                 <span className="truncate text-sm font-semibold">{pageTitle}</span>
               </div>
-              <div className="hidden min-w-0 flex-1 items-center gap-4 md:flex">
-                <span className="max-w-40 shrink-0 truncate text-sm font-semibold">
-                  {pageTitle}
-                </span>
-                <div className="min-w-0 flex-1">{role !== "association" && <GlobalSearch />}</div>
-              </div>
+              {!onboardingView && (
+                <div className="hidden min-w-0 flex-1 items-center gap-4 md:flex">
+                  <span className="max-w-40 shrink-0 truncate text-sm font-semibold">
+                    {pageTitle}
+                  </span>
+                  <div className="min-w-0 flex-1">{role !== "association" && <GlobalSearch />}</div>
+                </div>
+              )}
               <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
-                <RoleSwitcher />
-                <NotificationCenter />
+                {!onboardingView && <RoleSwitcher />}
+                {!onboardingView && <NotificationCenter />}
                 {authenticated ? <ProfileMenu /> : <AuthModal />}
               </div>
             </div>
@@ -79,10 +89,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 description="Peran akun sedang diverifikasi dari daftar akses Anda."
               />
             ) : roleUnassigned ? (
-              <PermissionState
-                title="Role belum ditetapkan"
-                description="Akun Anda berhasil masuk, tetapi belum memiliki workspace aktif. Akses workspace diberikan secara terpisah."
-              />
+              <RoleOnboardingDashboard />
             ) : roleLookupFailed ? (
               <PermissionState
                 title="Workspace tidak dapat diverifikasi"
@@ -108,7 +115,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
           </main>
         </div>
-        <MobileNav />
+        {!onboardingView && <MobileNav />}
       </div>
     </TooltipProvider>
   );
