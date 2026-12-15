@@ -22,10 +22,10 @@ const KEY = "fid.sidebarCollapsed";
 export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const { role, authenticated, availableRoles, ready } = useRole();
-  const roleUnassigned = authenticated && ready && availableRoles.length === 0;
-  const associationRestricted =
-    role === "association" && !associationCanAccessPath(pathname);
+  const { role, authenticated, availableRoles, roleLoadError, ready } = useRole();
+  const roleLookupFailed = authenticated && ready && roleLoadError;
+  const roleUnassigned = authenticated && ready && availableRoles.length === 0 && !roleLoadError;
+  const associationRestricted = role === "association" && !associationCanAccessPath(pathname);
   const pageTitle =
     pathname === "/identity"
       ? "Identity setup"
@@ -63,9 +63,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <span className="max-w-40 shrink-0 truncate text-sm font-semibold">
                   {pageTitle}
                 </span>
-                <div className="min-w-0 flex-1">
-                  {role !== "association" && <GlobalSearch />}
-                </div>
+                <div className="min-w-0 flex-1">{role !== "association" && <GlobalSearch />}</div>
               </div>
               <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
                 <RoleSwitcher />
@@ -83,7 +81,17 @@ export function AppShell({ children }: { children: ReactNode }) {
             ) : roleUnassigned ? (
               <PermissionState
                 title="Role belum ditetapkan"
-                description="Akun Anda sudah terverifikasi, tetapi belum memiliki workspace aktif di user_roles."
+                description="Akun Anda berhasil masuk, tetapi belum memiliki workspace aktif. Akses workspace diberikan secara terpisah."
+              />
+            ) : roleLookupFailed ? (
+              <PermissionState
+                title="Workspace tidak dapat diverifikasi"
+                description="Akses workspace belum dapat dimuat. Coba lagi untuk memeriksa status akun Anda."
+                action={
+                  <Button variant="outline" onClick={() => window.location.reload()}>
+                    Coba lagi
+                  </Button>
+                }
               />
             ) : associationRestricted ? (
               <PermissionState

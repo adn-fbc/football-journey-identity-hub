@@ -10,6 +10,7 @@ interface RoleContextValue {
   authenticated: boolean;
   email?: string | undefined;
   profile?: { fullName: string; avatarUrl?: string | null | undefined } | undefined;
+  roleLoadError: boolean;
   ready: boolean;
   setRole: (role: RoleId) => void;
 }
@@ -45,6 +46,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
   const [authenticated, setAuthenticated] = useState(false);
   const [email, setEmail] = useState<string>();
   const [profile, setProfile] = useState<RoleContextValue["profile"]>();
+  const [roleLoadError, setRoleLoadError] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -61,6 +63,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
         setAvailableRoles(PREVIEW_ROLES);
         setEmail(undefined);
         setProfile(undefined);
+        setRoleLoadError(false);
         setRoleState(readSavedRole() ?? DEFAULT_ROLE);
         setReady(true);
         return;
@@ -76,6 +79,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
       setAvailableRoles([]);
       setEmail(session.user.email ?? undefined);
       setProfile(undefined);
+      setRoleLoadError(false);
       setReady(false);
 
       try {
@@ -94,6 +98,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
           : [...new Set(roleResult.data.map(({ role: assignedRole }) => assignedRole))].filter(
               isRoleId,
             );
+        setRoleLoadError(Boolean(roleResult.error));
         setAvailableRoles(assignedRoles);
         if (!profileResult.error && profileResult.data) {
           setProfile({
@@ -110,14 +115,15 @@ export function RoleProvider({ children }: { children: ReactNode }) {
               ? savedRole
               : (assignedRoles[0] ?? DEFAULT_ROLE);
         setRoleState(nextRole);
-              if (roleResult.error === null && assignedRoles.length > 0 && shouldHydrate) {
-                await hydrateReferenceData();
-              }
-              if (!active || requestGeneration !== generation) return;
+        if (roleResult.error === null && assignedRoles.length > 0 && shouldHydrate) {
+          await hydrateReferenceData();
+        }
+        if (!active || requestGeneration !== generation) return;
         setReady(true);
       } catch {
         if (!active || requestGeneration !== generation) return;
         setAvailableRoles([]);
+        setRoleLoadError(true);
         setRoleState(DEFAULT_ROLE);
         setReady(true);
       }
@@ -151,7 +157,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
 
   return (
     <RoleContext.Provider
-      value={{ role, availableRoles, authenticated, email, profile, ready, setRole }}
+      value={{ role, availableRoles, authenticated, email, profile, roleLoadError, ready, setRole }}
     >
       {children}
     </RoleContext.Provider>

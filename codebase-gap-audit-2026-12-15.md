@@ -2,11 +2,11 @@
 
 **Tanggal:** 2026-12-15  
 **Cakupan:** source aplikasi, konfigurasi, tests, package/dependencies, dokumentasi, dan seluruh migration Supabase yang tersedia di checkout.  
-**Mode:** inspeksi source/database read-only. File `.env` tidak dibaca; satu-satunya perubahan repo adalah file laporan ini. Tidak ada source, migration, atau project hosted yang diubah.
+**Mode:** inspeksi source/database read-only. File `.env` dan `docker.env` tidak dibaca. Cache lokal `.temp/rest-version` dikosongkan untuk memperbaiki `supabase start`; laporan ini mencatat temuan. Tidak ada source aplikasi, migration, atau project hosted yang diubah.
 
 ## Kesimpulan
 
-**Status keseluruhan: BELUM SIAP untuk data operasional nyata, terutama data anak, consent, dan dokumen identitas.** Repo bukan lagi sekadar UI prototype: ada Supabase migrations, RLS, Storage bucket privat, query browser, serta server functions identitas. Namun, jalur-jalur tersebut belum konsisten memakai authorization tepercaya dan terdapat celah pada aturan database bila migration ini diterapkan. Status deployment migration, RLS, grants, Storage, Auth, dan secrets pada project hosted tidak diverifikasi.
+**Status keseluruhan: BELUM SIAP untuk data operasional nyata, terutama data anak, consent, dokumen identitas, dan penggunaan environment lokal yang aman.** Repo bukan lagi sekadar UI prototype: ada Supabase migrations, RLS, Storage bucket privat, query browser, serta server functions identitas. Namun, jalur-jalur tersebut belum konsisten memakai authorization tepercaya, browser client masih terikat ke host Supabase tetap, dan ada file environment/cache yang tracked. Status deployment migration, RLS, grants, Storage, Auth, dan secrets pada project hosted tidak diverifikasi.
 
 Yang sudah baik: auth middleware memverifikasi claims, server functions mendapatkan CSRF middleware, bucket dokumen didefinisikan private, test aplikasi cukup luas, dan beberapa helper RLS dibuat `SECURITY INVOKER` dengan satu helper `SECURITY DEFINER` di schema private. Hal ini belum menggantikan perbaikan prioritas di bawah.
 
@@ -17,6 +17,11 @@ Yang sudah baik: auth middleware memverifikasi claims, server functions mendapat
 1. **File `.env` tercatat sebagai tracked Git.** `git ls-files -- .env` mengembalikan `.env`; aturan ignore pada [`.gitignore`](.gitignore#L33) tidak membatalkan tracking file yang sudah masuk index. Nilai file tidak dibaca dan audit ini tidak memastikan apakah berisi secret atau sudah terpublikasi. Keluarkan file dari tracking dengan prosedur aman, periksa riwayat/remote tanpa mencetak nilai, dan rotasi credential bila ada secret yang pernah tersimpan.
 
 2. **Migration lolos apply dan lint lokal; status hosted tetap belum diketahui.** Akar kegagalan `supabase start` adalah pin cache lokal `supabase/.temp/rest-version` bernilai `v17.1`, yang bukan tag PostgREST image valid. Setelah pin lokal dikosongkan, seluruh migration berhasil diterapkan pada stack fresh; `supabase db lint --schema public --fail-on error` dan `supabase db advisors --type all --level warn` tidak menemukan issue. Ini memverifikasi eksekusi lokal, bukan bahwa migration/policy yang sama sudah diterapkan atau benar di hosted project. Hosted tidak disentuh karena target/lingkungannya belum diverifikasi.
+
+**Temuan P0 tambahan pasca-start lokal:**
+
+- **Cache dan file environment Supabase lokal tercatat di Git.** `git ls-files` mengembalikan `.env`, `supabase/.temp/rest-version`, serta `supabase/.temp/start-secrets/.../docker.env`; `.gitignore` hanya mengabaikan `.env` dan tidak memiliki aturan untuk `supabase/.temp`. Isi file tidak dibaca, jadi apakah ada secret production tidak diketahui. Untrack file generated/cache dan ignore folder `.temp`; audit riwayat/remote tanpa mencetak values dan rotasi credential bila ada secret nyata yang pernah tersimpan.
+- **Browser client hardcoded ke host Supabase hosted, bukan environment lokal.** [Supabase browser client](src/integrations/supabase/client.ts#L6) menginisialisasi URL/key literal dan tidak memakai `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, atau URL lokal `127.0.0.1:54321`. Karena itu `supabase start` tidak otomatis membuat aplikasi browser menggunakan DB lokal; aktivitas melalui UI lokal berpotensi menuju host yang tertanam. Pastikan konfigurasi generated/Lovable menginjeksikan target environment yang eksplisit dan fail-closed sebelum memakai UI dengan data/credential nyata.
 
 ### P1 - Keamanan data dan batas tenant
 
@@ -69,7 +74,7 @@ Yang sudah baik: auth middleware memverifikasi claims, server functions mendapat
 | Supabase DB lint lokal | Lulus: tidak ada schema errors |
 | Supabase DB advisors lokal | Lulus: tidak ada security/performance issues pada level warning ke atas |
 | Hosted Supabase | Tidak diakses; project/schema/RLS/grants/bucket/Auth/deployment tetap UNVERIFIED |
-| Working tree | Hanya laporan audit ini yang ditambahkan; tidak ada source/migration yang diubah |
+| Working tree | Laporan audit diperbarui dan pin cache lokal dikosongkan; source/migration tidak diubah |
 
 ## Rencana Penutupan Gap
 

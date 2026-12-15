@@ -28,6 +28,7 @@ import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as ScoutingRouteImport } from './routes/scouting'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TrainingRouteImport } from './routes/training'
+import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as ChildrenIndexRouteImport } from './routes/children.index'
 import { Route as ChildrenPlayerIdRouteImport } from './routes/children.$playerId'
 import { Route as CompetitionsIndexRouteImport } from './routes/competitions.index'
@@ -144,6 +145,11 @@ const SettingsRoute = SettingsRouteImport.update({
 const TrainingRoute = TrainingRouteImport.update({
   id: '/training',
   path: '/training',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/auth/callback',
+  path: '/auth/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChildrenIndexRoute = ChildrenIndexRouteImport.update({
@@ -280,6 +286,7 @@ export interface FileRoutesByFullPath {
   '/scouting': typeof ScoutingRoute
   '/settings': typeof SettingsRoute
   '/training': typeof TrainingRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/children/$playerId': typeof ChildrenPlayerIdRoute
   '/competitions/$competitionId': typeof CompetitionsCompetitionIdRoute
   '/competitions/oversight': typeof CompetitionsOversightRouteWithChildren
@@ -323,6 +330,7 @@ export interface FileRoutesByTo {
   '/scouting': typeof ScoutingRoute
   '/settings': typeof SettingsRoute
   '/training': typeof TrainingRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/children/$playerId': typeof ChildrenPlayerIdRoute
   '/competitions/$competitionId': typeof CompetitionsCompetitionIdRoute
   '/competitions/oversight': typeof CompetitionsOversightRouteWithChildren
@@ -367,6 +375,7 @@ export interface FileRoutesById {
   '/scouting': typeof ScoutingRoute
   '/settings': typeof SettingsRoute
   '/training': typeof TrainingRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/children/$playerId': typeof ChildrenPlayerIdRoute
   '/competitions/$competitionId': typeof CompetitionsCompetitionIdRoute
   '/competitions/oversight': typeof CompetitionsOversightRouteWithChildren
@@ -412,6 +421,7 @@ export interface FileRouteTypes {
     | '/scouting'
     | '/settings'
     | '/training'
+    | '/auth/callback'
     | '/children/$playerId'
     | '/competitions/$competitionId'
     | '/competitions/oversight'
@@ -455,6 +465,7 @@ export interface FileRouteTypes {
     | '/scouting'
     | '/settings'
     | '/training'
+    | '/auth/callback'
     | '/children/$playerId'
     | '/competitions/$competitionId'
     | '/competitions/oversight'
@@ -498,6 +509,7 @@ export interface FileRouteTypes {
     | '/scouting'
     | '/settings'
     | '/training'
+    | '/auth/callback'
     | '/children/$playerId'
     | '/competitions/$competitionId'
     | '/competitions/oversight'
@@ -542,6 +554,7 @@ export interface RootRouteChildren {
   ScoutingRoute: typeof ScoutingRoute
   SettingsRoute: typeof SettingsRoute
   TrainingRoute: typeof TrainingRoute
+  AuthCallbackRoute: typeof AuthCallbackRoute
   ChildrenPlayerIdRoute: typeof ChildrenPlayerIdRoute
   CompetitionsCompetitionIdRoute: typeof CompetitionsCompetitionIdRoute
   CompetitionsOversightRoute: typeof CompetitionsOversightRouteWithChildren
@@ -696,6 +709,13 @@ declare module '@tanstack/react-router' {
       path: '/training'
       fullPath: '/training'
       preLoaderRoute: typeof TrainingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/auth/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/children/': {
@@ -913,6 +933,7 @@ const rootRouteChildren: RootRouteChildren = {
   ScoutingRoute: ScoutingRoute,
   SettingsRoute: SettingsRoute,
   TrainingRoute: TrainingRoute,
+  AuthCallbackRoute: AuthCallbackRoute,
   ChildrenPlayerIdRoute: ChildrenPlayerIdRoute,
   CompetitionsCompetitionIdRoute: CompetitionsCompetitionIdRoute,
   CompetitionsOversightRoute: CompetitionsOversightRouteWithChildren,

@@ -2,19 +2,18 @@ import { useState, type FormEvent } from "react";
 import { LogIn, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
-
-const SIGNUP_ROLES = [
-  { id: "player", label: "Pemain Muda" },
-  { id: "parent", label: "Orang Tua / Wali" },
-  { id: "coach", label: "Pelatih" },
-  { id: "org_admin", label: "SSB / Akademi" },
-] as const;
-
-type SignupRole = (typeof SIGNUP_ROLES)[number]["id"];
+import { createAuthCallbackUrl } from "./auth-redirect";
 type SignInMethod = "password" | "magic-link";
 
 export function AuthModal() {
@@ -24,37 +23,61 @@ export function AuthModal() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
-  const [requestedRole, setRequestedRole] = useState<SignupRole>("parent");
+  const [recoveringPassword, setRecoveringPassword] = useState(false);
+  const [confirmationEmail, setConfirmationEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsSubmitting(true);
+    const returnTo = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    const authCallbackUrl = createAuthCallbackUrl(window.location.origin, returnTo);
     try {
+      if (tab === "sign-in" && recoveringPassword) {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: createAuthCallbackUrl(window.location.origin, returnTo, "recovery"),
+        });
+        if (error) throw error;
+        toast.success("Tautan pemulihan dikirim", {
+          description: "Periksa kotak masuk email Anda.",
+        });
+        setRecoveringPassword(false);
+        setOpen(false);
+        return;
+      }
+
       if (tab === "sign-up") {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
-            data: { full_name: fullName.trim(), requested_role: requestedRole },
-            emailRedirectTo: window.location.origin,
+            data: { full_name: fullName.trim() },
+            emailRedirectTo: authCallbackUrl,
           },
         });
         if (error) throw error;
-        toast.success("Pendaftaran diterima", {
-          description:
-            "Periksa email untuk konfirmasi. Role aktif ditentukan dari user_roles setelah verifikasi.",
-        });
+        if (data.session) {
+          toast.success("Akun berhasil dibuat", {
+            description: "Akses workspace akan ditampilkan setelah ditetapkan.",
+          });
+          setOpen(false);
+        } else {
+          setConfirmationEmail(email);
+          toast.success("Pendaftaran diterima", {
+            description: "Periksa email untuk konfirmasi. Akses workspace diberikan terpisah.",
+          });
+        }
         return;
       }
 
       if (signInMethod === "magic-link") {
         const { error } = await supabase.auth.signInWithOtp({
           email,
-          options: { emailRedirectTo: window.location.origin },
+          options: { emailRedirectTo: authCallbackUrl },
         });
         if (error) throw error;
         toast.success("Tautan masuk dikirim", { description: "Periksa kotak masuk email Anda." });
+        setOpen(false);
         return;
       }
 
@@ -71,11 +94,38 @@ export function AuthModal() {
     }
   };
 
+  const resendConfirmation = async () => {
+    setIsSubmitting(true);
+    try {
+      const returnTo = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: confirmationEmail,
+        options: {
+          emailRedirectTo: createAuthCallbackUrl(window.location.origin, returnTo),
+        },
+      });
+      if (error) throw error;
+      toast.success("Email konfirmasi dikirim", { description: "Periksa kotak masuk Anda." });
+    } catch (error) {
+      toast.error("Email konfirmasi tidak dapat dikirim", {
+        description: error instanceof Error ? error.message : "Silakan coba kembali.",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const signInWithProvider = async (provider: "google" | "apple") => {
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
-        options: { redirectTo: window.location.href },
+        options: {
+          redirectTo: createAuthCallbackUrl(
+            window.location.origin,
+            `${window.location.pathname}${window.location.search}${window.location.hash}`,
+          ),
+        },
       });
       if (error) toast.error("OAuth tidak tersedia", { description: error.message });
     } catch (error) {
@@ -86,7 +136,13 @@ export function AuthModal() {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen);
+        if (!nextOpen) setRecoveringPassword(false);
+      }}
+    >
       <DialogTrigger asChild>
         <Button type="button" variant="outline" className="gap-2">
           <LogIn aria-hidden="true" />
@@ -96,68 +152,140 @@ export function AuthModal() {
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="font-display">Football ID</DialogTitle>
-          <DialogDescription>Satu akun untuk identitas dan peran sepak bola Anda.</DialogDescription>
+          <DialogDescription>
+            Satu akun untuk identitas dan peran sepak bola Anda.
+          </DialogDescription>
         </DialogHeader>
-        <Tabs value={tab} onValueChange={setTab}>
+        <Tabs
+          value={tab}
+          onValueChange={(value) => {
+            setTab(value);
+            setRecoveringPassword(false);
+          }}
+        >
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="sign-in">Masuk</TabsTrigger>
             <TabsTrigger value="sign-up">Daftar Baru</TabsTrigger>
           </TabsList>
           <TabsContent value="sign-in">
-            <div className="mb-4 flex gap-2" role="group" aria-label="Metode masuk">
-              <Button
-                type="button"
-                variant={signInMethod === "password" ? "secondary" : "ghost"}
-                size="sm"
-                onClick={() => setSignInMethod("password")}
-              >
-                Kata sandi
-              </Button>
-              <Button
-                type="button"
-                variant={signInMethod === "magic-link" ? "secondary" : "ghost"}
-                size="sm"
-                onClick={() => setSignInMethod("magic-link")}
-              >
-                <Mail aria-hidden="true" />
-                Magic link
-              </Button>
-            </div>
-            <form className="space-y-3" onSubmit={handleSubmit}>
-              <Input
-                type="email"
-                autoComplete="email"
-                aria-label="Email"
-                placeholder="Email"
-                required
-                value={email}
-                onChange={(event) => setEmail(event.currentTarget.value)}
-              />
-              {signInMethod === "password" && (
+            {recoveringPassword ? (
+              <form className="space-y-3" onSubmit={handleSubmit}>
+                <p className="text-small text-muted-foreground">
+                  Kami akan mengirim tautan untuk membuat kata sandi baru.
+                </p>
                 <Input
-                  type="password"
-                  autoComplete="current-password"
-                  aria-label="Kata sandi"
-                  placeholder="Kata sandi"
+                  type="email"
+                  autoComplete="email"
+                  aria-label="Email"
+                  placeholder="Email"
                   required
-                  value={password}
-                  onChange={(event) => setPassword(event.currentTarget.value)}
+                  value={email}
+                  onChange={(event) => setEmail(event.currentTarget.value)}
                 />
-              )}
-              <Button className="w-full" type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Memproses..." : "Masuk"}
-              </Button>
-            </form>
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              <Button type="button" variant="outline" onClick={() => void signInWithProvider("google")}>
-                Google
-              </Button>
-              <Button type="button" variant="outline" onClick={() => void signInWithProvider("apple")}>
-                Apple
-              </Button>
-            </div>
+                <Button className="w-full" type="submit" disabled={isSubmitting}>
+                  {isSubmitting ? "Memproses..." : "Kirim tautan pemulihan"}
+                </Button>
+                <Button
+                  className="w-full"
+                  type="button"
+                  variant="ghost"
+                  onClick={() => setRecoveringPassword(false)}
+                >
+                  Kembali ke masuk
+                </Button>
+              </form>
+            ) : (
+              <>
+                <div className="mb-4 flex gap-2" role="group" aria-label="Metode masuk">
+                  <Button
+                    type="button"
+                    variant={signInMethod === "password" ? "secondary" : "ghost"}
+                    size="sm"
+                    onClick={() => setSignInMethod("password")}
+                  >
+                    Kata sandi
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={signInMethod === "magic-link" ? "secondary" : "ghost"}
+                    size="sm"
+                    onClick={() => setSignInMethod("magic-link")}
+                  >
+                    <Mail aria-hidden="true" />
+                    Magic link
+                  </Button>
+                </div>
+                <form className="space-y-3" onSubmit={handleSubmit}>
+                  <Input
+                    type="email"
+                    autoComplete="email"
+                    aria-label="Email"
+                    placeholder="Email"
+                    required
+                    value={email}
+                    onChange={(event) => setEmail(event.currentTarget.value)}
+                  />
+                  {signInMethod === "password" && (
+                    <Input
+                      type="password"
+                      autoComplete="current-password"
+                      aria-label="Kata sandi"
+                      placeholder="Kata sandi"
+                      required
+                      value={password}
+                      onChange={(event) => setPassword(event.currentTarget.value)}
+                    />
+                  )}
+                  <Button className="w-full" type="submit" disabled={isSubmitting}>
+                    {isSubmitting ? "Memproses..." : "Masuk"}
+                  </Button>
+                </form>
+                {signInMethod === "password" && (
+                  <Button
+                    className="mt-2 w-full"
+                    type="button"
+                    variant="ghost"
+                    onClick={() => setRecoveringPassword(true)}
+                  >
+                    Lupa kata sandi?
+                  </Button>
+                )}
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => void signInWithProvider("google")}
+                  >
+                    Google
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => void signInWithProvider("apple")}
+                  >
+                    Apple
+                  </Button>
+                </div>
+              </>
+            )}
           </TabsContent>
           <TabsContent value="sign-up">
+            {confirmationEmail && (
+              <div className="mb-4 space-y-2 rounded-md border p-3" role="status">
+                <p className="text-small text-muted-foreground">
+                  Tautan konfirmasi dikirim ke {confirmationEmail}.
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isSubmitting}
+                  onClick={() => void resendConfirmation()}
+                >
+                  {isSubmitting ? "Mengirim..." : "Kirim ulang email konfirmasi"}
+                </Button>
+              </div>
+            )}
             <form className="space-y-3" onSubmit={handleSubmit}>
               <Input
                 autoComplete="name"
@@ -186,21 +314,9 @@ export function AuthModal() {
                 value={password}
                 onChange={(event) => setPassword(event.currentTarget.value)}
               />
-              <label className="block space-y-1.5 text-small font-medium" htmlFor="initial-role">
-                Identitas awal
-                <select
-                  id="initial-role"
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-                  value={requestedRole}
-                  onChange={(event) => setRequestedRole(event.currentTarget.value as SignupRole)}
-                >
-                  {SIGNUP_ROLES.map((role) => (
-                    <option key={role.id} value={role.id}>
-                      {role.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <p className="text-small text-muted-foreground">
+                Akses workspace ditetapkan terpisah setelah akun dibuat.
+              </p>
               <Button className="w-full" type="submit" disabled={isSubmitting}>
                 {isSubmitting ? "Memproses..." : "Buat akun"}
               </Button>

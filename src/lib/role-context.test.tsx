@@ -8,6 +8,7 @@ type TestSession = { user: { id: string; email: string } };
 const mocks = vi.hoisted(() => ({
   state: {
     roleRows: [] as { role: string }[],
+    roleQueryError: false,
     profile: null as { full_name: string; avatar_url: string | null } | null,
     listener: null as ((event: string, session: TestSession | null) => void) | null,
   },
@@ -33,12 +34,13 @@ vi.mock("@/data/repository", () => ({
 }));
 
 function RoleReadinessProbe() {
-  const { role, ready, availableRoles, authenticated } = useRole();
+  const { role, ready, availableRoles, authenticated, roleLoadError } = useRole();
   return (
     <>
       <div>{ready ? `ready:${role}` : "not-ready"}</div>
       <div data-testid="available-roles">{availableRoles.join(",")}</div>
       <div data-testid="auth-state">{authenticated ? "authenticated" : "preview"}</div>
+      <div data-testid="role-load-error">{roleLoadError ? "error" : "clear"}</div>
     </>
   );
 }
@@ -49,14 +51,19 @@ afterEach(() => {
 
 beforeEach(() => {
   mocks.state.roleRows = [];
+  mocks.state.roleQueryError = false;
   mocks.state.profile = null;
   mocks.state.listener = null;
   mocks.getSession.mockResolvedValue({ data: { session: null }, error: null });
   mocks.hydrateReferenceData.mockResolvedValue(undefined);
   mocks.from.mockImplementation((table: string) => {
-    const result = table === "user_roles"
-      ? { data: mocks.state.roleRows.map((row) => ({ ...row })), error: null }
-      : { data: mocks.state.profile, error: null };
+    const result =
+      table === "user_roles"
+        ? {
+            data: mocks.state.roleRows.map((row) => ({ ...row })),
+            error: mocks.state.roleQueryError ? new Error("Role query failed") : null,
+          }
+        : { data: mocks.state.profile, error: null };
     const query = {
       select: () => query,
       eq: () => query,
@@ -108,14 +115,58 @@ describe("workspace role hydration", () => {
     );
 
     await waitFor(() => expect(screen.getByText("ready:coach")).toBeInTheDocument());
-    act(() => mocks.state.listener?.("SIGNED_IN", {
-      user: { id: "user-1", email: "ayu@example.test" },
-    }));
+    act(() =>
+      mocks.state.listener?.("SIGNED_IN", {
+        user: { id: "user-1", email: "ayu@example.test" },
+      }),
+    );
     await waitFor(() => expect(screen.getByText("ready:parent")).toBeInTheDocument());
 
     expect(screen.getByTestId("available-roles")).toHaveTextContent("parent");
     expect(screen.getByTestId("auth-state")).toHaveTextContent("authenticated");
     expect(mocks.hydrateReferenceData).toHaveBeenCalledOnce();
+  });
+
+  it("keeps authenticated accounts without assigned roles unassigned", async () => {
+    mocks.hydrateReferenceData.mockClear();
+    render(
+      <RoleProvider>
+        <RoleReadinessProbe />
+      </RoleProvider>,
+    );
+
+    await waitFor(() => expect(screen.getByText("ready:org_admin")).toBeInTheDocument());
+    act(() =>
+      mocks.state.listener?.("SIGNED_IN", {
+        user: { id: "user-without-role", email: "new@example.test" },
+      }),
+    );
+
+    await waitFor(() =>
+      expect(screen.getByTestId("auth-state")).toHaveTextContent("authenticated"),
+    );
+    expect(screen.getByTestId("available-roles")).toHaveTextContent("");
+    expect(mocks.hydrateReferenceData).not.toHaveBeenCalled();
+  });
+
+  it("distinguishes role lookup errors from accounts with no assigned role", async () => {
+    mocks.hydrateReferenceData.mockClear();
+    mocks.state.roleQueryError = true;
+    render(
+      <RoleProvider>
+        <RoleReadinessProbe />
+      </RoleProvider>,
+    );
+
+    act(() =>
+      mocks.state.listener?.("SIGNED_IN", {
+        user: { id: "user-role-error", email: "retry@example.test" },
+      }),
+    );
+
+    await waitFor(() => expect(screen.getByTestId("role-load-error")).toHaveTextContent("error"));
+    expect(screen.getByTestId("available-roles")).toHaveTextContent("");
+    expect(mocks.hydrateReferenceData).not.toHaveBeenCalled();
   });
 
   it("uses a saved role only when it is assigned by user_roles", async () => {
@@ -128,9 +179,11 @@ describe("workspace role hydration", () => {
     );
 
     await waitFor(() => expect(screen.getByText("ready:coach")).toBeInTheDocument());
-    act(() => mocks.state.listener?.("SIGNED_IN", {
-      user: { id: "user-2", email: "coach@example.test" },
-    }));
+    act(() =>
+      mocks.state.listener?.("SIGNED_IN", {
+        user: { id: "user-2", email: "coach@example.test" },
+      }),
+    );
     await waitFor(() => expect(screen.getByText("ready:coach")).toBeInTheDocument());
     expect(screen.getByTestId("available-roles")).toHaveTextContent("parent,coach,association");
   });
@@ -144,9 +197,11 @@ describe("workspace role hydration", () => {
     );
 
     await waitFor(() => expect(screen.getByText("ready:org_admin")).toBeInTheDocument());
-    act(() => mocks.state.listener?.("SIGNED_IN", {
-      user: { id: "user-3", email: "parent@example.test" },
-    }));
+    act(() =>
+      mocks.state.listener?.("SIGNED_IN", {
+        user: { id: "user-3", email: "parent@example.test" },
+      }),
+    );
     await waitFor(() => expect(screen.getByText("ready:parent")).toBeInTheDocument());
     expect(screen.getByTestId("available-roles")).toHaveTextContent("parent");
   });
