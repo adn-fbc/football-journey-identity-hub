@@ -35,3 +35,4 @@ use the editor.
 - Navigation reads from the module registry in `src/config/modules.ts`; a module moves `soon` → `preview` (interactive prototype on mock data, keeps its blueprint, still under "Coming soon") → `live` (blueprint removed), changing only `status` and `path`, so the shell never needs redesign.
 - Preview modules keep their own mock data and access in `src/data/<id>-mock.ts` + `src/data/<id>-repository.ts` and `src/lib/<id>-access.ts`, so parallel module work never collides in the shared mock files.
 - Public teams are readable only when their organization is verified; members retain access to their own teams, matching organization visibility rules.
+- Supabase TypeScript definitions in `src/integrations/supabase/types.ts` must mirror the deployed database schema; do not declare speculative or unmigrated tables, columns, or functions.
