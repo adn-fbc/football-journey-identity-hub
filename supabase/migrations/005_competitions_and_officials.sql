@@ -36,7 +36,8 @@ create table public.matches (
   venue text not null,
   home_score integer default 0,
   away_score integer default 0,
-  status public.entity_status not null default 'scheduled',
+  status text not null default 'scheduled'
+    check (status in ('scheduled', 'live', 'completed', 'cancelled')),
   referee_id uuid references auth.users(id),
   match_report jsonb default '{}'::jsonb,
   created_at timestamptz not null default now()

@@ -77,6 +77,22 @@ type PlayerRow = {
 	created_at: string;
 };
 
+type IdentityDocumentRow = {
+	id: string;
+	player_id: string;
+	document_kind: "birth_certificate" | "family_card";
+	storage_path: string;
+	file_name: string;
+	file_size: number;
+	mime_type: string;
+	status: "pending" | "verified" | "rejected";
+	verification_notes: string | null;
+	verified_at: string | null;
+	verified_by: string | null;
+	created_at: string;
+	updated_at: string;
+};
+
 type GuardianRow = {
 	id: string;
 	user_id: string;
@@ -174,6 +190,11 @@ export type Database = {
 				PlayerRow,
 				"football_id" | "full_name" | "date_of_birth" | "gender" | "primary_position" | "dominant_foot",
 				"birth_year"
+			>;
+			identity_documents: Table<
+				IdentityDocumentRow,
+				"player_id" | "document_kind" | "storage_path" | "file_name" | "file_size" | "mime_type",
+				"id"
 			>;
 			guardians: Table<GuardianRow, "user_id">;
 			guardian_players: Table<GuardianPlayerRow, "guardian_id" | "player_id">;
