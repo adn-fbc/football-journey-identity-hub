@@ -13,6 +13,7 @@ import type {
 } from "@/data/identity-registry-contract";
 import { recordIdentityDocumentUpload, type StoredIdentityDocument } from "@/data/repository";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
 
 const IDENTITY_DOCUMENT_BUCKET = "identity-documents";
 const IDENTITY_DOCUMENT_MAX_SIZE = 5 * 1024 * 1024;
@@ -23,6 +24,10 @@ const IDENTITY_DOCUMENT_EXTENSIONS: Record<string, string> = {
 };
 
 type IdentityDocumentKind = "birth_certificate" | "family_card";
+
+function isIdentityDocumentKind(value: string): value is IdentityDocumentKind {
+  return value === "birth_certificate" || value === "family_card";
+}
 
 function isNetworkFailure(error: unknown): boolean {
   if (error instanceof TypeError) return true;
@@ -49,18 +54,11 @@ function canUseMockFallback(error: unknown): boolean {
   return isNetworkFailure(error);
 }
 
-function asStoredIdentityDocument(row: {
-  id: string;
-  player_id: string;
-  document_kind: IdentityDocumentKind;
-  storage_path: string;
-  file_name: string;
-  file_size: number;
-  mime_type: string;
-  status: string | null;
-  created_at: string;
-  verification_notes: string | null;
-}): StoredIdentityDocument {
+function asStoredIdentityDocument(row: Tables<"identity_documents">): StoredIdentityDocument {
+  if (!isIdentityDocumentKind(row.document_kind)) {
+    throw new Error("Jenis dokumen identitas yang tersimpan tidak dikenal.");
+  }
+
   return {
     id: row.id,
     playerId: row.player_id,

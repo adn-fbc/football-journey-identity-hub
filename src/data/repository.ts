@@ -218,6 +218,10 @@ const POSITION_LABELS: Record<Position, string> = {
 
 function mapDatabasePlayer(row: Tables<"players">): Player {
   const seed = playerSeeds.find((player) => player.id === row.id);
+  const birthYear = row.birth_year ?? Number.parseInt(row.date_of_birth.slice(0, 4), 10);
+  if (!Number.isInteger(birthYear)) {
+    throw new Error(`Invalid date_of_birth for player ${row.id}.`);
+  }
   const position = ["GK", "DF", "MF", "FW"].includes(row.primary_position)
     ? (row.primary_position as Position)
     : "MF";
@@ -231,7 +235,7 @@ function mapDatabasePlayer(row: Tables<"players">): Player {
     footballId: row.football_id,
     name: row.full_name,
     nickname: row.nickname ?? seed?.nickname,
-    birthYear: row.birth_year,
+    birthYear,
     gender: row.gender === "F" ? "F" : "M",
     position,
     positionLabel: seed?.positionLabel ?? POSITION_LABELS[position],

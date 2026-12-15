@@ -43,7 +43,7 @@ describe("persistent reference data repository", () => {
       full_name: "Database Player",
       nickname: null,
       date_of_birth: "2016-02-01",
-      birth_year: 2016,
+      birth_year: null,
       gender: "M",
       primary_position: "FW",
       dominant_foot: "Left",
@@ -112,7 +112,12 @@ describe("persistent reference data repository", () => {
     ]);
 
     expect(listPlayers()).toEqual(expect.arrayContaining([
-      expect.objectContaining({ id: "player-db-1", name: "Database Player", position: "FW" }),
+      expect.objectContaining({
+        id: "player-db-1",
+        name: "Database Player",
+        position: "FW",
+        birthYear: 2016,
+      }),
     ]));
     expect(listOrganizations()).toEqual(expect.arrayContaining([
       expect.objectContaining({ id: "org-db-1", short: "DBA", type: "Academy" }),
