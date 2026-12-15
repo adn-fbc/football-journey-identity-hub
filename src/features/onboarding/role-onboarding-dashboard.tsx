@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { AlertTriangle, Check, FileText, ShieldCheck, Upload } from "lucide-react";
+import { AlertTriangle, Building2, Check, FileText, ShieldCheck, Upload } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -316,6 +317,11 @@ export function RoleOnboardingDashboard() {
             reviewer yang berwenang.
           </p>
         </div>
+        <Button asChild type="button" variant="outline">
+          <Link to="/organization-registration">
+            <Building2 aria-hidden="true" /> Daftarkan SSB / Club / Akademi
+          </Link>
+        </Button>
       </header>
 
       {dashboard.accountIdentity && (

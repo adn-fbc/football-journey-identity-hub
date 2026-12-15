@@ -137,6 +137,7 @@ async function ensurePersonIdentity(input: {
   }
 
   if (input.subjectKind === "account") {
+    if (!input.subjectUserId) badRequest("Identitas akun memerlukan pemilik akun.");
     const { data: existingAccount, error: existingAccountError } = await input.supabaseAdmin
       .from("person_identities")
       .select("id")
@@ -206,8 +207,8 @@ export const getRoleOnboardingDashboardServerFn = createServerFn({ method: "GET"
       return [
         application.account_identity_id,
         application.subject_identity_id,
-        ...(typeof details.linkedPlayerIdentityId === "string"
-          ? [details.linkedPlayerIdentityId]
+        ...(typeof details["linkedPlayerIdentityId"] === "string"
+          ? [details["linkedPlayerIdentityId"]]
           : []),
       ];
     });
@@ -272,8 +273,8 @@ export const getRoleOnboardingDashboardServerFn = createServerFn({ method: "GET"
         const account = identityById.get(application.account_identity_id);
         const subject = identityById.get(application.subject_identity_id);
         const linkedPlayer =
-          typeof details.linkedPlayerIdentityId === "string"
-            ? identityById.get(details.linkedPlayerIdentityId)
+          typeof details["linkedPlayerIdentityId"] === "string"
+            ? identityById.get(details["linkedPlayerIdentityId"])
             : undefined;
         const linkedMinor = Boolean(linkedPlayer);
         const subjectDateOfBirth = linkedPlayer?.date_of_birth ?? subject?.date_of_birth ?? "";
@@ -306,7 +307,7 @@ export const getRoleOnboardingDashboardServerFn = createServerFn({ method: "GET"
             })),
         };
       }),
-      organizations: organizations.data,
+      organizations,
     };
   },
 );
@@ -416,7 +417,7 @@ export const createRoleApplicationDraftServerFn = createServerFn({ method: "POST
         typeof existingDraft.details === "object" && existingDraft.details !== null
           ? (existingDraft.details as Record<string, unknown>)
           : {};
-      if (details.linkedPlayerIdentityId !== linkedPlayerIdentity?.id) {
+      if (details["linkedPlayerIdentityId"] !== linkedPlayerIdentity?.id) {
         return conflict(
           "Sudah ada draft role ini dengan identitas pemain yang berbeda. Selesaikan draft sebelumnya terlebih dahulu.",
         );
@@ -492,7 +493,7 @@ export const recordRoleApplicationDocumentServerFn = createServerFn({ method: "P
       typeof application.details === "object" && application.details !== null
         ? (application.details as Record<string, unknown>)
         : {};
-    const linkedPlayerIdentityId = applicationDetails.linkedPlayerIdentityId;
+    const linkedPlayerIdentityId = applicationDetails["linkedPlayerIdentityId"];
     const allowedIdentityIds = [
       application.account_identity_id,
       application.subject_identity_id,
@@ -586,7 +587,7 @@ export const submitRoleApplicationServerFn = createServerFn({ method: "POST" })
         typeof application.details === "object" && application.details !== null
           ? (application.details as Record<string, unknown>)
           : {};
-      const linkedPlayerIdentityId = details.linkedPlayerIdentityId;
+      const linkedPlayerIdentityId = details["linkedPlayerIdentityId"];
       const isPlayerEvidence = ["birth_certificate", "family_card", "education_record"].includes(
         document.kind,
       );

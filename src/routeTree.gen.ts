@@ -24,11 +24,13 @@ import { Route as IdentityRouteImport } from './routes/identity'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as OpportunitiesRouteImport } from './routes/opportunities'
+import { Route as OrganizationRegistrationRouteImport } from './routes/organization-registration'
 import { Route as RefereeRouteImport } from './routes/referee'
 import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as ScoutingRouteImport } from './routes/scouting'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TrainingRouteImport } from './routes/training'
+import { Route as AssociationOrganizationRegistrationsRouteImport } from './routes/association.organization-registrations'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as ChildrenIndexRouteImport } from './routes/children.index'
 import { Route as ChildrenPlayerIdRouteImport } from './routes/children.$playerId'
@@ -128,6 +130,12 @@ const OpportunitiesRoute = OpportunitiesRouteImport.update({
   path: '/opportunities',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrganizationRegistrationRoute =
+  OrganizationRegistrationRouteImport.update({
+    id: '/organization-registration',
+    path: '/organization-registration',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const RefereeRoute = RefereeRouteImport.update({
   id: '/referee',
   path: '/referee',
@@ -153,6 +161,12 @@ const TrainingRoute = TrainingRouteImport.update({
   path: '/training',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AssociationOrganizationRegistrationsRoute =
+  AssociationOrganizationRegistrationsRouteImport.update({
+    id: '/organization-registrations',
+    path: '/organization-registrations',
+    getParentRoute: () => AssociationRoute,
+  } as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/auth/callback',
   path: '/auth/callback',
@@ -276,7 +290,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
   '/assistant': typeof AssistantRoute
-  '/association': typeof AssociationRoute
+  '/association': typeof AssociationRouteWithChildren
   '/attendance': typeof AttendanceRoute
   '/check-in': typeof CheckInRoute
   '/coach': typeof CoachRoute
@@ -288,11 +302,13 @@ export interface FileRoutesByFullPath {
   '/notifications': typeof NotificationsRoute
   '/onboarding': typeof OnboardingRoute
   '/opportunities': typeof OpportunitiesRoute
+  '/organization-registration': typeof OrganizationRegistrationRoute
   '/referee': typeof RefereeRoute
   '/schedule': typeof ScheduleRoute
   '/scouting': typeof ScoutingRoute
   '/settings': typeof SettingsRoute
   '/training': typeof TrainingRoute
+  '/association/organization-registrations': typeof AssociationOrganizationRegistrationsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/children/$playerId': typeof ChildrenPlayerIdRoute
   '/competitions/$competitionId': typeof CompetitionsCompetitionIdRoute
@@ -321,7 +337,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
   '/assistant': typeof AssistantRoute
-  '/association': typeof AssociationRoute
+  '/association': typeof AssociationRouteWithChildren
   '/attendance': typeof AttendanceRoute
   '/check-in': typeof CheckInRoute
   '/coach': typeof CoachRoute
@@ -333,11 +349,13 @@ export interface FileRoutesByTo {
   '/notifications': typeof NotificationsRoute
   '/onboarding': typeof OnboardingRoute
   '/opportunities': typeof OpportunitiesRoute
+  '/organization-registration': typeof OrganizationRegistrationRoute
   '/referee': typeof RefereeRoute
   '/schedule': typeof ScheduleRoute
   '/scouting': typeof ScoutingRoute
   '/settings': typeof SettingsRoute
   '/training': typeof TrainingRoute
+  '/association/organization-registrations': typeof AssociationOrganizationRegistrationsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/children/$playerId': typeof ChildrenPlayerIdRoute
   '/competitions/$competitionId': typeof CompetitionsCompetitionIdRoute
@@ -367,7 +385,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
   '/assistant': typeof AssistantRoute
-  '/association': typeof AssociationRoute
+  '/association': typeof AssociationRouteWithChildren
   '/attendance': typeof AttendanceRoute
   '/check-in': typeof CheckInRoute
   '/coach': typeof CoachRoute
@@ -379,11 +397,13 @@ export interface FileRoutesById {
   '/notifications': typeof NotificationsRoute
   '/onboarding': typeof OnboardingRoute
   '/opportunities': typeof OpportunitiesRoute
+  '/organization-registration': typeof OrganizationRegistrationRoute
   '/referee': typeof RefereeRoute
   '/schedule': typeof ScheduleRoute
   '/scouting': typeof ScoutingRoute
   '/settings': typeof SettingsRoute
   '/training': typeof TrainingRoute
+  '/association/organization-registrations': typeof AssociationOrganizationRegistrationsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/children/$playerId': typeof ChildrenPlayerIdRoute
   '/competitions/$competitionId': typeof CompetitionsCompetitionIdRoute
@@ -426,11 +446,13 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/onboarding'
     | '/opportunities'
+    | '/organization-registration'
     | '/referee'
     | '/schedule'
     | '/scouting'
     | '/settings'
     | '/training'
+    | '/association/organization-registrations'
     | '/auth/callback'
     | '/children/$playerId'
     | '/competitions/$competitionId'
@@ -471,11 +493,13 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/onboarding'
     | '/opportunities'
+    | '/organization-registration'
     | '/referee'
     | '/schedule'
     | '/scouting'
     | '/settings'
     | '/training'
+    | '/association/organization-registrations'
     | '/auth/callback'
     | '/children/$playerId'
     | '/competitions/$competitionId'
@@ -516,11 +540,13 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/onboarding'
     | '/opportunities'
+    | '/organization-registration'
     | '/referee'
     | '/schedule'
     | '/scouting'
     | '/settings'
     | '/training'
+    | '/association/organization-registrations'
     | '/auth/callback'
     | '/children/$playerId'
     | '/competitions/$competitionId'
@@ -550,7 +576,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AnalyticsRoute: typeof AnalyticsRoute
   AssistantRoute: typeof AssistantRoute
-  AssociationRoute: typeof AssociationRoute
+  AssociationRoute: typeof AssociationRouteWithChildren
   AttendanceRoute: typeof AttendanceRoute
   CheckInRoute: typeof CheckInRoute
   CoachRoute: typeof CoachRoute
@@ -562,6 +588,7 @@ export interface RootRouteChildren {
   NotificationsRoute: typeof NotificationsRoute
   OnboardingRoute: typeof OnboardingRoute
   OpportunitiesRoute: typeof OpportunitiesRoute
+  OrganizationRegistrationRoute: typeof OrganizationRegistrationRoute
   RefereeRoute: typeof RefereeRoute
   ScheduleRoute: typeof ScheduleRoute
   ScoutingRoute: typeof ScoutingRoute
@@ -696,6 +723,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OpportunitiesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/organization-registration': {
+      id: '/organization-registration'
+      path: '/organization-registration'
+      fullPath: '/organization-registration'
+      preLoaderRoute: typeof OrganizationRegistrationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/referee': {
       id: '/referee'
       path: '/referee'
@@ -730,6 +764,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/training'
       preLoaderRoute: typeof TrainingRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/association/organization-registrations': {
+      id: '/association/organization-registrations'
+      path: '/organization-registrations'
+      fullPath: '/association/organization-registrations'
+      preLoaderRoute: typeof AssociationOrganizationRegistrationsRouteImport
+      parentRoute: typeof AssociationRoute
     }
     '/auth/callback': {
       id: '/auth/callback'
@@ -895,6 +936,19 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AssociationRouteChildren {
+  AssociationOrganizationRegistrationsRoute: typeof AssociationOrganizationRegistrationsRoute
+}
+
+const AssociationRouteChildren: AssociationRouteChildren = {
+  AssociationOrganizationRegistrationsRoute:
+    AssociationOrganizationRegistrationsRoute,
+}
+
+const AssociationRouteWithChildren = AssociationRoute._addFileChildren(
+  AssociationRouteChildren,
+)
+
 interface CompetitionsOversightRouteChildren {
   CompetitionsOversightCompetitionIdRoute: typeof CompetitionsOversightCompetitionIdRoute
 }
@@ -937,7 +991,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AnalyticsRoute: AnalyticsRoute,
   AssistantRoute: AssistantRoute,
-  AssociationRoute: AssociationRoute,
+  AssociationRoute: AssociationRouteWithChildren,
   AttendanceRoute: AttendanceRoute,
   CheckInRoute: CheckInRoute,
   CoachRoute: CoachRoute,
@@ -949,6 +1003,7 @@ const rootRouteChildren: RootRouteChildren = {
   NotificationsRoute: NotificationsRoute,
   OnboardingRoute: OnboardingRoute,
   OpportunitiesRoute: OpportunitiesRoute,
+  OrganizationRegistrationRoute: OrganizationRegistrationRoute,
   RefereeRoute: RefereeRoute,
   ScheduleRoute: ScheduleRoute,
   ScoutingRoute: ScoutingRoute,
