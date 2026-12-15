@@ -128,21 +128,6 @@ type PlayerJourneyEventRow = {
 	created_at: string;
 };
 
-type IdentityDocumentRow = {
-	id: string;
-	player_id: string;
-	document_kind: "birth_certificate" | "family_card";
-	storage_path: string;
-	file_name: string;
-	file_size: number;
-	mime_type: string;
-	status: Database["public"]["Enums"]["entity_status"] | null;
-	verified_by: string | null;
-	verified_at: string | null;
-	verification_notes: string | null;
-	created_at: string;
-};
-
 type CompetitionRow = {
 	id: string;
 	organizer_id: string;
@@ -198,10 +183,6 @@ export type Database = {
 				PlayerJourneyEventRow,
 				"player_id" | "event_type" | "title" | "organization_name" | "event_date"
 			>;
-			identity_documents: Table<
-				IdentityDocumentRow,
-				"player_id" | "document_kind" | "storage_path" | "file_name" | "file_size" | "mime_type"
-			>;
 			competitions: Table<
 				CompetitionRow,
 				"organizer_id" | "name" | "season" | "start_date" | "end_date" | "venue"
@@ -253,26 +234,34 @@ export type CompositeTypes<T extends keyof Database["public"]["CompositeTypes"]>
 	Database["public"]["CompositeTypes"][T];
 
 export const Constants = {
-	public: {
-		Enums: {
-			app_role: [
-				"player",
-				"parent",
-				"coach",
-				"org_admin",
-				"competition_organizer",
-				"referee",
-				"scout",
-				"association",
-			],
-			entity_status: ["active", "pending", "verified", "draft", "completed", "cancelled", "archived"],
-			consent_scope: [
-				"scouting_directory",
-				"public_profile",
-				"media_coverage",
-				"medical_records",
-				"competition_registration",
-			],
-		},
-	},
-} as const;
+  public: {
+    Enums: {
+      app_role: [
+        "player",
+        "parent",
+        "coach",
+        "org_admin",
+        "competition_organizer",
+        "referee",
+        "scout",
+        "association",
+      ],
+      consent_scope: [
+        "scouting_directory",
+        "public_profile",
+        "media_coverage",
+        "medical_records",
+        "competition_registration",
+      ],
+      entity_status: [
+        "active",
+        "pending",
+        "verified",
+        "draft",
+        "completed",
+        "cancelled",
+        "archived",
+      ],
+    },
+  },
+} as const

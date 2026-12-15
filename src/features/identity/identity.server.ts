@@ -76,7 +76,7 @@ export const getPlayerIdentityStatusServerFn = createServerFn({ method: "GET" })
 
     const { data: player, error: playerError } = await supabase
       .from("players")
-      .select("id, verification_status, birth_year")
+      .select("id, verification_status, birth_year, date_of_birth")
       .eq("id", playerId)
       .maybeSingle();
     if (playerError) throw new Response("Identity status could not be loaded", { status: 503 });
@@ -93,7 +93,7 @@ export const getPlayerIdentityStatusServerFn = createServerFn({ method: "GET" })
       player: {
         id: player.id,
         verificationStatus: player.verification_status,
-        birthYear: player.birth_year,
+        birthYear: player.birth_year ?? Number.parseInt(player.date_of_birth.slice(0, 4), 10),
       },
       consentGrants: grants.map((grant) => ({
         scope: grant.scope,
