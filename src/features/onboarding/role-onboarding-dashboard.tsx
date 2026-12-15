@@ -90,7 +90,9 @@ export function RoleOnboardingDashboard() {
       const result = await getRoleOnboardingDashboardServerFn();
       setDashboard({
         ...result,
-        organizations: result.organizations as OrganizationOption[],
+        organizations: Array.isArray(result.organizations)
+          ? (result.organizations as OrganizationOption[])
+          : [],
       } as DashboardData);
       const existingDraft = result.applications.find(
         (application) => application.status === "draft",
