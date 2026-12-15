@@ -103,6 +103,96 @@ export type Database = {
           },
         ]
       }
+      drills: {
+        Row: {
+          category: string
+          coaching_points: string[]
+          created_at: string
+          description: string
+          difficulty: string
+          duration_minutes: number
+          id: string
+          intensity: string
+          organization_id: string | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          coaching_points?: string[]
+          created_at?: string
+          description: string
+          difficulty?: string
+          duration_minutes: number
+          id?: string
+          intensity?: string
+          organization_id?: string | null
+          title: string
+        }
+        Update: {
+          category?: string
+          coaching_points?: string[]
+          created_at?: string
+          description?: string
+          difficulty?: string
+          duration_minutes?: number
+          id?: string
+          intensity?: string
+          organization_id?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "drills_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fee_plans: {
+        Row: {
+          amount_idr: number
+          billing_cycle: string
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          organization_id: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_idr: number
+          billing_cycle: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          organization_id: string
+          title: string
+        }
+        Update: {
+          amount_idr?: number
+          billing_cycle?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          organization_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fee_plans_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       guardian_players: {
         Row: {
           access_status: string
@@ -221,6 +311,71 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "identity_documents_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      invoices: {
+        Row: {
+          amount_idr: number
+          created_at: string
+          due_date: string
+          fee_plan_id: string | null
+          guardian_user_id: string
+          id: string
+          notes: string | null
+          organization_id: string
+          paid_at: string | null
+          player_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_idr: number
+          created_at?: string
+          due_date: string
+          fee_plan_id?: string | null
+          guardian_user_id: string
+          id?: string
+          notes?: string | null
+          organization_id: string
+          paid_at?: string | null
+          player_id: string
+          status?: string
+        }
+        Update: {
+          amount_idr?: number
+          created_at?: string
+          due_date?: string
+          fee_plan_id?: string | null
+          guardian_user_id?: string
+          id?: string
+          notes?: string | null
+          organization_id?: string
+          paid_at?: string | null
+          player_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_fee_plan_id_fkey"
+            columns: ["fee_plan_id"]
+            isOneToOne: false
+            referencedRelation: "fee_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: false
             referencedRelation: "players"
@@ -437,6 +592,76 @@ export type Database = {
         }
         Relationships: []
       }
+      player_evaluations: {
+        Row: {
+          areas_for_growth: string[]
+          coach_notes: string | null
+          coach_user_id: string
+          created_at: string
+          id: string
+          mental_social_score: number
+          organization_id: string
+          period: string
+          physical_score: number
+          player_id: string
+          published_at: string | null
+          status: string
+          strengths: string[]
+          tactical_score: number
+          technical_score: number
+        }
+        ComputedFields: never
+        Insert: {
+          areas_for_growth?: string[]
+          coach_notes?: string | null
+          coach_user_id: string
+          created_at?: string
+          id?: string
+          mental_social_score: number
+          organization_id: string
+          period: string
+          physical_score: number
+          player_id: string
+          published_at?: string | null
+          status?: string
+          strengths?: string[]
+          tactical_score: number
+          technical_score: number
+        }
+        Update: {
+          areas_for_growth?: string[]
+          coach_notes?: string | null
+          coach_user_id?: string
+          created_at?: string
+          id?: string
+          mental_social_score?: number
+          organization_id?: string
+          period?: string
+          physical_score?: number
+          player_id?: string
+          published_at?: string | null
+          status?: string
+          strengths?: string[]
+          tactical_score?: number
+          technical_score?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_evaluations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_evaluations_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       player_journey_events: {
         Row: {
           created_at: string
@@ -562,6 +787,42 @@ export type Database = {
         }
         Relationships: []
       }
+      team_coach_assignments: {
+        Row: {
+          assigned_by: string | null
+          coach_user_id: string
+          created_at: string
+          id: string
+          is_active: boolean
+          team_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_by?: string | null
+          coach_user_id: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          team_id: string
+        }
+        Update: {
+          assigned_by?: string | null
+          coach_user_id?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_coach_assignments_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       teams: {
         Row: {
           age_category: string
@@ -600,6 +861,100 @@ export type Database = {
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      training_session_staff_notes: {
+        Row: {
+          notes: string
+          session_id: string
+          updated_at: string
+          updated_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          notes: string
+          session_id: string
+          updated_at?: string
+          updated_by?: string
+        }
+        Update: {
+          notes?: string
+          session_id?: string
+          updated_at?: string
+          updated_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "training_session_staff_notes_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: true
+            referencedRelation: "training_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      training_sessions: {
+        Row: {
+          coach_user_id: string
+          created_at: string
+          drill_ids: string[]
+          end_time: string
+          focus_area: string
+          id: string
+          organization_id: string
+          pitch_area: string
+          session_date: string
+          start_time: string
+          status: string
+          team_id: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          coach_user_id: string
+          created_at?: string
+          drill_ids?: string[]
+          end_time: string
+          focus_area: string
+          id?: string
+          organization_id: string
+          pitch_area: string
+          session_date: string
+          start_time: string
+          status?: string
+          team_id: string
+          title: string
+        }
+        Update: {
+          coach_user_id?: string
+          created_at?: string
+          drill_ids?: string[]
+          end_time?: string
+          focus_area?: string
+          id?: string
+          organization_id?: string
+          pitch_area?: string
+          session_date?: string
+          start_time?: string
+          status?: string
+          team_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "training_sessions_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "training_sessions_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
             referencedColumns: ["id"]
           },
         ]
