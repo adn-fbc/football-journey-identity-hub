@@ -34,6 +34,20 @@ function serviceUnavailable(): never {
   });
 }
 
+function logClaimsVerificationFailure(source: string, error: unknown) {
+  const details =
+    typeof error === "object" && error !== null
+      ? (error as { code?: unknown; name?: unknown; status?: unknown })
+      : undefined;
+  console.error("[SupabaseAuth] Claims verification unavailable", {
+    source,
+    errorType: error instanceof Error ? error.name : typeof error,
+    ...(typeof details?.name === "string" ? { name: details.name } : {}),
+    ...(typeof details?.code === "string" ? { code: details.code } : {}),
+    ...(typeof details?.status === "number" ? { status: details.status } : {}),
+  });
+}
+
 function isInvalidTokenError(error: unknown): boolean {
   if (typeof error !== "object" || error === null) return false;
   const details = error as { code?: unknown; name?: unknown; status?: unknown };
@@ -64,11 +78,13 @@ export async function authenticateRequest(
     result = await verifyClaims(token);
   } catch (error) {
     if (error instanceof Response) throw error;
+    logClaimsVerificationFailure("thrown_error", error);
     return serviceUnavailable();
   }
 
   if (result.error) {
     if (isInvalidTokenError(result.error)) return unauthorized();
+    logClaimsVerificationFailure("auth_response", result.error);
     return serviceUnavailable();
   }
 

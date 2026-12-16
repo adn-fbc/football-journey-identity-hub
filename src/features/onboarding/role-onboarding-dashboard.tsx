@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { AlertTriangle, Building2, Check, FileText, ShieldCheck, Upload } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, FileText, ShieldCheck, Upload } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -89,13 +89,15 @@ export function RoleOnboardingDashboard() {
     setErrorMessage("");
     try {
       const result = await getRoleOnboardingDashboardServerFn();
+      const applications = Array.isArray(result.applications) ? result.applications : [];
       setDashboard({
         ...result,
+        applications,
         organizations: Array.isArray(result.organizations)
           ? (result.organizations as OrganizationOption[])
           : [],
       } as DashboardData);
-      const existingDraft = result.applications.find(
+      const existingDraft = applications.find(
         (application) => application.status === "draft",
       );
       if (existingDraft) {
@@ -318,8 +320,8 @@ export function RoleOnboardingDashboard() {
           </p>
         </div>
         <Button asChild type="button" variant="outline">
-          <Link to="/organization-registration">
-            <Building2 aria-hidden="true" /> Daftarkan SSB / Club / Akademi
+          <Link to="/">
+            <ArrowLeft aria-hidden="true" /> Kembali ke pilihan pendaftaran
           </Link>
         </Button>
       </header>

@@ -58,6 +58,35 @@ describe("Supabase server authentication boundary", () => {
     expect(response.status).toBe(401);
   });
 
+  it("returns 503 and logs only safe metadata when Supabase Auth is unavailable", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const verify = vi.fn(async () => ({
+      data: null,
+      error: {
+        name: "AuthApiError",
+        code: "service_unavailable",
+        status: 503,
+        message: "Bearer token must not appear in logs",
+      },
+    }));
+
+    const response = await responseFrom(
+      authenticateRequest(request({ authorization: "Bearer sensitive-token" }), verify),
+    );
+
+    expect(response.status).toBe(503);
+    expect(log).toHaveBeenCalledWith("[SupabaseAuth] Claims verification unavailable", {
+      source: "auth_response",
+      errorType: "object",
+      name: "AuthApiError",
+      code: "service_unavailable",
+      status: 503,
+    });
+    expect(JSON.stringify(log.mock.calls)).not.toContain("sensitive-token");
+    expect(JSON.stringify(log.mock.calls)).not.toContain("Bearer token must not appear");
+    log.mockRestore();
+  });
+
   it("derives the actor from verified claims for a valid token", async () => {
     const actor = await authenticateRequest(
       request({ authorization: "Bearer valid-token" }),

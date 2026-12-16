@@ -44,6 +44,7 @@ import { Route as MembersMemberIdRouteImport } from './routes/members.$memberId'
 import { Route as MembersReviewRouteImport } from './routes/members.review'
 import { Route as ModulesIndexRouteImport } from './routes/modules.index'
 import { Route as ModulesModuleIdRouteImport } from './routes/modules.$moduleId'
+import { Route as OrganizationWorkspaceOrgIdRouteImport } from './routes/organization-workspace.$orgId'
 import { Route as OrganizationsIndexRouteImport } from './routes/organizations.index'
 import { Route as OrganizationsOrgIdRouteImport } from './routes/organizations.$orgId'
 import { Route as PlayersIndexRouteImport } from './routes/players.index'
@@ -233,6 +234,12 @@ const ModulesModuleIdRoute = ModulesModuleIdRouteImport.update({
   path: '/modules/$moduleId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrganizationWorkspaceOrgIdRoute =
+  OrganizationWorkspaceOrgIdRouteImport.update({
+    id: '/organization-workspace/$orgId',
+    path: '/organization-workspace/$orgId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const OrganizationsIndexRoute = OrganizationsIndexRouteImport.update({
   id: '/organizations/',
   path: '/organizations/',
@@ -317,6 +324,7 @@ export interface FileRoutesByFullPath {
   '/members/$memberId': typeof MembersMemberIdRouteWithChildren
   '/members/review': typeof MembersReviewRouteWithChildren
   '/modules/$moduleId': typeof ModulesModuleIdRoute
+  '/organization-workspace/$orgId': typeof OrganizationWorkspaceOrgIdRoute
   '/organizations/$orgId': typeof OrganizationsOrgIdRoute
   '/players/$playerId': typeof PlayersPlayerIdRoute
   '/teams/$teamId': typeof TeamsTeamIdRoute
@@ -364,6 +372,7 @@ export interface FileRoutesByTo {
   '/members/$memberId': typeof MembersMemberIdRouteWithChildren
   '/members/review': typeof MembersReviewRouteWithChildren
   '/modules/$moduleId': typeof ModulesModuleIdRoute
+  '/organization-workspace/$orgId': typeof OrganizationWorkspaceOrgIdRoute
   '/organizations/$orgId': typeof OrganizationsOrgIdRoute
   '/players/$playerId': typeof PlayersPlayerIdRoute
   '/teams/$teamId': typeof TeamsTeamIdRoute
@@ -412,6 +421,7 @@ export interface FileRoutesById {
   '/members/$memberId': typeof MembersMemberIdRouteWithChildren
   '/members/review': typeof MembersReviewRouteWithChildren
   '/modules/$moduleId': typeof ModulesModuleIdRoute
+  '/organization-workspace/$orgId': typeof OrganizationWorkspaceOrgIdRoute
   '/organizations/$orgId': typeof OrganizationsOrgIdRoute
   '/players/$playerId': typeof PlayersPlayerIdRoute
   '/teams/$teamId': typeof TeamsTeamIdRoute
@@ -461,6 +471,7 @@ export interface FileRouteTypes {
     | '/members/$memberId'
     | '/members/review'
     | '/modules/$moduleId'
+    | '/organization-workspace/$orgId'
     | '/organizations/$orgId'
     | '/players/$playerId'
     | '/teams/$teamId'
@@ -508,6 +519,7 @@ export interface FileRouteTypes {
     | '/members/$memberId'
     | '/members/review'
     | '/modules/$moduleId'
+    | '/organization-workspace/$orgId'
     | '/organizations/$orgId'
     | '/players/$playerId'
     | '/teams/$teamId'
@@ -555,6 +567,7 @@ export interface FileRouteTypes {
     | '/members/$memberId'
     | '/members/review'
     | '/modules/$moduleId'
+    | '/organization-workspace/$orgId'
     | '/organizations/$orgId'
     | '/players/$playerId'
     | '/teams/$teamId'
@@ -602,6 +615,7 @@ export interface RootRouteChildren {
   MembersMemberIdRoute: typeof MembersMemberIdRouteWithChildren
   MembersReviewRoute: typeof MembersReviewRouteWithChildren
   ModulesModuleIdRoute: typeof ModulesModuleIdRoute
+  OrganizationWorkspaceOrgIdRoute: typeof OrganizationWorkspaceOrgIdRoute
   OrganizationsOrgIdRoute: typeof OrganizationsOrgIdRoute
   PlayersPlayerIdRoute: typeof PlayersPlayerIdRoute
   TeamsTeamIdRoute: typeof TeamsTeamIdRoute
@@ -863,6 +877,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ModulesModuleIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/organization-workspace/$orgId': {
+      id: '/organization-workspace/$orgId'
+      path: '/organization-workspace/$orgId'
+      fullPath: '/organization-workspace/$orgId'
+      preLoaderRoute: typeof OrganizationWorkspaceOrgIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/organizations/': {
       id: '/organizations/'
       path: '/organizations'
@@ -1017,6 +1038,7 @@ const rootRouteChildren: RootRouteChildren = {
   MembersMemberIdRoute: MembersMemberIdRouteWithChildren,
   MembersReviewRoute: MembersReviewRouteWithChildren,
   ModulesModuleIdRoute: ModulesModuleIdRoute,
+  OrganizationWorkspaceOrgIdRoute: OrganizationWorkspaceOrgIdRoute,
   OrganizationsOrgIdRoute: OrganizationsOrgIdRoute,
   PlayersPlayerIdRoute: PlayersPlayerIdRoute,
   TeamsTeamIdRoute: TeamsTeamIdRoute,

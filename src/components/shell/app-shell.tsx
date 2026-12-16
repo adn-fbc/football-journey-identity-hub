@@ -9,6 +9,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { AuthModal } from "@/features/auth/auth-modal";
 import { RoleOnboardingDashboard } from "@/features/onboarding/role-onboarding-dashboard";
+import { WorkspaceEntryChoice } from "@/features/onboarding/workspace-entry-choice";
 import { AppSidebar } from "./app-sidebar";
 import { BrandMark } from "./brand";
 import { GlobalSearch } from "./global-search";
@@ -26,7 +27,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { role, authenticated, availableRoles, roleLoadError, ready } = useRole();
   const roleLookupFailed = authenticated && ready && roleLoadError;
   const roleUnassigned = authenticated && ready && availableRoles.length === 0 && !roleLoadError;
-  const onboardingView = roleUnassigned || pathname === "/onboarding";
+  const setupRoute = pathname === "/onboarding" || pathname === "/organization-registration";
+  const onboardingView = roleUnassigned || setupRoute;
   const associationRestricted = role === "association" && !associationCanAccessPath(pathname);
   const pageTitle = onboardingView
     ? "Onboarding peran"
@@ -88,8 +90,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                 title="Memuat workspace"
                 description="Peran akun sedang diverifikasi dari daftar akses Anda."
               />
-            ) : roleUnassigned ? (
+            ) : roleUnassigned && pathname === "/onboarding" ? (
               <RoleOnboardingDashboard />
+            ) : roleUnassigned && pathname === "/organization-registration" ? (
+              children
+            ) : roleUnassigned ? (
+              <WorkspaceEntryChoice />
             ) : roleLookupFailed ? (
               <PermissionState
                 title="Workspace tidak dapat diverifikasi"

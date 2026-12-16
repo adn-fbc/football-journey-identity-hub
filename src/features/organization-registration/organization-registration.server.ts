@@ -28,6 +28,7 @@ const boardMemberSchema = z.object({
     .max(new Date().getFullYear() + 10),
 });
 const applicationIdSchema = z.object({ applicationId: z.string().uuid() });
+const organizationWorkspaceSchema = z.object({ organizationId: z.string().uuid() });
 
 const createDraftSchema = z.object({
   submissionMode: z.enum(["self", "association_assisted"]),
@@ -80,6 +81,15 @@ function fail(status: number, message: string): never {
   throw new Response(message, { status, headers: { "Cache-Control": "private, no-store" } });
 }
 
+function logDatabaseQueryFailure(operation: string, error: unknown) {
+  const code =
+    typeof error === "object" && error !== null && "code" in error &&
+    typeof error.code === "string"
+      ? error.code
+      : undefined;
+  console.error("[OrganizationRegistration] Database query failed", { operation, code });
+}
+
 async function getActor() {
   setResponseHeader("Cache-Control", "private, no-store");
   const authorization = getRequest().headers.get("authorization");
@@ -102,6 +112,51 @@ async function getActor() {
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   return { user: data.user, userClient, supabaseAdmin };
+}
+
+async function getActiveOrganizationWorkspaces(
+  supabaseAdmin: Awaited<ReturnType<typeof getActor>>["supabaseAdmin"],
+  userId: string,
+) {
+  const { data: memberships, error: membershipsError } = await supabaseAdmin
+    .from("organization_members")
+    .select("organization_id, role_title, is_primary_admin, membership_status, valid_from, valid_until")
+    .eq("user_id", userId)
+    .eq("membership_status", "active");
+  if (membershipsError) {
+    logDatabaseQueryFailure("organization_members", membershipsError);
+    fail(503, "Akses organisasi tidak dapat diperiksa.");
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  const activeMemberships = memberships.filter(
+    (membership) =>
+      membership.valid_from <= today && (!membership.valid_until || membership.valid_until >= today),
+  );
+  const organizationIds = [...new Set(activeMemberships.map(({ organization_id }) => organization_id))];
+  if (!organizationIds.length) return [];
+
+  const { data: organizations, error: organizationsError } = await supabaseAdmin
+    .from("organizations")
+    .select("id, name, short_name, org_type, city, province, verification_status")
+    .in("id", organizationIds)
+    .eq("verification_status", "verified")
+    .order("name");
+  if (organizationsError) {
+    logDatabaseQueryFailure("organizations workspace lookup", organizationsError);
+    fail(503, "Workspace organisasi tidak dapat dimuat.");
+  }
+
+  return organizations.map((organization) => {
+    const membership = activeMemberships.find(
+      (candidate) => candidate.organization_id === organization.id,
+    );
+    return {
+      ...organization,
+      roleTitle: membership?.role_title ?? "",
+      isPrimaryAdmin: membership?.is_primary_admin ?? false,
+    };
+  });
 }
 
 async function reviewerProvinces(
@@ -422,6 +477,8 @@ export const getMyOrganizationRegistrationApplicationsServerFn = createServerFn(
       .is("nominee_user_id", null)
       .order("created_at", { ascending: false }),
   ]);
+  if (createdResult.error) logDatabaseQueryFailure("applicant registration lookup", createdResult.error);
+  if (nomineeResult.error) logDatabaseQueryFailure("nominee assignment lookup", nomineeResult.error);
   if (createdResult.error || nomineeResult.error)
     fail(503, "Status pendaftaran tidak dapat dimuat.");
   const documents = createdResult.data.length
@@ -433,13 +490,46 @@ export const getMyOrganizationRegistrationApplicationsServerFn = createServerFn(
           createdResult.data.map(({ id }) => id),
         )
     : { data: [], error: null };
-  if (documents.error) fail(503, "Status dokumen tidak dapat dimuat.");
+  if (documents.error) {
+    logDatabaseQueryFailure("registration documents lookup", documents.error);
+    fail(503, "Status dokumen tidak dapat dimuat.");
+  }
+  let workspaces: Awaited<ReturnType<typeof getActiveOrganizationWorkspaces>> = [];
+  let workspaceLoadError = false;
+  try {
+    workspaces = await getActiveOrganizationWorkspaces(supabaseAdmin, user.id);
+  } catch (error) {
+    workspaceLoadError = true;
+    console.error("[OrganizationRegistration] Workspace lookup failed", {
+      status: error instanceof Response ? error.status : undefined,
+      errorType: error instanceof Error ? error.name : typeof error,
+    });
+  }
   return {
     applications: createdResult.data,
     documents: documents.data ?? [],
     pendingAdminAssignments: nomineeResult.data,
+    workspaces,
+    workspaceLoadError,
   };
 });
+
+export const getOrganizationWorkspaceServerFn = createServerFn({ method: "POST" })
+  .validator((data: unknown) => organizationWorkspaceSchema.parse(data))
+  .handler(async ({ data }) => {
+    const { user, supabaseAdmin } = await getActor();
+    const workspaces = await getActiveOrganizationWorkspaces(supabaseAdmin, user.id);
+    const workspace = workspaces.find(({ id }) => id === data.organizationId);
+    if (!workspace) fail(403, "Akses ke workspace organisasi ini tidak tersedia.");
+    return workspace;
+  });
+
+export const getMyOrganizationWorkspacesServerFn = createServerFn({ method: "GET" }).handler(
+  async () => {
+    const { user, supabaseAdmin } = await getActor();
+    return { workspaces: await getActiveOrganizationWorkspaces(supabaseAdmin, user.id) };
+  },
+);
 
 export const getOrganizationRegistrationReviewQueueServerFn = createServerFn({
   method: "GET",

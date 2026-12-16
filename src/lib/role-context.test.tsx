@@ -34,13 +34,16 @@ vi.mock("@/data/repository", () => ({
 }));
 
 function RoleReadinessProbe() {
-  const { role, ready, availableRoles, authenticated, roleLoadError } = useRole();
+  const { role, ready, availableRoles, authenticated, roleLoadError, refreshAccess } = useRole();
   return (
     <>
       <div>{ready ? `ready:${role}` : "not-ready"}</div>
       <div data-testid="available-roles">{availableRoles.join(",")}</div>
       <div data-testid="auth-state">{authenticated ? "authenticated" : "preview"}</div>
       <div data-testid="role-load-error">{roleLoadError ? "error" : "clear"}</div>
+      <button type="button" onClick={() => void refreshAccess()}>
+        Refresh access
+      </button>
     </>
   );
 }
@@ -204,5 +207,27 @@ describe("workspace role hydration", () => {
     );
     await waitFor(() => expect(screen.getByText("ready:parent")).toBeInTheDocument());
     expect(screen.getByTestId("available-roles")).toHaveTextContent("parent");
+  });
+
+  it("refreshes role assignments after organization access is activated", async () => {
+    mocks.getSession.mockResolvedValue({
+      data: { session: { user: { id: "org-admin", email: "admin@example.test" } } },
+      error: null,
+    });
+    render(
+      <RoleProvider>
+        <RoleReadinessProbe />
+      </RoleProvider>,
+    );
+
+    await waitFor(() => expect(screen.getByTestId("auth-state")).toHaveTextContent("authenticated"));
+    expect(screen.getByTestId("available-roles")).toHaveTextContent("");
+    mocks.state.roleRows = [{ role: "org_admin" }];
+    mocks.hydrateReferenceData.mockClear();
+
+    screen.getByRole("button", { name: "Refresh access" }).click();
+
+    await waitFor(() => expect(screen.getByTestId("available-roles")).toHaveTextContent("org_admin"));
+    expect(mocks.hydrateReferenceData).toHaveBeenCalledOnce();
   });
 });

@@ -9,6 +9,7 @@ import { OrganizerOverview } from "@/features/overview/organizer-overview";
 import { AssociationOverview } from "@/features/overview/association-overview";
 import { RefereeOverview } from "@/features/overview/referee-overview";
 import { ScoutOverview } from "@/features/overview/scout-overview";
+import { OrganizationWorkspaceHub } from "@/features/organizations/organization-workspace-hub";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Overview() {
-  const { role, ready } = useRole();
+  const { role, ready, authenticated } = useRole();
   if (!ready) {
     return <PermissionState title="Overview unavailable" description="The active workspace scope has not been resolved." />;
   }
@@ -37,7 +38,7 @@ function Overview() {
     case "association": return <AssociationOverview />;
     case "referee": return <RefereeOverview />;
     case "scout": return <ScoutOverview />;
-    case "org_admin": return <OrgAdminOverview />;
+    case "org_admin": return authenticated ? <OrganizationWorkspaceHub /> : <OrgAdminOverview />;
     default: return <PermissionState title="Overview unavailable" description="No dashboard is available for the active workspace role." />;
   }
 }

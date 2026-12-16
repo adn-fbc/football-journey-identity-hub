@@ -1,8 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Check, FileCheck2, Plus, ShieldCheck, Trash2, Upload } from "lucide-react";
+import { useNavigate, Link } from "@tanstack/react-router";
+import { Check, FileCheck2, Plus, RefreshCw, ShieldCheck, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useRole } from "@/lib/role-context";
 import {
   acceptOrganizationAdminAssignmentServerFn,
   createOrganizationRegistrationDraftServerFn,
@@ -18,6 +20,11 @@ import {
   type RegistrationDocumentKind,
   type RegistrationSubmissionMode,
 } from "./registration-model";
+import {
+  getIndonesianProvinces,
+  getIndonesianRegencies,
+  type IndonesianRegion,
+} from "./indonesian-regions";
 
 type ApplicationDashboard = Awaited<
   ReturnType<typeof getMyOrganizationRegistrationApplicationsServerFn>
@@ -53,6 +60,8 @@ function encodeFile(file: File): Promise<string> {
 }
 
 export function OrganizationRegistrationPage() {
+  const navigate = useNavigate();
+  const { availableRoles, refreshAccess } = useRole();
   const [dashboard, setDashboard] = useState<ApplicationDashboard>();
   const [loading, setLoading] = useState(true);
   const [submissionMode, setSubmissionMode] = useState<RegistrationSubmissionMode>("self");
@@ -66,6 +75,13 @@ export function OrganizationRegistrationPage() {
   const [legalRegistrationNumber, setLegalRegistrationNumber] = useState("");
   const [city, setCity] = useState("");
   const [province, setProvince] = useState("");
+  const [provinceId, setProvinceId] = useState("");
+  const [provinces, setProvinces] = useState<IndonesianRegion[]>([]);
+  const [regencies, setRegencies] = useState<IndonesianRegion[]>([]);
+  const [provincesLoading, setProvincesLoading] = useState(true);
+  const [regenciesLoading, setRegenciesLoading] = useState(false);
+  const [provinceLoadError, setProvinceLoadError] = useState(false);
+  const [regencyLoadError, setRegencyLoadError] = useState(false);
   const [foundedYear, setFoundedYear] = useState(String(new Date().getFullYear()));
   const [homeVenue, setHomeVenue] = useState("");
   const [description, setDescription] = useState("");
@@ -85,8 +101,21 @@ export function OrganizationRegistrationPage() {
   const refresh = async () => {
     setLoading(true);
     try {
-      const nextDashboard = await getMyOrganizationRegistrationApplicationsServerFn();
+      const result = await getMyOrganizationRegistrationApplicationsServerFn();
+      const nextDashboard = {
+        ...result,
+        applications: Array.isArray(result.applications) ? result.applications : [],
+        documents: Array.isArray(result.documents) ? result.documents : [],
+        pendingAdminAssignments: Array.isArray(result.pendingAdminAssignments)
+          ? result.pendingAdminAssignments
+          : [],
+        workspaces: Array.isArray(result.workspaces) ? result.workspaces : [],
+        workspaceLoadError: result.workspaceLoadError === true,
+      } as ApplicationDashboard;
       setDashboard(nextDashboard);
+      if (nextDashboard.workspaces.length && !availableRoles.includes("org_admin")) {
+        await refreshAccess();
+      }
       const activeDraft = nextDashboard.applications.find(
         (application) => application.status === "draft" || application.status === "needs_revision",
       );
@@ -110,6 +139,51 @@ export function OrganizationRegistrationPage() {
   useEffect(() => {
     void refresh();
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    void getIndonesianProvinces()
+      .then((result) => {
+        if (active) setProvinces(result);
+      })
+      .catch(() => {
+        if (active) setProvinceLoadError(true);
+      })
+      .finally(() => {
+        if (active) setProvincesLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    setRegencies([]);
+    setRegencyLoadError(false);
+    setCity("");
+    if (!provinceId) {
+      setRegenciesLoading(false);
+      return () => {
+        active = false;
+      };
+    }
+
+    setRegenciesLoading(true);
+    void getIndonesianRegencies(provinceId)
+      .then((result) => {
+        if (active) setRegencies(result);
+      })
+      .catch(() => {
+        if (active) setRegencyLoadError(true);
+      })
+      .finally(() => {
+        if (active) setRegenciesLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [provinceId]);
 
   const createDraft = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -207,11 +281,14 @@ export function OrganizationRegistrationPage() {
     setBusyAction(true);
     setErrorMessage("");
     try {
-      await acceptOrganizationAdminAssignmentServerFn({
+      const result = await acceptOrganizationAdminAssignmentServerFn({
         data: { applicationId: pendingApplicationId },
       });
-      setNotice("Penunjukan diterima. Akses admin organisasi telah diaktifkan.");
       await refresh();
+      navigate({
+        to: "/organization-workspace/$orgId",
+        params: { orgId: result.organizationId },
+      });
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "Penunjukan tidak dapat diterima.");
     } finally {
@@ -230,13 +307,23 @@ export function OrganizationRegistrationPage() {
 
   return (
     <main className="mx-auto max-w-4xl space-y-8 py-6">
-      <header className="space-y-2 border-b pb-5">
-        <p className="text-label font-semibold uppercase text-primary">Pendaftaran organisasi</p>
-        <h1 className="text-h1">Daftarkan SSB, Club, atau Akademi</h1>
-        <p className="max-w-3xl text-body text-muted-foreground">
-          Pengajuan diperiksa oleh validator. Status badan hukum dan pengakuan asosiasi dicatat
-          terpisah.
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b pb-5">
+        <div className="space-y-2">
+          <p className="text-label font-semibold uppercase text-primary">Pendaftaran organisasi</p>
+          <h1 className="text-h1">Daftarkan SSB, Club, atau Akademi</h1>
+          <p className="max-w-3xl text-body text-muted-foreground">
+            Pengajuan diperiksa oleh validator. Status badan hukum dan pengakuan asosiasi dicatat
+            terpisah.
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={loading || busyAction}
+          onClick={() => void refresh()}
+        >
+          <RefreshCw aria-hidden="true" /> Muat ulang status
+        </Button>
       </header>
 
       {errorMessage && (
@@ -250,6 +337,13 @@ export function OrganizationRegistrationPage() {
       {notice && (
         <p role="status" className="rounded-md border border-success/30 p-3 text-small">
           {notice}
+        </p>
+      )}
+
+      {dashboard?.workspaceLoadError && (
+        <p role="status" className="border-b pb-3 text-small text-warning">
+          Status pendaftaran tersedia, tetapi akses workspace belum dapat diperiksa. Muat ulang
+          status setelah konfigurasi server atau database diperbaiki.
         </p>
       )}
 
@@ -273,6 +367,37 @@ export function OrganizationRegistrationPage() {
           </Button>
         </section>
       ))}
+
+      {dashboard?.workspaces.length ? (
+        <section className="space-y-3 border-y py-5" aria-labelledby="active-workspaces-heading">
+          <h2 id="active-workspaces-heading" className="text-h3">
+            Workspace organisasi aktif
+          </h2>
+          <ul className="divide-y">
+            {dashboard.workspaces.map((workspace) => (
+              <li
+                key={workspace.id}
+                className="flex flex-wrap items-center justify-between gap-3 py-3"
+              >
+                <div>
+                  <p className="font-medium">{workspace.name}</p>
+                  <p className="text-small text-muted-foreground">
+                    {workspace.org_type} · {workspace.city}, {workspace.province}
+                  </p>
+                </div>
+                <Button asChild size="sm">
+                  <Link
+                    to="/organization-workspace/$orgId"
+                    params={{ orgId: workspace.id }}
+                  >
+                    Buka workspace
+                  </Link>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {!applicationId ? (
         <form className="space-y-7" onSubmit={(event) => void createDraft(event)}>
@@ -395,26 +520,85 @@ export function OrganizationRegistrationPage() {
                 </>
               )}
               <div className="space-y-1.5">
-                <Label htmlFor="city">Kota/Kabupaten</Label>
-                <Input
-                  id="city"
-                  required
-                  minLength={2}
-                  maxLength={100}
-                  value={city}
-                  onChange={(event) => setCity(event.currentTarget.value)}
-                />
+                <Label htmlFor="province">Provinsi</Label>
+                {provinceLoadError ? (
+                  <Input
+                    id="province"
+                    required
+                    minLength={2}
+                    maxLength={100}
+                    value={province}
+                    onChange={(event) => setProvince(event.currentTarget.value)}
+                  />
+                ) : (
+                  <select
+                    id="province"
+                    required
+                    value={provinceId}
+                    disabled={provincesLoading}
+                    onChange={(event) => {
+                      const selectedId = event.currentTarget.value;
+                      setProvinceId(selectedId);
+                      setProvince(provinces.find(({ id }) => id === selectedId)?.name ?? "");
+                      setCity("");
+                    }}
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <option value="">
+                      {provincesLoading ? "Memuat provinsi..." : "Pilih provinsi"}
+                    </option>
+                    {provinces.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                {provinceLoadError && (
+                  <p role="status" className="text-xs text-muted-foreground">
+                    Daftar provinsi tidak tersedia. Silakan isi secara manual.
+                  </p>
+                )}
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="province">Provinsi</Label>
-                <Input
-                  id="province"
-                  required
-                  minLength={2}
-                  maxLength={100}
-                  value={province}
-                  onChange={(event) => setProvince(event.currentTarget.value)}
-                />
+                <Label htmlFor="city">Kota/Kabupaten</Label>
+                {provinceLoadError || regencyLoadError ? (
+                  <Input
+                    id="city"
+                    required
+                    minLength={2}
+                    maxLength={100}
+                    value={city}
+                    onChange={(event) => setCity(event.currentTarget.value)}
+                  />
+                ) : (
+                  <select
+                    id="city"
+                    required
+                    value={city}
+                    disabled={!provinceId || regenciesLoading}
+                    onChange={(event) => setCity(event.currentTarget.value)}
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <option value="">
+                      {!provinceId
+                        ? "Pilih provinsi terlebih dahulu"
+                        : regenciesLoading
+                          ? "Memuat kota/kabupaten..."
+                          : "Pilih kota/kabupaten"}
+                    </option>
+                    {regencies.map((item) => (
+                      <option key={item.id} value={item.name}>
+                        {item.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                {regencyLoadError && (
+                  <p role="status" className="text-xs text-muted-foreground">
+                    Daftar kota/kabupaten tidak tersedia. Silakan isi secara manual.
+                  </p>
+                )}
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="founded-year">Tahun mulai kegiatan</Label>
@@ -478,15 +662,16 @@ export function OrganizationRegistrationPage() {
                     minLength={2}
                     maxLength={120}
                     value={member.fullName}
-                    onChange={(event) =>
+                    onChange={(event) => {
+                      const fullName = event.currentTarget.value;
                       setBoardMembers((members) =>
                         members.map((item, itemIndex) =>
                           itemIndex === index
-                            ? { ...item, fullName: event.currentTarget.value }
+                            ? { ...item, fullName }
                             : item,
                         ),
-                      )
-                    }
+                      );
+                    }}
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -497,15 +682,16 @@ export function OrganizationRegistrationPage() {
                     minLength={2}
                     maxLength={80}
                     value={member.position}
-                    onChange={(event) =>
+                    onChange={(event) => {
+                      const position = event.currentTarget.value;
                       setBoardMembers((members) =>
                         members.map((item, itemIndex) =>
                           itemIndex === index
-                            ? { ...item, position: event.currentTarget.value }
+                            ? { ...item, position }
                             : item,
                         ),
-                      )
-                    }
+                      );
+                    }}
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -515,15 +701,16 @@ export function OrganizationRegistrationPage() {
                     type="number"
                     required
                     value={member.termStart}
-                    onChange={(event) =>
+                    onChange={(event) => {
+                      const termStart = Number(event.currentTarget.value);
                       setBoardMembers((members) =>
                         members.map((item, itemIndex) =>
                           itemIndex === index
-                            ? { ...item, termStart: Number(event.currentTarget.value) }
+                            ? { ...item, termStart }
                             : item,
                         ),
-                      )
-                    }
+                      );
+                    }}
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -533,15 +720,16 @@ export function OrganizationRegistrationPage() {
                     type="number"
                     required
                     value={member.termEnd}
-                    onChange={(event) =>
+                    onChange={(event) => {
+                      const termEnd = Number(event.currentTarget.value);
                       setBoardMembers((members) =>
                         members.map((item, itemIndex) =>
                           itemIndex === index
-                            ? { ...item, termEnd: Number(event.currentTarget.value) }
+                            ? { ...item, termEnd }
                             : item,
                         ),
-                      )
-                    }
+                      );
+                    }}
                   />
                 </div>
                 <div className="flex items-end">
@@ -666,7 +854,13 @@ export function OrganizationRegistrationPage() {
                 </div>
                 <span className="inline-flex items-center gap-1 text-small">
                   <ShieldCheck aria-hidden="true" className="size-4" />
-                  {statusLabels[application.status] ?? application.status}
+                  {application.status === "approved"
+                    ? dashboard.workspaces.some(
+                        (workspace) => workspace.id === application.organization_id,
+                      )
+                      ? "Aktif · workspace siap"
+                      : "Disetujui · menunggu aktivasi admin"
+                    : statusLabels[application.status] ?? application.status}
                 </span>
               </li>
             ))}

@@ -59,4 +59,18 @@ describe("App routing", () => {
 
     expect(router.matchRoutes("/attendance").at(-1)?.routeId).toBe("/attendance");
   });
+
+  it("registers separate onboarding, organization registration, and organization workspace routes", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/onboarding").at(-1)?.routeId).toBe("/onboarding");
+    expect(router.matchRoutes("/organization-registration").at(-1)?.routeId).toBe(
+      "/organization-registration",
+    );
+    expect(
+      router
+        .matchRoutes("/organization-workspace/11111111-1111-1111-1111-111111111111")
+        .at(-1)?.routeId,
+    ).toBe("/organization-workspace/$orgId");
+  });
 });

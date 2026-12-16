@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import type { Session } from "@supabase/supabase-js";
 import { DEFAULT_ROLE, ROLES, type RoleId } from "@/config/roles";
 import { hydrateReferenceData, resetReferenceData } from "@/data/repository";
@@ -13,6 +21,7 @@ interface RoleContextValue {
   roleLoadError: boolean;
   ready: boolean;
   setRole: (role: RoleId) => void;
+  refreshAccess: () => Promise<void>;
 }
 
 const RoleContext = createContext<RoleContextValue | null>(null);
@@ -41,6 +50,9 @@ function saveRole(role: RoleId) {
 }
 
 export function RoleProvider({ children }: { children: ReactNode }) {
+  const syncSessionRef = useRef<
+    ((session: Session | null, forceHydration?: boolean) => Promise<void>) | undefined
+  >(undefined);
   const [role, setRoleState] = useState<RoleId>(DEFAULT_ROLE);
   const [availableRoles, setAvailableRoles] = useState<RoleId[]>(PREVIEW_ROLES);
   const [authenticated, setAuthenticated] = useState(false);
@@ -54,7 +66,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
     let generation = 0;
     let activeUserId: string | undefined;
 
-    const syncSession = async (session: Session | null) => {
+    const syncSession = async (session: Session | null, forceHydration = false) => {
       const requestGeneration = ++generation;
       if (!session) {
         if (activeUserId) resetReferenceData();
@@ -69,7 +81,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      const shouldHydrate = activeUserId !== session.user.id;
+      const shouldHydrate = forceHydration || activeUserId !== session.user.id;
       if (shouldHydrate) {
         resetReferenceData();
         activeUserId = session.user.id;
@@ -128,6 +140,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
         setReady(true);
       }
     };
+    syncSessionRef.current = syncSession;
 
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       queueMicrotask(() => void syncSession(session));
@@ -141,8 +154,15 @@ export function RoleProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
       generation++;
+      syncSessionRef.current = undefined;
       data.subscription.unsubscribe();
     };
+  }, []);
+
+  const refreshAccess = useCallback(async () => {
+    const { data: sessionData, error } = await supabase.auth.getSession();
+    if (error) throw error;
+    await syncSessionRef.current?.(sessionData.session, true);
   }, []);
 
   const setRole = useCallback(
@@ -157,7 +177,17 @@ export function RoleProvider({ children }: { children: ReactNode }) {
 
   return (
     <RoleContext.Provider
-      value={{ role, availableRoles, authenticated, email, profile, roleLoadError, ready, setRole }}
+      value={{
+        role,
+        availableRoles,
+        authenticated,
+        email,
+        profile,
+        roleLoadError,
+        ready,
+        setRole,
+        refreshAccess,
+      }}
     >
       {children}
     </RoleContext.Provider>

@@ -19,8 +19,11 @@ TanStack Start file routes are the URL layer. They load data, validate search pa
 | `/matches/$matchId` | Match detail |
 | `/modules/$moduleId` | Coming-soon module placeholder |
 | `/notifications` | Role-filtered notifications |
+| `/onboarding` | Role onboarding for accounts without an assigned role |
+| `/organization-registration` | Separate SSB, Club, and Academy registration and nominee-acceptance flow |
+| `/organization-workspace/$orgId` | Server-validated workspace for a verified organization and active member |
 | `/organizations` | Organization directory |
-| `/organizations/$orgId` | Organization workspace |
+| `/organizations/$orgId` | Fixture-backed organization detail prototype |
 | `/players` | Player directory |
 | `/players/$playerId` | Player profile and tabs |
 | `/schedule` | Calendar and schedule |
@@ -45,20 +48,20 @@ The root route wraps every page in `AppShell`, role and notification providers, 
 ## State Management
 
 - TanStack Router owns route parameters, validated search state, loaders, and navigation. Organization and Competition detail selections use URL search state; several older profile tab sets still use local Radix tab state.
-- React Context owns the active role (`RoleProvider`, persisted in local storage after hydration) and notification read state (`NotificationProvider`, currently in-memory).
+- React Context owns the active role (`RoleProvider`, loaded from assigned roles and persisted in local storage after hydration) and notification read state (`NotificationProvider`, currently in-memory). Organization membership and workspace scope are loaded from authenticated server functions, not inferred from the active role.
 - Local `useState` handles transient view state such as filters, selected categories, tabs, and prototype controls.
 - TanStack Query is instantiated per router/request and provided at the root, but current feature data is synchronous and does not use query hooks yet.
 - There is no shared application store. Keep new state local unless it is genuinely cross-feature or server-owned.
 
 ## Permission UX
 
-The role switcher selects a workspace; it does not create an identity. Coach UI scope is derived from assigned team records through `src/lib/coach-access.ts` and reused by Coach-facing lists, detail gates, global search, and notifications. This is presentation-layer restriction only: it is not a substitute for authorization in a future API/backend. Sensitive access and consent decisions must be enforced at that boundary when it exists.
+The role switcher selects a role; it does not create an identity or establish organization scope. Coach UI scope is derived from assigned team records through `src/lib/coach-access.ts` and reused by Coach-facing lists, detail gates, global search, and notifications. Most prototype modules still use presentation-layer restrictions over fixtures. Organization registration and the registered-organization workspace use authenticated server functions that validate the caller, active membership, validity dates, and verified organization status. Database policies and scoped review RPCs remain the persistence authorization boundary for registration operations.
 
 ## API Boundaries
 
 `src/data/types.ts` defines domain contracts. `src/data/mock.ts` is fixture storage. `src/data/repository.ts` is the intended data-access boundary and currently implements synchronous reads and a few in-memory mutations over those fixtures; route and feature code should depend on repository functions, not mock arrays.
 
-There are no current HTTP, Supabase, or other backend calls in the domain data path. Supabase SDK clients, a claims-checking function middleware, preview auth storage, and a project reference exist as integration scaffolding, but the middleware is not registered in `src/start.ts`, no application callsites use the clients, and no domain database operations are wired. The database types contain no tables, and no schema or migrations are present. Query integration and asynchronous repository contracts remain future work. Direct fixture imports remain in the shell profile menu, organization-admin overview, Football ID route, settings route, and team detail route; move them one module at a time behind repository contracts. Keep API credentials and persistence concerns outside browser UI when a backend is added.
+The general domain data path remains primarily fixture-backed: `src/data/repository.ts` provides synchronous reads and in-memory mutations, and asynchronous repository contracts remain future work for those modules. Organization registration is an implemented exception: server functions authenticate Supabase users, call scoped review/acceptance RPCs, and persist applications and documents; migration history and generated database types are present. Registered organization workspaces are resolved server-side from active `organization_members` rows and verified organizations. Do not treat the prototype organization detail route or other role-gated fixture screens as production authorization. Direct fixture imports remain in the shell profile menu, preview organization-admin overview, Football ID route, settings route, and team detail route; move them one module at a time behind repository contracts.
 
 ## Module Dependencies
 
