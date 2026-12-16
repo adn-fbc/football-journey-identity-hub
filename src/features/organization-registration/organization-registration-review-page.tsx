@@ -45,7 +45,11 @@ export function OrganizationRegistrationReviewPage() {
   const refresh = async () => {
     setLoading(true);
     try {
-      setQueue(await getOrganizationRegistrationReviewQueueServerFn());
+      const result = await getOrganizationRegistrationReviewQueueServerFn();
+      if (!result || !Array.isArray(result.applications)) {
+        throw new Error("Format antrean review tidak valid.");
+      }
+      setQueue(result);
       setErrorMessage("");
     } catch (error) {
       setQueue(undefined);
@@ -91,6 +95,8 @@ export function OrganizationRegistrationReviewPage() {
     }
   };
 
+  const applications = Array.isArray(queue?.applications) ? queue.applications : [];
+
   return (
     <main className="mx-auto max-w-6xl space-y-7 py-6">
       <header className="flex flex-wrap items-end justify-between gap-4 border-b pb-5">
@@ -125,11 +131,16 @@ export function OrganizationRegistrationReviewPage() {
         <p role="status" className="py-10 text-center text-small text-muted-foreground">
           Memuat antrean...
         </p>
-      ) : queue?.applications.length ? (
+      ) : applications.length ? (
         <ul className="divide-y border-y">
-          {queue.applications.map((application) => {
+          {applications.map((application) => {
             const board = boardMembers(application);
-            const documents = application.documents as OrganizationRegistrationDocument[];
+            const documents = Array.isArray(application.documents)
+              ? (application.documents as OrganizationRegistrationDocument[])
+              : [];
+            const possibleDuplicates = Array.isArray(application.possibleDuplicates)
+              ? application.possibleDuplicates
+              : [];
             const isBusy = busy === application.id;
             return (
               <li key={application.id} className="space-y-5 py-6">
@@ -246,9 +257,9 @@ export function OrganizationRegistrationReviewPage() {
 
                 <section className="space-y-3 border-t pt-4">
                   <h3 className="text-h3">Pemeriksaan duplikasi</h3>
-                  {application.possibleDuplicates.length ? (
+                  {possibleDuplicates.length ? (
                     <ul className="list-disc pl-5 text-small">
-                      {application.possibleDuplicates.map((candidate) => (
+                      {possibleDuplicates.map((candidate) => (
                         <li key={`${candidate.source}-${candidate.id}`}>
                           {candidate.name} · {candidate.city}, {candidate.province} ·{" "}
                           {candidate.source}

@@ -15,7 +15,7 @@ export function associationCanAccessPath(pathname: string) {
   return ASSOCIATION_ALLOWED_PATHS.has(pathname) || pathname.startsWith("/members/");
 }
 
-/** What the Association preview shows for each role. Only association officials decide. */
+/** What the Association workspace shows for each role. Only association officials decide. */
 export type AssociationView = "official" | "organization" | "organizer" | "none";
 
 export function getAssociationView(role: RoleId): AssociationView {
@@ -25,7 +25,5 @@ export function getAssociationView(role: RoleId): AssociationView {
   return "none";
 }
 
-export const canDecideAssociationRequests = (role: RoleId) => getAssociationView(role) === "official";
-
-/** Mock assignment: the org admin manages SSB Garuda Makassar. */
-export const MANAGED_ORGANIZATION_ID = "garuda";
+export const canDecideAssociationRequests = (role: RoleId) =>
+  getAssociationView(role) === "official";
