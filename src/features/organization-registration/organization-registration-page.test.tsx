@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   getRegencies: vi.fn(),
   navigate: vi.fn(),
   submitApplication: vi.fn(),
+  availableRoles: [] as string[],
 }));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -18,7 +19,7 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 
 vi.mock("@/lib/role-context", () => ({
-  useRole: () => ({ availableRoles: [], refreshAccess: vi.fn() }),
+  useRole: () => ({ availableRoles: mocks.availableRoles, refreshAccess: vi.fn() }),
 }));
 
 vi.mock("./organization-registration.server", () => ({
@@ -35,6 +36,7 @@ vi.mock("./indonesian-regions", () => ({
 }));
 
 beforeEach(() => {
+  mocks.availableRoles = [];
   mocks.getDashboard.mockReset();
   mocks.getDashboard.mockResolvedValue({ applications: [], workspaces: [] });
   mocks.navigate.mockReset();
@@ -46,6 +48,21 @@ beforeEach(() => {
 });
 
 describe("organization registration dashboard", () => {
+  it("only offers association-assisted submission to association users", async () => {
+    const { rerender } = render(<OrganizationRegistrationPage />);
+
+    await screen.findByLabelText("Cara pengajuan");
+    expect(
+      screen.queryByRole("option", { name: "Admin asosiasi/federasi mendaftarkan" }),
+    ).not.toBeInTheDocument();
+
+    mocks.availableRoles = ["association"];
+    rerender(<OrganizationRegistrationPage />);
+    expect(
+      screen.getByRole("option", { name: "Admin asosiasi/federasi mendaftarkan" }),
+    ).toBeInTheDocument();
+  });
+
   it("renders when optional dashboard collections are missing", async () => {
     mocks.getDashboard.mockResolvedValue({ applications: [], workspaces: [] });
 

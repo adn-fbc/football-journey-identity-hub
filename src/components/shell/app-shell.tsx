@@ -30,9 +30,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   const setupRoute = pathname === "/onboarding" || pathname === "/organization-registration";
   const onboardingView = roleUnassigned || setupRoute;
   const associationRestricted = role === "association" && !associationCanAccessPath(pathname);
-  const pageTitle = onboardingView
-    ? "Onboarding peran"
-    : pathname === "/identity"
+  const pageTitle =
+    role === "association" && pathname === "/"
+      ? "Association"
+      : pathname === "/organization-registration"
+      ? "Pendaftaran organisasi"
+      : pathname === "/onboarding"
+        ? "Onboarding peran"
+        : roleUnassigned
+          ? "Pilihan pendaftaran"
+          : pathname === "/identity"
       ? "Identity setup"
       : (MODULES.filter(
           (module) =>

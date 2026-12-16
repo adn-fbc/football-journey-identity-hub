@@ -230,6 +230,9 @@ async function getApplicationForReviewer(
     .maybeSingle();
   if (error) fail(503, "Pengajuan tidak dapat dimuat.");
   if (!application) fail(404, "Pengajuan tidak ditemukan.");
+  if (!["submitted", "in_review", "needs_revision"].includes(application.status)) {
+    fail(409, "Pengajuan tidak lagi dapat diperiksa.");
+  }
   const provinces = await reviewerProvinces(supabaseAdmin, userId);
   if (
     !provinces.some(

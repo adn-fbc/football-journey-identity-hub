@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { listRegistrations, listSanctionRequests } from "@/data/association-repository";
-import { approveRegistration, medianDaysToDecision, registrationState, submitRenewal, decideSanction } from "./association-model";
+import { listRegistrations } from "@/data/association-repository";
+import { approveRegistration, registrationState, submitRenewal } from "./association-model";
 
 const TODAY = "2027-02-14";
 const reg = (id: string) => listRegistrations().find((r) => r.id === id)!;
@@ -25,19 +25,5 @@ describe("association registrations", () => {
   });
   it("a submitted renewal waits for review", () => {
     expect(registrationState(submitRenewal(reg("reg-garuda"), "2027-02-14T09:00:00"), TODAY)).toBe("pending");
-  });
-});
-
-describe("competition sanctioning", () => {
-  it("approval records who sanctioned and when", () => {
-    const req = listSanctionRequests().find((r) => r.id === "san-las")!;
-    const { request } = decideSanction(req, "approved", "Official A", "2027-02-14T10:00:00", "Liga Anak Sulsel 2027");
-    expect(request.decision).toBe("approved");
-    expect(request.decidedBy).toBe("Official A");
-    expect(request.decidedAt).toBe("2027-02-14T10:00:00");
-  });
-  it("median days to sanction uses decided requests only", () => {
-    // MYC: 5 Dec → 12 Dec = 7 days; Festival: 20 Aug → 24 Aug = 4 days
-    expect(medianDaysToDecision(listSanctionRequests())).toBe(6);
   });
 });

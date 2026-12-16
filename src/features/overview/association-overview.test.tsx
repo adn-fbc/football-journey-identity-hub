@@ -1,9 +1,19 @@
+import type { ReactNode } from "react";
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { AssociationOverview } from "@/features/overview/association-overview";
-import { modulesForRole } from "@/config/modules";
+import { mobileModulesForRole, modulesForRole } from "@/config/modules";
 import { getAssociationOverviewSnapshot } from "@/features/overview/association-overview-model";
 import { IdentityRolePicker } from "@/features/identity/identity-roles";
+import { AssociationPage } from "@/features/association/association-page";
+
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({ to, children }: { to: string; children: ReactNode }) => <a href={to}>{children}</a>,
+}));
+
+vi.mock("@/lib/role-context", () => ({
+  useRole: () => ({ role: "association", ready: true }),
+}));
 
 describe("AssociationOverview", () => {
   it("shows regional aggregate context, governance attention, competitions, and quick access", () => {
@@ -36,10 +46,12 @@ describe("AssociationOverview", () => {
   it("does not inherit broad operational access from Organization Admin", () => {
     const moduleIds = modulesForRole("association").map((module) => module.id);
 
-    expect(moduleIds).toContain("overview");
+    expect(moduleIds).toContain("association");
+    expect(moduleIds).not.toContain("overview");
     expect(moduleIds).not.toContain("players");
     expect(moduleIds).not.toContain("organizations");
     expect(moduleIds).not.toContain("matches");
+    expect(mobileModulesForRole("association")[0]?.id).toBe("association");
   });
 
   it("composes competition summaries from shared records without exposing personal data", () => {
@@ -62,5 +74,21 @@ describe("AssociationOverview", () => {
     render(<IdentityRolePicker value={[]} onChange={() => {}} />);
 
     expect(screen.queryByText("Association")).not.toBeInTheDocument();
+  });
+
+  it("combines the overview and operations under one Association workspace", () => {
+    render(<AssociationPage />);
+
+    expect(screen.getByRole("tab", { name: "Overview" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Registrations & sanctioning" })).toBeInTheDocument();
+    expect(screen.getByText("Active members")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Validasi organisasi" })).toHaveAttribute(
+      "href",
+      "/association/organization-registrations",
+    );
+    expect(screen.getByRole("link", { name: "Validasi role" })).toHaveAttribute(
+      "href",
+      "/association/role-applications",
+    );
   });
 });

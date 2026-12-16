@@ -7,6 +7,8 @@ describe("association workspace access", () => {
     expect(associationCanAccessPath("/notifications")).toBe(true);
     expect(associationCanAccessPath("/settings")).toBe(true);
     expect(associationCanAccessPath("/association")).toBe(true);
+    expect(associationCanAccessPath("/association/organization-registrations")).toBe(true);
+    expect(associationCanAccessPath("/association/role-applications")).toBe(true);
     expect(associationCanAccessPath("/federation")).toBe(true);
     expect(associationCanAccessPath("/players")).toBe(false);
     expect(associationCanAccessPath("/players/p-123")).toBe(false);

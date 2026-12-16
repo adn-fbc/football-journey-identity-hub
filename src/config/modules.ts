@@ -66,7 +66,17 @@ export const GROUP_LABELS: Record<ModuleGroup, string> = {
   future: "Coming soon",
 };
 
-export const modulesForRole = (role: RoleId) => MODULES.filter((m) => m.roles.includes(role));
-export const mobileModulesForRole = (role: RoleId) =>
-  MODULES.filter((m) => m.mobileFor?.includes(role)).slice(0, 4);
+export const modulesForRole = (role: RoleId) =>
+  MODULES.filter(
+    (module) =>
+      module.roles.includes(role) && !(role === "association" && module.id === "overview"),
+  );
+export const mobileModulesForRole = (role: RoleId) => {
+  const modules = MODULES.filter((module) => module.mobileFor?.includes(role));
+  if (role !== "association") return modules.slice(0, 4);
+
+  const associationWorkspace = MODULES.find((module) => module.id === "association");
+  const otherModules = modules.filter((module) => module.id !== "overview");
+  return [...(associationWorkspace ? [associationWorkspace] : []), ...otherModules].slice(0, 4);
+};
 export const getModule = (id: string) => MODULES.find((m) => m.id === id);

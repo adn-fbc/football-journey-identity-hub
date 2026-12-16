@@ -4,11 +4,9 @@ import {
   ClipboardList,
   FileCheck2,
   Landmark,
-  ShieldCheck,
-  Timer,
   XCircle,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { OrgCrest } from "@/components/ds/team-crest";
@@ -26,19 +24,15 @@ import { StatCard } from "@/components/ds/stat-card";
 import { EmptyState, LoadingState, PermissionState } from "@/components/ds/states";
 import { StatusBadge } from "@/components/ds/status-badge";
 import { Button } from "@/components/ui/button";
+import { AssociationOverview } from "@/features/overview/association-overview";
 import {
   ASSOCIATION_NAME,
   ASSOCIATION_OFFICIAL,
-  ORGANIZER_COMPETITION_IDS,
-  competitionDates,
-  competitionName,
   listAuditLog,
   listRegistrations,
-  listSanctionRequests,
   organizationName,
   type AuditEntry,
   type OrgRegistration,
-  type SanctionRequest,
 } from "@/data/association-repository";
 import { getReferenceDate } from "@/data/repository";
 import { getAssociationView, MANAGED_ORGANIZATION_ID } from "@/lib/association-access";
@@ -48,16 +42,14 @@ import { cn } from "@/lib/utils";
 import {
   EXPIRY_WARNING_DAYS,
   REGISTRATION_BADGE,
-  SANCTION_BADGE,
   approveRegistration,
   criteriaMet,
   daysUntil,
-  decideSanction,
-  medianDaysToDecision,
   registrationState,
   rejectRegistration,
   submitRenewal,
 } from "./association-model";
+import { AssociationSanctioningPanel } from "./association-sanctioning-panel";
 
 /** Prototype "now": the mock calendar date with the real clock time. */
 const nowStamp = () => `${getReferenceDate()}T${new Date().toTimeString().slice(0, 8)}`;
@@ -68,15 +60,11 @@ export function AssociationPage() {
   const { role, ready } = useRole();
   const view = getAssociationView(role);
   const [registrations, setRegistrations] = useState(listRegistrations);
-  const [sanctions, setSanctions] = useState(listSanctionRequests);
   const [audit, setAudit] = useState(listAuditLog);
 
   const log = (entry: AuditEntry) => setAudit((a) => [entry, ...a]);
   const replaceRegistration = (next: OrgRegistration) =>
     setRegistrations((rs) => rs.map((r) => (r.id === next.id ? next : r)));
-  const replaceSanction = (next: SanctionRequest) =>
-    setSanctions((rs) => rs.map((r) => (r.id === next.id ? next : r)));
-
   const description =
     view === "official"
       ? `${ASSOCIATION_NAME} · registrations, renewals and sanctioning`
@@ -109,19 +97,25 @@ export function AssociationPage() {
           description="Switch to Association, Organization Admin or Competition Organizer to see registrations and sanctioning."
         />
       ) : view === "official" ? (
-        <OfficialView
-          registrations={registrations}
-          sanctions={sanctions}
-          audit={audit}
-          onRegistration={(r, entry) => {
-            replaceRegistration(r);
-            log(entry);
-          }}
-          onSanction={(r, entry) => {
-            replaceSanction(r);
-            log(entry);
-          }}
-        />
+        <PageTabs defaultValue="overview">
+          <PageTabsList>
+            <PageTabsTrigger value="overview">Overview</PageTabsTrigger>
+            <PageTabsTrigger value="operations">Registrations & sanctioning</PageTabsTrigger>
+          </PageTabsList>
+          <PageTabsContent value="overview" className="space-y-6">
+            <AssociationOverview showHeader={false} />
+          </PageTabsContent>
+          <PageTabsContent value="operations" className="space-y-6">
+            <OfficialView
+              registrations={registrations}
+              audit={audit}
+              onRegistration={(r, entry) => {
+                replaceRegistration(r);
+                log(entry);
+              }}
+            />
+          </PageTabsContent>
+        </PageTabs>
       ) : view === "organization" ? (
         <OrganizationView
           registration={registrations.find((r) => r.organizationId === MANAGED_ORGANIZATION_ID)!}
@@ -134,9 +128,7 @@ export function AssociationPage() {
           }}
         />
       ) : (
-        <OrganizerView
-          requests={sanctions.filter((s) => ORGANIZER_COMPETITION_IDS.includes(s.competitionId))}
-        />
+        <AssociationSanctioningPanel />
       )}
     </div>
   );
@@ -146,21 +138,15 @@ export function AssociationPage() {
 
 function OfficialView({
   registrations,
-  sanctions,
   audit,
   onRegistration,
-  onSanction,
 }: {
   registrations: OrgRegistration[];
-  sanctions: SanctionRequest[];
   audit: AuditEntry[];
   onRegistration: (r: OrgRegistration, e: AuditEntry) => void;
-  onSanction: (r: SanctionRequest, e: AuditEntry) => void;
 }) {
   const states = registrations.map((r) => registrationState(r, getReferenceDate()));
   const pendingRegs = registrations.filter((r) => r.decision === "pending");
-  const pendingSanctions = sanctions.filter((s) => s.decision === "pending");
-  const median = medianDaysToDecision(sanctions);
 
   return (
     <>
@@ -173,8 +159,8 @@ function OfficialView({
         />
         <StatCard
           label="Awaiting your review"
-          value={pendingRegs.length + pendingSanctions.length}
-          hint={`${pendingRegs.length} registrations · ${pendingSanctions.length} sanctioning`}
+          value={pendingRegs.length}
+          hint="Organization registrations"
           icon={ClipboardList}
         />
         <StatCard
@@ -184,12 +170,6 @@ function OfficialView({
           icon={CalendarClock}
           trend="down"
         />
-        <StatCard
-          label="Median time to sanction"
-          value={median === undefined ? "—" : `${median} days`}
-          hint="Submission to decision"
-          icon={Timer}
-        />
       </div>
 
       <PageTabs defaultValue="registrations">
@@ -197,9 +177,7 @@ function OfficialView({
           <PageTabsTrigger value="registrations">
             Registrations <Count n={pendingRegs.length} />
           </PageTabsTrigger>
-          <PageTabsTrigger value="sanctioning">
-            Sanctioning <Count n={pendingSanctions.length} />
-          </PageTabsTrigger>
+          <PageTabsTrigger value="sanctioning">Sanctioning</PageTabsTrigger>
           <PageTabsTrigger value="audit">Audit log</PageTabsTrigger>
         </PageTabsList>
 
@@ -220,19 +198,7 @@ function OfficialView({
         </PageTabsContent>
 
         <PageTabsContent value="sanctioning">
-          <Section
-            title="Competition sanctioning"
-            description="Approved competitions show “Sanctioned” on their page, and players' participation is marked verified."
-            flush
-          >
-            <ul className="divide-y">
-              {[...sanctions]
-                .sort((a, b) => Number(b.decision === "pending") - Number(a.decision === "pending"))
-                .map((s) => (
-                  <SanctionRow key={s.id} req={s} onDecide={onSanction} canDecide />
-                ))}
-            </ul>
-          </Section>
+          <AssociationSanctioningPanel />
         </PageTabsContent>
 
         <PageTabsContent value="audit">
@@ -356,86 +322,6 @@ function RegistrationRow({
           </div>
         )}
       </div>
-    </li>
-  );
-}
-
-function SanctionRow({
-  req,
-  onDecide,
-  canDecide,
-}: {
-  req: SanctionRequest;
-  onDecide?: (r: SanctionRequest, e: AuditEntry) => void;
-  canDecide?: boolean;
-}) {
-  const name = competitionName(req.competitionId);
-  const dates = competitionDates(req.competitionId);
-  const badge = SANCTION_BADGE[req.decision];
-  return (
-    <li className="flex flex-col gap-3 px-5 py-4 md:flex-row md:items-center">
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-semibold">{name}</span>
-          <StatusBadge status={badge.status} label={badge.label} />
-        </div>
-        <p className="mt-0.5 text-small text-muted-foreground">
-          {req.requestedBy} · {req.categories.join(", ")}
-          {dates && ` · ${fmtDate(dates.start, "d MMM")} – ${fmtDate(dates.end)}`}
-        </p>
-        <p className="mt-0.5 text-small text-muted-foreground">
-          {req.decidedAt
-            ? `Decided by ${req.decidedBy} · ${fmtStamp(req.decidedAt)}`
-            : `Submitted ${fmtDate(req.submittedAt)}`}
-        </p>
-      </div>
-      {canDecide && onDecide && req.decision === "pending" && (
-        <div className="flex gap-2">
-          <ConfirmDialog
-            trigger={
-              <Button size="sm" variant="outline">
-                <XCircle /> Decline
-              </Button>
-            }
-            title={`Decline sanctioning for ${name}?`}
-            description="The organizer will be notified. This decision is recorded in the audit log."
-            confirmLabel="Decline"
-            destructive
-            onConfirm={() => {
-              const { request, entry } = decideSanction(
-                req,
-                "rejected",
-                ASSOCIATION_OFFICIAL,
-                nowStamp(),
-                name,
-              );
-              onDecide(request, entry);
-              toast("Sanctioning declined", { description: name });
-            }}
-          />
-          <ConfirmDialog
-            trigger={
-              <Button size="sm">
-                <ShieldCheck /> Sanction
-              </Button>
-            }
-            title={`Sanction ${name}?`}
-            description="The competition will show “Sanctioned”, and players' participation will be marked as verified on their Football Journey."
-            confirmLabel="Sanction competition"
-            onConfirm={() => {
-              const { request, entry } = decideSanction(
-                req,
-                "approved",
-                ASSOCIATION_OFFICIAL,
-                nowStamp(),
-                name,
-              );
-              onDecide(request, entry);
-              toast.success("Competition sanctioned", { description: name });
-            }}
-          />
-        </div>
-      )}
     </li>
   );
 }
@@ -605,48 +491,3 @@ function OrganizationView({
   );
 }
 
-/* --------------------------------------------------------------- Organizer */
-
-function OrganizerView({ requests }: { requests: SanctionRequest[] }) {
-  const local = requests;
-  const sanctioned = useMemo(() => local.filter((r) => r.decision === "approved").length, [local]);
-  const hasPending = local.some((r) => r.decision === "pending");
-  return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Your competitions" value={local.length} icon={ClipboardList} />
-        <StatCard label="Sanctioned" value={sanctioned} icon={ShieldCheck} />
-      </div>
-      <Section
-        title="Sanctioning requests"
-        description={`Approved by ${ASSOCIATION_NAME}. Only association officials can approve.`}
-        action={
-          hasPending && (
-            <ConfirmDialog
-              trigger={
-                <Button size="sm" variant="outline">
-                  Send reminder
-                </Button>
-              }
-              title="Remind the association?"
-              description="We'll send a polite reminder about your pending sanctioning requests."
-              confirmLabel="Send reminder"
-              onConfirm={() => toast.success("Reminder sent", { description: ASSOCIATION_NAME })}
-            />
-          )
-        }
-        flush
-      >
-        <ul className="divide-y">
-          {local.map((r) => (
-            <SanctionRow key={r.id} req={r} />
-          ))}
-        </ul>
-      </Section>
-      <p className="text-small text-muted-foreground">
-        Sanctioned competitions show their status on the competition page, and players'
-        participation is marked verified on their Football Journey.
-      </p>
-    </div>
-  );
-}

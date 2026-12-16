@@ -50,6 +50,16 @@ const uploadDocumentSchema = z.object({
 });
 
 const submitApplicationSchema = z.object({ applicationId: z.string().uuid() });
+const roleDocumentReviewSchema = z.object({
+  documentId: z.string().uuid(),
+  decision: z.enum(["verified", "needs_revision", "rejected"]),
+  note: z.string().trim().max(1000).optional(),
+});
+const roleApplicationDecisionSchema = z.object({
+  applicationId: z.string().uuid(),
+  decision: z.enum(["approved", "rejected", "needs_revision"]),
+  note: z.string().trim().max(1000).optional(),
+});
 
 function badRequest(message: string): never {
   throw new Response(message, { status: 400, headers: { "Cache-Control": "private, no-store" } });
@@ -93,6 +103,20 @@ async function getOnboardingActor() {
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   return { user: data.user, userClient, supabaseAdmin };
+}
+
+async function requireAssociationReviewer(
+  supabaseAdmin: Awaited<ReturnType<typeof getOnboardingActor>>["supabaseAdmin"],
+  userId: string,
+) {
+  const { data, error } = await supabaseAdmin
+    .from("user_roles")
+    .select("user_id")
+    .eq("user_id", userId)
+    .eq("role", "association")
+    .maybeSingle();
+  if (error) throw new Response("Reviewer access could not be checked", { status: 503 });
+  if (!data) throw new Response("Akses reviewer asosiasi tidak tersedia.", { status: 403 });
 }
 
 async function ensurePersonIdentity(input: {
@@ -177,6 +201,19 @@ async function ensurePersonIdentity(input: {
   return { id: identity.id, maskedNationalId: maskNationalId(input.nationalId) };
 }
 
+export const getMyRoleApplicationStatusesServerFn = createServerFn({ method: "GET" }).handler(
+  async () => {
+    const { user, supabaseAdmin } = await getOnboardingActor();
+    const { data, error } = await supabaseAdmin
+      .from("role_applications")
+      .select("id, requested_role, status, review_note, created_at, submitted_at")
+      .eq("applicant_user_id", user.id)
+      .order("created_at", { ascending: false });
+    if (error) throw new Response("Role application status could not be loaded", { status: 503 });
+    return { applications: data };
+  },
+);
+
 export const getRoleOnboardingDashboardServerFn = createServerFn({ method: "GET" }).handler(
   async () => {
     const { user, supabaseAdmin } = await getOnboardingActor();
@@ -229,11 +266,12 @@ export const getRoleOnboardingDashboardServerFn = createServerFn({ method: "GET"
       applicationsResult.data.length
         ? supabaseAdmin
             .from("role_application_documents")
-            .select("id, application_id, identity_id, document_kind, status")
+            .select("id, application_id, identity_id, document_kind, status, review_note, uploaded_at")
             .in(
               "application_id",
               applicationsResult.data.map(({ id }) => id),
             )
+            .order("uploaded_at", { ascending: true })
         : Promise.resolve({ data: [], error: null }),
     ]);
     if (applicationIdentitiesResult.error || documentsResult.error) {
@@ -299,11 +337,13 @@ export const getRoleOnboardingDashboardServerFn = createServerFn({ method: "GET"
           ),
           documents: documentsResult.data
             .filter(({ application_id }) => application_id === application.id)
-            .map(({ id, identity_id, document_kind, status }) => ({
+            .map(({ id, identity_id, document_kind, status, review_note, uploaded_at }) => ({
               id,
               identityId: identity_id,
               kind: document_kind,
               status,
+              reviewNote: review_note,
+              uploadedAt: uploaded_at,
             })),
         };
       }),
@@ -311,6 +351,239 @@ export const getRoleOnboardingDashboardServerFn = createServerFn({ method: "GET"
     };
   },
 );
+
+export const getRoleApplicationReviewQueueServerFn = createServerFn({ method: "GET" }).handler(
+  async () => {
+    const { user, supabaseAdmin } = await getOnboardingActor();
+    await requireAssociationReviewer(supabaseAdmin, user.id);
+
+    const { data: applications, error: applicationError } = await supabaseAdmin
+      .from("role_applications")
+      .select(
+        "id, applicant_user_id, account_identity_id, subject_identity_id, requested_role, status, review_note, created_at, submitted_at, organization_id, details",
+      )
+      .in("status", ["submitted", "in_review", "needs_revision"])
+      .order("submitted_at", { ascending: true })
+      .limit(100);
+    if (applicationError) {
+      throw new Response("Role review queue could not be loaded", { status: 503 });
+    }
+
+    const applicationIds = applications.map(({ id }) => id);
+    const identityIds = [
+      ...new Set(
+        applications.flatMap(({ account_identity_id, subject_identity_id }) => [
+          account_identity_id,
+          subject_identity_id,
+        ]),
+      ),
+    ];
+    const [identitiesResult, documentsResult] = await Promise.all([
+      identityIds.length
+        ? supabaseAdmin
+            .from("person_identities")
+            .select("id, subject_kind, full_name, national_id_last4, verification_status")
+            .in("id", identityIds)
+        : Promise.resolve({ data: [], error: null }),
+      applicationIds.length
+        ? supabaseAdmin
+            .from("role_application_documents")
+            .select(
+              "id, application_id, identity_id, document_kind, file_name, file_size, mime_type, status, review_note, uploaded_at",
+            )
+            .in("application_id", applicationIds)
+            .order("uploaded_at", { ascending: true })
+        : Promise.resolve({ data: [], error: null }),
+    ]);
+    if (identitiesResult.error || documentsResult.error) {
+      throw new Response("Role review details could not be loaded", { status: 503 });
+    }
+
+    const identityById = new Map(identitiesResult.data.map((identity) => [identity.id, identity]));
+    return {
+      reviewerUserId: user.id,
+      applications: applications.map((application) => {
+        const details =
+          typeof application.details === "object" && application.details !== null
+            ? (application.details as Record<string, unknown>)
+            : {};
+        const accountIdentity = identityById.get(application.account_identity_id);
+        const subjectIdentity = identityById.get(application.subject_identity_id);
+        const hasLinkedPlayer = typeof details["linkedPlayerIdentityId"] === "string";
+        const supportedAdultIdentity = !hasLinkedPlayer && subjectIdentity?.subject_kind === "account";
+        return {
+          id: application.id,
+          applicantUserId: application.applicant_user_id,
+          accountIdentityId: application.account_identity_id,
+          subjectIdentityId: application.subject_identity_id,
+          requestedRole: application.requested_role,
+          status: application.status,
+          reviewNote: application.review_note,
+          createdAt: application.created_at,
+          submittedAt: application.submitted_at,
+          hasLinkedPlayer,
+          accountIdentity: accountIdentity
+            ? {
+                fullName: accountIdentity.full_name,
+                maskedNationalId: `************${accountIdentity.national_id_last4}`,
+                verificationStatus: accountIdentity.verification_status,
+              }
+            : null,
+          subjectKind: subjectIdentity?.subject_kind ?? "unknown",
+          documents: supportedAdultIdentity
+            ? documentsResult.data
+                .filter(({ application_id }) => application_id === application.id)
+            .map((document) => ({
+              id: document.id,
+              identityId: document.identity_id,
+              kind: document.document_kind,
+              fileName: document.file_name,
+              fileSize: document.file_size,
+              mimeType: document.mime_type,
+              status: document.status,
+              reviewNote: document.review_note,
+              uploadedAt: document.uploaded_at,
+            }))
+            : [],
+        };
+      }),
+    };
+  },
+);
+
+export const getRoleApplicationDocumentUrlServerFn = createServerFn({ method: "POST" })
+  .validator((data: unknown) => z.object({ documentId: z.string().uuid() }).parse(data))
+  .handler(async ({ data }) => {
+    const { user, userClient, supabaseAdmin } = await getOnboardingActor();
+    await requireAssociationReviewer(supabaseAdmin, user.id);
+    const { data: document, error } = await supabaseAdmin
+      .from("role_application_documents")
+      .select("id, application_id, storage_path")
+      .eq("id", data.documentId)
+      .maybeSingle();
+    if (error) throw new Response("Role application document could not be checked", { status: 503 });
+    if (!document) throw new Response("Dokumen tidak ditemukan.", { status: 404 });
+
+    const { data: application, error: applicationError } = await supabaseAdmin
+      .from("role_applications")
+      .select("applicant_user_id, subject_identity_id, status, details")
+      .eq("id", document.application_id)
+      .single();
+    if (applicationError) throw new Response("Role application could not be checked", { status: 503 });
+    if (application.applicant_user_id === user.id) {
+      throw new Response("Reviewer tidak dapat memeriksa pengajuannya sendiri.", { status: 403 });
+    }
+    const applicationDetails =
+      typeof application.details === "object" && application.details !== null
+        ? (application.details as Record<string, unknown>)
+        : {};
+    const { data: subjectIdentity, error: subjectError } = await supabaseAdmin
+      .from("person_identities")
+      .select("subject_kind")
+      .eq("id", application.subject_identity_id)
+      .maybeSingle();
+    if (subjectError) throw new Response("Role identity could not be checked", { status: 503 });
+    if (
+      typeof applicationDetails["linkedPlayerIdentityId"] === "string" ||
+      subjectIdentity?.subject_kind !== "account"
+    ) {
+      throw new Response("Dokumen pemain anak memerlukan workflow wali terpisah.", { status: 403 });
+    }
+    if (!["submitted", "in_review", "needs_revision"].includes(application.status)) {
+      conflict("Dokumen tidak lagi dapat diperiksa.");
+    }
+
+    const { data: signed, error: signedError } = await userClient.storage
+      .from(ROLE_APPLICATION_BUCKET)
+      .createSignedUrl(document.storage_path, 60);
+    if (signedError || !signed) throw new Response("Tautan dokumen gagal dibuat.", { status: 503 });
+    return { signedUrl: signed.signedUrl };
+  });
+
+export const reviewRoleApplicationDocumentServerFn = createServerFn({ method: "POST" })
+  .validator((data: unknown) => roleDocumentReviewSchema.parse(data))
+  .handler(async ({ data }) => {
+    const { user, userClient, supabaseAdmin } = await getOnboardingActor();
+    await requireAssociationReviewer(supabaseAdmin, user.id);
+    if (data.decision !== "verified" && (data.note ?? "").trim().length < 5) {
+      badRequest("Catatan minimal 5 karakter diperlukan untuk meminta revisi dokumen.");
+    }
+    const { data: document, error } = await supabaseAdmin
+      .from("role_application_documents")
+      .select("application_id")
+      .eq("id", data.documentId)
+      .maybeSingle();
+    if (error) throw new Response("Role document could not be checked", { status: 503 });
+    if (!document) throw new Response("Dokumen tidak ditemukan.", { status: 404 });
+    const { data: application, error: applicationError } = await supabaseAdmin
+      .from("role_applications")
+      .select("applicant_user_id, subject_identity_id, status, details")
+      .eq("id", document.application_id)
+      .single();
+    if (applicationError) throw new Response("Role application could not be checked", { status: 503 });
+    if (application.applicant_user_id === user.id) {
+      throw new Response("Reviewer tidak dapat memeriksa pengajuannya sendiri.", { status: 403 });
+    }
+    const applicationDetails =
+      typeof application.details === "object" && application.details !== null
+        ? (application.details as Record<string, unknown>)
+        : {};
+    const { data: subjectIdentity, error: subjectError } = await supabaseAdmin
+      .from("person_identities")
+      .select("subject_kind")
+      .eq("id", application.subject_identity_id)
+      .maybeSingle();
+    if (subjectError) throw new Response("Role identity could not be checked", { status: 503 });
+    if (
+      typeof applicationDetails["linkedPlayerIdentityId"] === "string" ||
+      subjectIdentity?.subject_kind !== "account"
+    ) {
+      throw new Response("Dokumen pemain anak memerlukan workflow wali terpisah.", { status: 403 });
+    }
+    if (!["submitted", "in_review", "needs_revision"].includes(application.status)) {
+      conflict("Pengajuan tidak lagi dapat diperiksa.");
+    }
+    const { data: decision, error: reviewError } = await userClient.rpc(
+      "review_role_application_document",
+      {
+        _document_id: data.documentId,
+        _decision: data.decision,
+        ...(data.note ? { _review_note: data.note } : {}),
+      },
+    );
+    if (reviewError) conflict("Keputusan dokumen gagal disimpan.");
+    return { decision };
+  });
+
+export const decideRoleApplicationServerFn = createServerFn({ method: "POST" })
+  .validator((data: unknown) => roleApplicationDecisionSchema.parse(data))
+  .handler(async ({ data }) => {
+    const { user, userClient, supabaseAdmin } = await getOnboardingActor();
+    await requireAssociationReviewer(supabaseAdmin, user.id);
+    if (data.decision !== "approved" && (data.note ?? "").trim().length < 5) {
+      badRequest("Catatan minimal 5 karakter diperlukan untuk meminta revisi atau menolak pengajuan.");
+    }
+    const { data: application, error } = await supabaseAdmin
+      .from("role_applications")
+      .select("applicant_user_id, status")
+      .eq("id", data.applicationId)
+      .maybeSingle();
+    if (error) throw new Response("Role application could not be checked", { status: 503 });
+    if (!application) throw new Response("Pengajuan tidak ditemukan.", { status: 404 });
+    if (application.applicant_user_id === user.id) {
+      throw new Response("Reviewer tidak dapat menyetujui pengajuannya sendiri.", { status: 403 });
+    }
+    if (!["submitted", "in_review", "needs_revision"].includes(application.status)) {
+      conflict("Pengajuan tidak lagi dapat diperiksa.");
+    }
+    const { data: decision, error: reviewError } = await userClient.rpc("review_role_application", {
+      _application_id: data.applicationId,
+      _decision: data.decision,
+      ...(data.note ? { _review_note: data.note } : {}),
+    });
+    if (reviewError) conflict("Keputusan pengajuan gagal disimpan.");
+    return { decision };
+  });
 
 export const createRoleApplicationDraftServerFn = createServerFn({ method: "POST" })
   .validator((data: unknown) => createDraftSchema.parse(data))
@@ -328,6 +601,12 @@ export const createRoleApplicationDraftServerFn = createServerFn({ method: "POST
         },
       );
     }
+    if (data.player) {
+      throw new Response(
+        "Pendaftaran atau penautan identitas pemain di bawah 18 tahun belum tersedia. Ajukan role orang tua tanpa mengirim data pemain terlebih dahulu.",
+        { status: 403, headers: { "Cache-Control": "no-store" } },
+      );
+    }
 
     const accountIdentity = await ensurePersonIdentity({
       subjectKind: "account",
@@ -340,54 +619,8 @@ export const createRoleApplicationDraftServerFn = createServerFn({ method: "POST
       supabaseAdmin,
     });
 
-    let subjectIdentity = accountIdentity;
-    let subjectDateOfBirth = data.accountDateOfBirth;
-    const playerAge = data.player ? getAgeOnDate(data.player.dateOfBirth, asOf) : applicantAge;
-    if (playerAge === undefined) badRequest("Tanggal lahir pemain tidak valid.");
-
-    let linkedPlayerIdentity: Awaited<ReturnType<typeof ensurePersonIdentity>> | undefined;
-    if (data.player && (data.requestedRole === "player" || data.requestedRole === "parent")) {
-      if (playerAge >= 18)
-        badRequest("Identitas pemain terpisah hanya digunakan untuk pemain di bawah 18 tahun.");
-      if (data.requestedRole === "player") {
-        const { data: assignedRoles, error: rolesError } = await supabaseAdmin
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", user.id);
-        if (rolesError) throw new Response("Account role could not be checked", { status: 503 });
-        if (!assignedRoles.some(({ role }) => role === "parent" || role === "org_admin")) {
-          throw new Response(
-            "Hanya akun wali atau admin SSB/Club yang sudah diverifikasi dapat mengajukan pemain anak.",
-            {
-              status: 403,
-              headers: { "Cache-Control": "private, no-store" },
-            },
-          );
-        }
-      }
-      linkedPlayerIdentity = await ensurePersonIdentity({
-        subjectKind: "player",
-        subjectUserId: null,
-        custodianUserId: user.id,
-        createdByUserId: user.id,
-        fullName: data.player.fullName,
-        dateOfBirth: data.player.dateOfBirth,
-        nationalId: data.player.nationalId,
-        supabaseAdmin,
-      });
-      if (data.requestedRole === "player") {
-        subjectIdentity = linkedPlayerIdentity;
-        subjectDateOfBirth = data.player.dateOfBirth;
-      }
-    } else if (data.requestedRole === "player" && playerAge < 18) {
-      badRequest(
-        "Data pemain di bawah 18 tahun wajib dimasukkan oleh orang tua/wali atau admin SSB/Club.",
-      );
-    } else if (data.player) {
-      badRequest(
-        "Data pemain terpisah hanya dapat ditautkan pada pengajuan wali atau pemain anak.",
-      );
-    }
+    const subjectIdentity = accountIdentity;
+    const subjectDateOfBirth = data.accountDateOfBirth;
 
     if (data.requestedRole === "org_admin") {
       if (!data.organizationId) badRequest("Pilih organisasi yang akan dikelola.");
@@ -408,25 +641,15 @@ export const createRoleApplicationDraftServerFn = createServerFn({ method: "POST
       .eq("applicant_user_id", user.id)
       .eq("subject_identity_id", subjectIdentity.id)
       .eq("requested_role", data.requestedRole)
-      .eq("status", "draft")
+      .in("status", ["draft", "needs_revision"])
       .maybeSingle();
     if (draftLookupError)
       throw new Response("Existing request could not be checked", { status: 503 });
     if (existingDraft) {
-      const details =
-        typeof existingDraft.details === "object" && existingDraft.details !== null
-          ? (existingDraft.details as Record<string, unknown>)
-          : {};
-      if (details["linkedPlayerIdentityId"] !== linkedPlayerIdentity?.id) {
-        return conflict(
-          "Sudah ada draft role ini dengan identitas pemain yang berbeda. Selesaikan draft sebelumnya terlebih dahulu.",
-        );
-      }
       return {
         applicationId: existingDraft.id,
         accountIdentityId: accountIdentity.id,
         subjectIdentityId: subjectIdentity.id,
-        linkedPlayerIdentityId: linkedPlayerIdentity?.id,
       };
     }
 
@@ -440,8 +663,7 @@ export const createRoleApplicationDraftServerFn = createServerFn({ method: "POST
         organization_id: data.organizationId ?? null,
         details: {
           subjectDateOfBirth,
-          subjectKind: subjectIdentity.id === accountIdentity.id ? "account" : "player",
-          ...(linkedPlayerIdentity ? { linkedPlayerIdentityId: linkedPlayerIdentity.id } : {}),
+          subjectKind: "account",
         },
         status: "draft",
       })
@@ -456,13 +678,12 @@ export const createRoleApplicationDraftServerFn = createServerFn({ method: "POST
       subjectDateOfBirth,
       asOf,
       data.accountDateOfBirth,
-      Boolean(linkedPlayerIdentity && subjectIdentity.id === accountIdentity.id),
+      false,
     );
     return {
       applicationId: application.id,
       accountIdentityId: accountIdentity.id,
       subjectIdentityId: subjectIdentity.id,
-      linkedPlayerIdentityId: linkedPlayerIdentity?.id,
       requiredDocuments,
     };
   });
@@ -487,7 +708,7 @@ export const recordRoleApplicationDocumentServerFn = createServerFn({ method: "P
       .maybeSingle();
     if (applicationError)
       throw new Response("Role application could not be checked", { status: 503 });
-    if (!application || application.status !== "draft")
+    if (!application || !["draft", "needs_revision"].includes(application.status))
       conflict("Pengajuan tidak lagi menerima dokumen.");
     const applicationDetails =
       typeof application.details === "object" && application.details !== null
@@ -508,8 +729,8 @@ export const recordRoleApplicationDocumentServerFn = createServerFn({ method: "P
       .info(data.storagePath);
     if (objectError || !objectInfo) badRequest("Berkas tidak ditemukan di penyimpanan privat.");
 
-    const mimeType = objectInfo.metadata?.mimetype;
-    const fileSize = Number(objectInfo.metadata?.size);
+    const mimeType = objectInfo.contentType;
+    const fileSize = Number(objectInfo.size);
     if (
       !["application/pdf", "image/jpeg", "image/png"].includes(String(mimeType)) ||
       !Number.isInteger(fileSize) ||
@@ -519,17 +740,31 @@ export const recordRoleApplicationDocumentServerFn = createServerFn({ method: "P
       badRequest("Format atau ukuran berkas tidak sesuai.");
     }
 
-    const { error: insertError } = await supabaseAdmin.from("role_application_documents").insert({
-      application_id: data.applicationId,
-      identity_id: data.identityId,
-      document_kind: data.documentKind,
-      storage_path: data.storagePath,
-      file_name: `${data.documentKind}.${data.storagePath.split(".").pop()!.toLowerCase()}`,
-      file_size: fileSize,
-      mime_type: mimeType as "application/pdf" | "image/jpeg" | "image/png",
-    });
-    if (insertError) conflict("Dokumen ini sudah tercatat atau gagal disimpan.");
-    return { recorded: true };
+    const { data: document, error: insertError } = await supabaseAdmin
+      .from("role_application_documents")
+      .insert({
+        application_id: data.applicationId,
+        identity_id: data.identityId,
+        document_kind: data.documentKind,
+        storage_path: data.storagePath,
+        file_name: `${data.documentKind}.${data.storagePath.split(".").pop()!.toLowerCase()}`,
+        file_size: fileSize,
+        mime_type: mimeType as "application/pdf" | "image/jpeg" | "image/png",
+      })
+      .select("id, identity_id, document_kind, status, review_note, uploaded_at")
+      .single();
+    if (insertError || !document) conflict("Dokumen gagal dicatat.");
+    return {
+      recorded: true,
+      document: {
+        id: document.id,
+        identityId: document.identity_id,
+        kind: document.document_kind,
+        status: document.status,
+        reviewNote: document.review_note,
+        uploadedAt: document.uploaded_at,
+      },
+    };
   });
 
 export const submitRoleApplicationServerFn = createServerFn({ method: "POST" })
@@ -546,7 +781,9 @@ export const submitRoleApplicationServerFn = createServerFn({ method: "POST" })
       .maybeSingle();
     if (applicationError)
       throw new Response("Role application could not be checked", { status: 503 });
-    if (!application || application.status !== "draft") conflict("Pengajuan tidak dapat dikirim.");
+    if (!application || !["draft", "needs_revision"].includes(application.status)) {
+      conflict("Pengajuan tidak dapat dikirim.");
+    }
 
     const [accountResult, subjectResult, documentsResult] = await Promise.all([
       supabaseAdmin
@@ -561,7 +798,7 @@ export const submitRoleApplicationServerFn = createServerFn({ method: "POST" })
         .single(),
       supabaseAdmin
         .from("role_application_documents")
-        .select("document_kind, identity_id")
+        .select("id, document_kind, identity_id, status, uploaded_at")
         .eq("application_id", application.id),
     ]);
     if (accountResult.error || subjectResult.error || documentsResult.error) {
@@ -577,11 +814,18 @@ export const submitRoleApplicationServerFn = createServerFn({ method: "POST" })
         application.details !== null &&
         "linkedPlayerIdentityId" in application.details,
     );
-    const uploaded = new Set(
-      documentsResult.data.map(
-        ({ document_kind, identity_id }) => `${identity_id}:${document_kind}`,
-      ),
-    );
+    const latestDocuments = new Map<string, (typeof documentsResult.data)[number]>();
+    for (const document of documentsResult.data) {
+      const key = `${document.identity_id}:${document.document_kind}`;
+      const previous = latestDocuments.get(key);
+      if (
+        !previous ||
+        document.uploaded_at > previous.uploaded_at ||
+        (document.uploaded_at === previous.uploaded_at && document.id > previous.id)
+      ) {
+        latestDocuments.set(key, document);
+      }
+    }
     const missingDocuments = requiredDocuments.filter((document) => {
       const details =
         typeof application.details === "object" && application.details !== null
@@ -597,7 +841,8 @@ export const submitRoleApplicationServerFn = createServerFn({ method: "POST" })
           : isPlayerEvidence && typeof linkedPlayerIdentityId === "string"
             ? linkedPlayerIdentityId
             : application.subject_identity_id;
-      return !uploaded.has(`${identityId}:${document.kind}`);
+      const latest = latestDocuments.get(`${identityId}:${document.kind}`);
+      return !latest || latest.status === "needs_revision" || latest.status === "rejected";
     });
     if (missingDocuments.length) {
       return {
@@ -608,10 +853,16 @@ export const submitRoleApplicationServerFn = createServerFn({ method: "POST" })
 
     const { error: updateError } = await supabaseAdmin
       .from("role_applications")
-      .update({ status: "submitted", submitted_at: new Date().toISOString() })
+      .update({
+        status: "submitted",
+        submitted_at: new Date().toISOString(),
+        reviewed_by: null,
+        reviewed_at: null,
+        review_note: null,
+      })
       .eq("id", application.id)
       .eq("applicant_user_id", user.id)
-      .eq("status", "draft");
+      .in("status", ["draft", "needs_revision"]);
     if (updateError) throw new Response("Role application could not be submitted", { status: 503 });
     return { submitted: true, missingDocuments: [] };
   });

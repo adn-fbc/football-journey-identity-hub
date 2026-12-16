@@ -20,17 +20,6 @@ export interface OrgRegistration {
   criteria: LicenceCriterion[];
 }
 
-export interface SanctionRequest {
-  id: string;
-  competitionId: string;
-  requestedBy: string;
-  categories: string[];
-  submittedAt: string;
-  decision: "approved" | "pending" | "rejected";
-  decidedBy?: string | undefined;
-  decidedAt?: string | undefined;
-}
-
 export interface AuditEntry { id: string; at: string; actor: string; action: string; subject: string }
 
 const criteria = (met: boolean[]): LicenceCriterion[] =>
@@ -51,18 +40,8 @@ export const REGISTRATIONS: OrgRegistration[] = [
   { id: "reg-toraja", organizationId: "toraja", kind: "renewal", decision: "pending", submittedAt: "2027-02-11", registeredPlayers: 63, licensedCoaches: 4, criteria: criteria([true, true, true, true, true]) },
 ];
 
-export const SANCTION_REQUESTS: SanctionRequest[] = [
-  { id: "san-myc", competitionId: "myc-2027", requestedBy: "Askot PSSI Makassar (fictional)", categories: ["U8", "U10", "U12"], submittedAt: "2026-12-05", decision: "approved", decidedBy: ASSOCIATION_OFFICIAL, decidedAt: "2026-12-12T15:30:00" },
-  { id: "san-fud", competitionId: "festival-2026", requestedBy: "Dispora Makassar (fictional)", categories: ["U8"], submittedAt: "2026-08-20", decision: "approved", decidedBy: ASSOCIATION_OFFICIAL, decidedAt: "2026-08-24T09:00:00" },
-  { id: "san-las", competitionId: "liga-anak-2027", requestedBy: "Liga Anak Sulsel (fictional)", categories: ["U10", "U12"], submittedAt: "2027-02-09", decision: "pending" },
-  { id: "san-gjc", competitionId: "gowa-cup-2027", requestedBy: "Gowa Football Academy", categories: ["U10"], submittedAt: "2027-02-12", decision: "pending" },
-];
-
 export const AUDIT_LOG: AuditEntry[] = [
-  { id: "a3", at: "2026-12-12T15:30:00", actor: ASSOCIATION_OFFICIAL, action: "Sanctioned competition", subject: "Makassar Youth Cup 2027" },
   { id: "a2", at: "2026-12-02T09:05:00", actor: ASSOCIATION_OFFICIAL, action: "Approved registration renewal", subject: "Akademi Phinisi Muda" },
   { id: "a1", at: "2026-09-10T14:40:00", actor: ASSOCIATION_OFFICIAL, action: "Approved registration renewal", subject: "SSB Losari Putra" },
 ];
 
-/** Competitions the organizer role can still request sanctioning for (prototype). */
-export const ORGANIZER_COMPETITION_IDS = ["myc-2027", "liga-anak-2027"];

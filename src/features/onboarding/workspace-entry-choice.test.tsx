@@ -6,6 +6,7 @@ import { OrganizationRegistrationStatus } from "../organization-registration/org
 
 const mocks = vi.hoisted(() => ({
   getDashboard: vi.fn(),
+  getRoleApplications: vi.fn(),
   refreshAccess: vi.fn(),
 }));
 
@@ -16,6 +17,10 @@ vi.mock("@tanstack/react-router", () => ({
 
 vi.mock("@/features/organization-registration/organization-registration.server", () => ({
   getMyOrganizationRegistrationApplicationsServerFn: mocks.getDashboard,
+}));
+
+vi.mock("./onboarding.server", () => ({
+  getMyRoleApplicationStatusesServerFn: mocks.getRoleApplications,
 }));
 
 vi.mock("@/lib/role-context", () => ({
@@ -29,6 +34,8 @@ beforeEach(() => {
     pendingAdminAssignments: [],
     workspaces: [],
   });
+  mocks.getRoleApplications.mockReset();
+  mocks.getRoleApplications.mockResolvedValue({ applications: [] });
   mocks.refreshAccess.mockReset();
   mocks.refreshAccess.mockResolvedValue(undefined);
 });
@@ -84,6 +91,55 @@ describe("workspace entry choice", () => {
     expect(screen.getByText("SSB Garuda")).toBeInTheDocument();
     expect(screen.getByText("Sedang diperiksa")).toBeInTheDocument();
     expect(screen.getByText("Catatan: Dokumen sedang diperiksa.")).toBeInTheDocument();
+  });
+
+  it("shows role application review status beside organization registration status", async () => {
+    mocks.getRoleApplications.mockResolvedValue({
+      applications: [
+        {
+          id: "role-application-1",
+          requested_role: "coach",
+          status: "in_review",
+          review_note: "Sertifikat sedang diperiksa.",
+        },
+      ],
+    });
+
+    render(<WorkspaceEntryChoice />);
+
+    expect(await screen.findByText("Status pendaftaran peran")).toBeInTheDocument();
+    expect(screen.getByText("Pelatih")).toBeInTheDocument();
+    expect(screen.getByText("Sedang ditinjau")).toBeInTheDocument();
+    expect(screen.getByText("Catatan: Sertifikat sedang diperiksa.")).toBeInTheDocument();
+  });
+
+  it("keeps organization status visible when role status cannot be loaded", async () => {
+    mocks.getDashboard.mockResolvedValue({
+      applications: [
+        {
+          id: "organization-application-1",
+          organization_name: "SSB Garuda",
+          org_type: "SSB",
+          legal_form: "community",
+          status: "submitted",
+        },
+      ],
+      pendingAdminAssignments: [],
+      workspaces: [],
+    });
+    mocks.getRoleApplications.mockRejectedValue(new Error("unavailable"));
+
+    render(<WorkspaceEntryChoice />);
+
+    expect(await screen.findByText("SSB Garuda")).toBeInTheDocument();
+    expect(screen.getByText("Status pendaftaran peran tidak dapat dimuat.")).toBeInTheDocument();
+  });
+
+  it("provides direct sign-out and a support section", async () => {
+    render(<WorkspaceEntryChoice />);
+
+    expect(await screen.findByRole("button", { name: "Keluar" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Bantuan validasi" })).toBeInTheDocument();
   });
 
   it("shows pending nominee status without an acceptance action", async () => {

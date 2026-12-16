@@ -31,6 +31,7 @@ import { Route as ScoutingRouteImport } from './routes/scouting'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TrainingRouteImport } from './routes/training'
 import { Route as AssociationOrganizationRegistrationsRouteImport } from './routes/association.organization-registrations'
+import { Route as AssociationRoleApplicationsRouteImport } from './routes/association.role-applications'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as ChildrenIndexRouteImport } from './routes/children.index'
 import { Route as ChildrenPlayerIdRouteImport } from './routes/children.$playerId'
@@ -166,6 +167,12 @@ const AssociationOrganizationRegistrationsRoute =
   AssociationOrganizationRegistrationsRouteImport.update({
     id: '/organization-registrations',
     path: '/organization-registrations',
+    getParentRoute: () => AssociationRoute,
+  } as any)
+const AssociationRoleApplicationsRoute =
+  AssociationRoleApplicationsRouteImport.update({
+    id: '/role-applications',
+    path: '/role-applications',
     getParentRoute: () => AssociationRoute,
   } as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
@@ -316,6 +323,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/training': typeof TrainingRoute
   '/association/organization-registrations': typeof AssociationOrganizationRegistrationsRoute
+  '/association/role-applications': typeof AssociationRoleApplicationsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/children/$playerId': typeof ChildrenPlayerIdRoute
   '/competitions/$competitionId': typeof CompetitionsCompetitionIdRoute
@@ -364,6 +372,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/training': typeof TrainingRoute
   '/association/organization-registrations': typeof AssociationOrganizationRegistrationsRoute
+  '/association/role-applications': typeof AssociationRoleApplicationsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/children/$playerId': typeof ChildrenPlayerIdRoute
   '/competitions/$competitionId': typeof CompetitionsCompetitionIdRoute
@@ -413,6 +422,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/training': typeof TrainingRoute
   '/association/organization-registrations': typeof AssociationOrganizationRegistrationsRoute
+  '/association/role-applications': typeof AssociationRoleApplicationsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/children/$playerId': typeof ChildrenPlayerIdRoute
   '/competitions/$competitionId': typeof CompetitionsCompetitionIdRoute
@@ -463,6 +473,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/training'
     | '/association/organization-registrations'
+    | '/association/role-applications'
     | '/auth/callback'
     | '/children/$playerId'
     | '/competitions/$competitionId'
@@ -511,6 +522,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/training'
     | '/association/organization-registrations'
+    | '/association/role-applications'
     | '/auth/callback'
     | '/children/$playerId'
     | '/competitions/$competitionId'
@@ -559,6 +571,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/training'
     | '/association/organization-registrations'
+    | '/association/role-applications'
     | '/auth/callback'
     | '/children/$playerId'
     | '/competitions/$competitionId'
@@ -786,6 +799,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AssociationOrganizationRegistrationsRouteImport
       parentRoute: typeof AssociationRoute
     }
+    '/association/role-applications': {
+      id: '/association/role-applications'
+      path: '/role-applications'
+      fullPath: '/association/role-applications'
+      preLoaderRoute: typeof AssociationRoleApplicationsRouteImport
+      parentRoute: typeof AssociationRoute
+    }
     '/auth/callback': {
       id: '/auth/callback'
       path: '/auth/callback'
@@ -959,11 +979,13 @@ declare module '@tanstack/react-router' {
 
 interface AssociationRouteChildren {
   AssociationOrganizationRegistrationsRoute: typeof AssociationOrganizationRegistrationsRoute
+  AssociationRoleApplicationsRoute: typeof AssociationRoleApplicationsRoute
 }
 
 const AssociationRouteChildren: AssociationRouteChildren = {
   AssociationOrganizationRegistrationsRoute:
     AssociationOrganizationRegistrationsRoute,
+  AssociationRoleApplicationsRoute: AssociationRoleApplicationsRoute,
 }
 
 const AssociationRouteWithChildren = AssociationRoute._addFileChildren(

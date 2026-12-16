@@ -11,6 +11,9 @@ TanStack Start file routes are the URL layer. They load data, validate search pa
 | `/` | Role-aware overview |
 | `/children` | Guardian's linked children |
 | `/children/$playerId` | Child profile, activity, and consent |
+| `/association` | PSSI South Sulawesi workspace; sanction requests are database-backed, while registration and member summaries remain preview data |
+| `/association/organization-registrations` | Scoped organization registration review queue |
+| `/association/role-applications` | Association role application review queue |
 | `/competitions` | Competition directory |
 | `/competitions/$competitionId` | Competition details, categories, teams, schedule, matches, results, and standings; selected view/category live in search state |
 | `/football-id` | Football ID passport and identity view |
@@ -61,7 +64,7 @@ The role switcher selects a role; it does not create an identity or establish or
 
 `src/data/types.ts` defines domain contracts. `src/data/mock.ts` is fixture storage. `src/data/repository.ts` is the intended data-access boundary and currently implements synchronous reads and a few in-memory mutations over those fixtures; route and feature code should depend on repository functions, not mock arrays.
 
-The general domain data path remains primarily fixture-backed: `src/data/repository.ts` provides synchronous reads and in-memory mutations, and asynchronous repository contracts remain future work for those modules. Organization registration is an implemented exception: server functions authenticate Supabase users, call scoped review/acceptance RPCs, and persist applications and documents; migration history and generated database types are present. Registered organization workspaces are resolved server-side from active `organization_members` rows and verified organizations. Do not treat the prototype organization detail route or other role-gated fixture screens as production authorization. Direct fixture imports remain in the shell profile menu, preview organization-admin overview, Football ID route, settings route, and team detail route; move them one module at a time behind repository contracts.
+The general domain data path remains primarily fixture-backed: `src/data/repository.ts` provides synchronous reads and in-memory mutations, and asynchronous repository contracts remain future work for those modules. Organization registration is an implemented exception: server functions authenticate Supabase users, call scoped review/acceptance RPCs, and persist applications and documents; migration history and generated database types are present. Registered organization workspaces are resolved server-side from active `organization_members` rows and verified organizations. Association competition sanctioning is a separate persisted slice: PSSI South Sulawesi reviewer membership is resolved server-side, organizers submit through an RPC, decisions and audit events are stored transactionally, and the competition sanction status is updated by that RPC. Association organization registration/renewal, member/KTA data, and overview metrics remain preview-backed and must not be presented as live records. Do not treat the prototype organization detail route or other role-gated fixture screens as production authorization. Direct fixture imports remain in the shell profile menu, preview organization-admin overview, Football ID route, settings route, and team detail route; move them one module at a time behind repository contracts.
 
 ## Module Dependencies
 

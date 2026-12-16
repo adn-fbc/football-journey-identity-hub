@@ -1,5 +1,5 @@
 begin;
-select plan(30);
+select plan(34);
 
 insert into auth.users (id, email)
 values
@@ -48,10 +48,10 @@ insert into public.organization_registration_applications (
   (
     'cccccccc-cccc-cccc-cccc-cccccccccccc',
     '11111111-1111-1111-1111-111111111111',
-    '11111111-1111-1111-1111-111111111111',
-    'self', 'SSB Pesisir Utara', 'Pesisir Utara Baru', 'SSB', 'legal_entity',
+    null,
+    'association_assisted', 'SSB Pesisir Utara', 'Pesisir Utara Baru', 'SSB', 'legal_entity',
     'Yayasan Pesisir Utara', 'LEGAL-TEST-002', 'Makassar', 'South Sulawesi', 2018,
-    'submitted', 'applicant@example.test'
+    'submitted', 'reviewer-other-region@example.test'
   );
 
 insert into public.organization_registration_documents (
@@ -94,6 +94,18 @@ select throws_ok(
   $$select public.review_organization_registration_document('a1000000-0000-0000-0000-000000000001', 'verified', 'Checked')$$,
   'P0001', 'REVIEWER_FORBIDDEN',
   'reviewers cannot review documents outside their province scope'
+);
+
+set local request.jwt.claim.sub = '55555555-5555-5555-5555-555555555555';
+select throws_ok(
+  $$select public.review_organization_registration_document('b1000000-0000-0000-0000-000000000001', 'verified', 'Self review attempt')$$,
+  'P0001', 'SELF_REVIEW_FORBIDDEN',
+  'validator cannot review documents for an application they created'
+);
+select throws_ok(
+  $$select public.resolve_organization_registration_duplicate('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'clear', 'Self review attempt')$$,
+  'P0001', 'SELF_REVIEW_FORBIDDEN',
+  'validator cannot clear duplicates for an application they created'
 );
 
 set local request.jwt.claim.sub = '33333333-3333-3333-3333-333333333333';
@@ -141,6 +153,16 @@ select throws_ok(
   $$select public.decide_organization_registration('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'approved', 'Self approval')$$,
   'P0001', 'REGISTRATION_APPLICATION_NOT_REVIEWABLE',
   'approved applications cannot be approved a second time'
+);
+select throws_ok(
+  $$select public.review_organization_registration_document('a1000000-0000-0000-0000-000000000001', 'needs_revision', 'Late document change')$$,
+  'P0001', 'REGISTRATION_APPLICATION_NOT_REVIEWABLE',
+  'reviewers cannot change document decisions after a final application decision'
+);
+select throws_ok(
+  $$select public.resolve_organization_registration_duplicate('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'duplicate', 'Late duplicate change')$$,
+  'P0001', 'REGISTRATION_APPLICATION_NOT_REVIEWABLE',
+  'reviewers cannot change duplicate decisions after a final application decision'
 );
 select throws_ok(
   $$select public.decide_organization_registration('cccccccc-cccc-cccc-cccc-cccccccccccc', 'approved', 'Try before duplicate review')$$,

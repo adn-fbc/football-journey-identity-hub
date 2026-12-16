@@ -1,6 +1,6 @@
 import { addYears, differenceInCalendarDays, format, parseISO } from "date-fns";
 import type { Status } from "@/data/types";
-import type { AuditEntry, OrgRegistration, SanctionRequest } from "@/data/association-repository";
+import type { AuditEntry, OrgRegistration } from "@/data/association-repository";
 
 /** Registrations ending within this many days show a renewal prompt. */
 export const EXPIRY_WARNING_DAYS = 60;
@@ -27,12 +27,6 @@ export const REGISTRATION_BADGE: Record<RegistrationState, { status: Status; lab
   rejected: { status: "cancelled", label: "Not approved" },
 };
 
-export const SANCTION_BADGE: Record<SanctionRequest["decision"], { status: Status; label: string }> = {
-  approved: { status: "verified", label: "Sanctioned" },
-  pending: { status: "pending", label: "Awaiting sanction" },
-  rejected: { status: "cancelled", label: "Not sanctioned" },
-};
-
 export const criteriaMet = (reg: OrgRegistration) => reg.criteria.filter((c) => c.met).length;
 
 let auditSeq = 0;
@@ -56,18 +50,3 @@ export function submitRenewal(reg: OrgRegistration, at: string): OrgRegistration
   return { ...reg, kind: "renewal", decision: "pending", submittedAt: at.slice(0, 10), decidedBy: undefined, decidedAt: undefined };
 }
 
-export function decideSanction(req: SanctionRequest, decision: "approved" | "rejected", approver: string, at: string, subject: string) {
-  const request: SanctionRequest = { ...req, decision, decidedBy: approver, decidedAt: at };
-  return { request, entry: audit(at, approver, decision === "approved" ? "Sanctioned competition" : "Declined sanctioning", subject) };
-}
-
-/** Median whole days between submission and decision, over decided requests. */
-export function medianDaysToDecision(requests: SanctionRequest[]): number | undefined {
-  const days = requests
-    .filter((r) => r.decision !== "pending" && r.decidedAt)
-    .map((r) => differenceInCalendarDays(parseISO(r.decidedAt!.slice(0, 10)), parseISO(r.submittedAt)))
-    .sort((a, b) => a - b);
-  if (days.length === 0) return undefined;
-  const mid = Math.floor(days.length / 2);
-  return days.length % 2 ? days[mid]! : Math.round((days[mid - 1]! + days[mid]!) / 2);
-}

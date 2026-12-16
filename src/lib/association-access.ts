@@ -1,6 +1,15 @@
 import type { RoleId } from "@/config/roles";
 
-const ASSOCIATION_ALLOWED_PATHS = new Set(["/", "/members", "/notifications", "/settings", "/association", "/federation"]);
+const ASSOCIATION_ALLOWED_PATHS = new Set([
+  "/",
+  "/members",
+  "/notifications",
+  "/settings",
+  "/association",
+  "/association/organization-registrations",
+  "/association/role-applications",
+  "/federation",
+]);
 
 export function associationCanAccessPath(pathname: string) {
   return ASSOCIATION_ALLOWED_PATHS.has(pathname) || pathname.startsWith("/members/");

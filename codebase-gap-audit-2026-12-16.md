@@ -70,3 +70,29 @@ Tes passing tidak membuktikan migrasi telah diterapkan, RLS berfungsi pada hoste
 ## Kesimpulan
 
 Risiko tertinggi bukan sekadar request 503: checkout memuat jalur persistensi nyata berdampingan dengan mock, sementara batas tenant/minor dan konfigurasi environment belum konsisten atau belum terverifikasi hosted. Pendaftaran organisasi layak ditangani sebagai insiden P1 tersendiri, tetapi belum ada bukti cukup untuk menyebut root cause tanpa response body/log server. Sampai gap P0 dan verifikasi target hosted selesai, jangan gunakan data anak atau dokumen nyata.
+
+## Addendum: Callback dan Status Pendaftaran
+
+Pemeriksaan source tambahan menemukan gap UX pada callback ke `/`: akun tanpa role melihat status pendaftaran organisasi, sedangkan status role hanya terlihat setelah membuka `/onboarding`. Akun yang sudah memiliki role juga dapat mengajukan role tambahan tanpa melihat status tersebut pada overview. Tombol keluar sebelumnya hanya ada di menu profil, dan kontak admin belum memiliki kontrak konfigurasi yang jelas dalam source.
+
+Perubahan yang sudah dibuat:
+
+- Workspace entry dan overview kini memakai panel status role bersama, menampilkan status, catatan reviewer, dan tautan ke rincian pengajuan.
+- Server function status role hanya mengirim metadata aplikasi yang diperlukan, bukan NIK, tanggal lahir, atau detail dokumen.
+- Status organisasi dan role dimuat terpisah agar kegagalan satu tidak menyembunyikan status dari sumber lain.
+- Onboarding role dan workspace entry menyediakan tombol `Keluar` langsung serta kanal bantuan dari `VITE_REGISTRATION_ADMIN_EMAIL` dan `VITE_REGISTRATION_ADMIN_WHATSAPP`.
+- Route antrean review organisasi sekarang diizinkan oleh shell asosiasi dan ditautkan dari quick-access workspace.
+- Antrean review role, signed URL 60 detik, review dokumen, serta keputusan akhir telah disambungkan ke RPC; UI approval terkunci sampai dokumen wajib terbaru terverifikasi.
+- RPC database sekarang menolak self-review, keputusan pada status final, approval tanpa bukti yang tervalidasi, dan akses reviewer asosiasi ke metadata/Storage pengajuan minor.
+- Pengajuan role `needs_revision` dapat dilanjutkan pada aplikasi yang sama; catatan reviewer terlihat per dokumen dan dokumen yang ditolak wajib diganti.
+- Form organisasi hanya menawarkan mode assisted kepada role asosiasi. Form role tidak lagi mengumpulkan identitas anak sampai workflow wali/consent siap.
+
+Gap lanjutan untuk workflow ini:
+
+1. **Kontak admin hosted perlu dikonfirmasi.** Environment lokal saat ini menyediakan kontak untuk UI, tetapi nilai tidak disalin ke laporan dan konfigurasi deployment hosted belum diperiksa. Pemilik tetap perlu memastikan email/nomor validasi resmi dan ketersediaannya di setiap environment.
+2. **Kecepatan validasi belum memiliki mekanisme operasional.** Belum ada notifikasi admin saat pengajuan masuk, assignment reviewer otomatis, target waktu layanan, atau eskalasi pengajuan tertunda.
+3. **Status tidak live-update.** Status diperbarui saat halaman dibuka, bukan melalui polling/realtime; pengguna perlu memuat ulang halaman untuk melihat keputusan baru.
+4. **Workflow pemain anak sengaja belum diaktifkan.** Identitas pemain anak ditolak pada jalur role reviewer sampai verifikasi wali, consent, dan prosedur safeguarding mendapat persetujuan serta implementasi khusus.
+5. **Status hosted belum dibuktikan.** Migration baru diterapkan dan diverifikasi hanya pada local Postgres. Tidak ada migration yang dipush ke project hosted; target deployment, Auth, RLS, Storage, dan konfigurasi kontak hosted masih perlu verifikasi dan persetujuan owner.
+
+Verifikasi perubahan ini: full `npm test` lulus 341/341; typecheck dan production build lulus; seluruh pgTAP lokal lulus 49/49; Supabase security advisors lokal tidak menemukan isu. ESLint pada file yang diubah tidak menemukan error, dengan satu warning hook yang sudah ada pada form organisasi. Audit dependency dari laporan utama tidak dijalankan ulang pada addendum ini.

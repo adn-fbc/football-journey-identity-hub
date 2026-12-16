@@ -23,6 +23,79 @@ export type Database = {
   };
   public: {
     Tables: {
+      associations: {
+        Row: {
+          code: string;
+          created_at: string;
+          id: string;
+          name: string;
+          province: string;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          created_at?: string;
+          id?: string;
+          name: string;
+          province: string;
+          status?: string;
+        };
+        Update: {
+          code?: string;
+          created_at?: string;
+          id?: string;
+          name?: string;
+          province?: string;
+          status?: string;
+        };
+        Relationships: [];
+      };
+      association_memberships: {
+        Row: {
+          association_id: string;
+          assigned_by: string | null;
+          assignment_source: string;
+          created_at: string;
+          id: string;
+          membership_status: string;
+          user_id: string;
+          valid_from: string;
+          valid_until: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          association_id: string;
+          assigned_by?: string | null;
+          assignment_source?: string;
+          created_at?: string;
+          id?: string;
+          membership_status?: string;
+          user_id: string;
+          valid_from?: string;
+          valid_until?: string | null;
+        };
+        Update: {
+          association_id?: string;
+          assigned_by?: string | null;
+          assignment_source?: string;
+          created_at?: string;
+          id?: string;
+          membership_status?: string;
+          user_id?: string;
+          valid_from?: string;
+          valid_until?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "association_memberships_association_id_fkey";
+            columns: ["association_id"];
+            isOneToOne: false;
+            referencedRelation: "associations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       competitions: {
         Row: {
           association_sanction_status: string;
@@ -62,6 +135,100 @@ export type Database = {
           venue?: string;
         };
         Relationships: [];
+      };
+      competition_sanction_events: {
+        Row: {
+          actor_user_id: string;
+          created_at: string;
+          event_type: string;
+          id: string;
+          note: string | null;
+          request_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          actor_user_id: string;
+          created_at?: string;
+          event_type: string;
+          id?: string;
+          note?: string | null;
+          request_id: string;
+        };
+        Update: {
+          actor_user_id?: string;
+          created_at?: string;
+          event_type?: string;
+          id?: string;
+          note?: string | null;
+          request_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "competition_sanction_events_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "competition_sanction_requests";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      competition_sanction_requests: {
+        Row: {
+          association_id: string;
+          competition_id: string;
+          created_at: string;
+          decided_at: string | null;
+          decided_by_user_id: string | null;
+          decision_note: string | null;
+          id: string;
+          season: string;
+          status: string;
+          submitted_at: string;
+          submitted_by_user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          association_id: string;
+          competition_id: string;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by_user_id?: string | null;
+          decision_note?: string | null;
+          id?: string;
+          season: string;
+          status?: string;
+          submitted_at?: string;
+          submitted_by_user_id: string;
+        };
+        Update: {
+          association_id?: string;
+          competition_id?: string;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by_user_id?: string | null;
+          decision_note?: string | null;
+          id?: string;
+          season?: string;
+          status?: string;
+          submitted_at?: string;
+          submitted_by_user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "competition_sanction_requests_association_id_fkey";
+            columns: ["association_id"];
+            isOneToOne: false;
+            referencedRelation: "associations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "competition_sanction_requests_competition_id_fkey";
+            columns: ["competition_id"];
+            isOneToOne: false;
+            referencedRelation: "competitions";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       consent_grants: {
         Row: {
@@ -1308,27 +1475,33 @@ export type Database = {
         Row: {
           application_id: string;
           created_at: string;
-          decision: string;
+          decision: "approved" | "rejected" | "needs_revision" | "verified";
+          document_id: string | null;
           id: string;
           review_note: string | null;
           reviewer_user_id: string;
+          review_type: "application" | "document";
         };
         ComputedFields: never;
         Insert: {
           application_id: string;
           created_at?: string;
-          decision: string;
+          decision: "approved" | "rejected" | "needs_revision" | "verified";
+          document_id?: string | null;
           id?: string;
           review_note?: string | null;
           reviewer_user_id: string;
+          review_type?: "application" | "document";
         };
         Update: {
           application_id?: string;
           created_at?: string;
-          decision?: string;
+          decision?: "approved" | "rejected" | "needs_revision" | "verified";
+          document_id?: string | null;
           id?: string;
           review_note?: string | null;
           reviewer_user_id?: string;
+          review_type?: "application" | "document";
         };
         Relationships: [
           {
@@ -1336,6 +1509,13 @@ export type Database = {
             columns: ["application_id"];
             isOneToOne: false;
             referencedRelation: "role_applications";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "role_application_review_events_document_id_fkey";
+            columns: ["document_id"];
+            isOneToOne: false;
+            referencedRelation: "role_application_documents";
             referencedColumns: ["id"];
           },
         ];
@@ -1614,6 +1794,10 @@ export type Database = {
     };
     Functions: {
       accept_organization_admin_assignment: { Args: { _application_id: string }; Returns: string };
+      decide_competition_sanction_request: {
+        Args: { _decision: string; _decision_note?: string; _request_id: string };
+        Returns: string;
+      };
       decide_organization_registration: {
         Args: { _application_id: string; _decision: string; _review_note?: string };
         Returns: string;
@@ -1621,6 +1805,10 @@ export type Database = {
       has_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"]; _user_id: string };
         Returns: boolean;
+      };
+      get_my_association_workspace: {
+        Args: Record<PropertyKey, never>;
+        Returns: { id: string; code: string; name: string; province: string }[];
       };
       is_guardian_of_player: { Args: { _player_id: string }; Returns: boolean };
       is_org_admin: { Args: { _org_id: string }; Returns: boolean };
@@ -1637,6 +1825,11 @@ export type Database = {
         Args: { _application_id: string; _decision: string; _review_note?: string };
         Returns: string;
       };
+      review_role_application_document: {
+        Args: { _decision: string; _document_id: string; _review_note?: string };
+        Returns: string;
+      };
+      submit_competition_sanction_request: { Args: { _competition_id: string }; Returns: string };
     };
     Enums: {
       app_role:

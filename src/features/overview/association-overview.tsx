@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import {
   AlertTriangle,
   Building2,
@@ -7,6 +8,7 @@ import {
   ChevronRight,
   ClipboardCheck,
   Compass,
+  FileCheck2,
   Flag,
   LockKeyhole,
   MapPinned,
@@ -36,6 +38,7 @@ export function AssociationOverview({
   noAttention = false,
   partialError = false,
   restricted = false,
+  showHeader = true,
   onRetry,
 }: {
   loading?: boolean;
@@ -43,6 +46,7 @@ export function AssociationOverview({
   noAttention?: boolean;
   partialError?: boolean;
   restricted?: boolean;
+  showHeader?: boolean;
   onRetry?: () => void;
 }) {
   const [period, setPeriod] = useState("2026-27");
@@ -74,7 +78,9 @@ export function AssociationOverview({
   if (empty) {
     return (
       <div className="space-y-6">
-        <AssociationHeader name={currentUser.name} period={period} onPeriodChange={setPeriod} />
+        {showHeader && (
+          <AssociationHeader name={currentUser.name} period={period} onPeriodChange={setPeriod} />
+        )}
         <EmptyState
           icon={Compass}
           title="Welcome to your Association workspace"
@@ -91,7 +97,9 @@ export function AssociationOverview({
 
   return (
     <div className="space-y-6">
-      <AssociationHeader name={currentUser.name} period={period} onPeriodChange={setPeriod} />
+      {showHeader && (
+        <AssociationHeader name={currentUser.name} period={period} onPeriodChange={setPeriod} />
+      )}
 
       {restricted && (
         <div
@@ -297,6 +305,22 @@ export function AssociationOverview({
                   {item.label}
                 </a>
               ))}
+            </div>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              <Link
+                to="/association/organization-registrations"
+                className="flex min-h-12 items-center gap-2 rounded-md border px-3 py-2 text-sm font-semibold transition-colors hover:bg-muted"
+              >
+                <Building2 className="size-4 text-primary" aria-hidden="true" />
+                Validasi organisasi
+              </Link>
+              <Link
+                to="/association/role-applications"
+                className="flex min-h-12 items-center gap-2 rounded-md border px-3 py-2 text-sm font-semibold transition-colors hover:bg-muted"
+              >
+                <FileCheck2 className="size-4 text-primary" aria-hidden="true" />
+                Validasi role
+              </Link>
             </div>
           </Section>
         </section>

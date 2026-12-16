@@ -296,6 +296,11 @@ function mapDatabaseCompetition(row: Tables<"competitions">): Competition {
     name: row.name,
     organizer: row.organizer_id,
     status: domainStatus(row.status),
+    associationSanctionStatus:
+      row.association_sanction_status === "approved" ||
+      row.association_sanction_status === "rejected"
+        ? row.association_sanction_status
+        : "pending",
     start: row.start_date,
     end: row.end_date,
     venues: row.venue ? [row.venue] : seed?.venues ?? [],

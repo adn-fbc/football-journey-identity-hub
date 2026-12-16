@@ -3,12 +3,13 @@ import { Building2, UserRound } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { getMyOrganizationRegistrationApplicationsServerFn } from "@/features/organization-registration/organization-registration.server";
+import { RoleApplicationStatus } from "./role-application-status";
+import { RegistrationWorkspaceSupport } from "./registration-workspace-support";
 import { useRole } from "@/lib/role-context";
 
 type OrganizationDashboard = Awaited<
   ReturnType<typeof getMyOrganizationRegistrationApplicationsServerFn>
 >;
-
 const organizationStatusLabels: Record<string, string> = {
   draft: "Draft",
   submitted: "Menunggu pemeriksaan",
@@ -165,6 +166,8 @@ export function WorkspaceEntryChoice() {
         </section>
       ) : null}
 
+      <RoleApplicationStatus />
+
       {workspaces.length ? (
         <section className="space-y-3 border-y py-5" aria-labelledby="active-organization-title">
           <h2 id="active-organization-title" className="text-h3">
@@ -221,6 +224,7 @@ export function WorkspaceEntryChoice() {
           </Button>
         </section>
       </div>
+      <RegistrationWorkspaceSupport />
     </section>
   );
 }

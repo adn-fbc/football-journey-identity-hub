@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { CalendarRange, ExternalLink, MapPin, Shield, Swords, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Breadcrumbs } from "@/components/ds/page-header";
@@ -27,6 +28,7 @@ import {
 } from "./competition-view-model";
 import { computeStandings, getOrganization, getTeam, listMatches } from "@/data/repository";
 import { fmtDate } from "@/lib/format";
+import { supabase } from "@/integrations/supabase/client";
 
 export const COMPETITION_DETAIL_VIEWS = [
   "overview",
@@ -65,6 +67,7 @@ export function CompetitionDetail({
   assignedTeamIds?: string[] | undefined;
   onNavigate: (view: CompetitionDetailView, categoryId: string) => void;
 }) {
+  const [sanctionStatus, setSanctionStatus] = useState(competition.associationSanctionStatus);
   const allMatches = scopedMatches ?? listMatches({ competitionId: competition.id });
   const category =
     competition.categories.find((item) => item.id === categoryId) ?? competition.categories[0];
@@ -87,6 +90,27 @@ export function CompetitionDetail({
       onChange={selectCategory}
     />
   ) : null;
+
+  useEffect(() => {
+    let active = true;
+    setSanctionStatus(competition.associationSanctionStatus);
+    void supabase
+      .from("competitions")
+      .select("association_sanction_status")
+      .eq("id", competition.id)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (active && !error && data) {
+          const value = data.association_sanction_status;
+          setSanctionStatus(
+            value === "approved" || value === "rejected" ? value : "pending",
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [competition.associationSanctionStatus, competition.id]);
 
   return (
     <div className="space-y-6">
@@ -117,6 +141,24 @@ export function CompetitionDetail({
           </div>
           <div className="flex items-center gap-2">
             <StatusBadge status={competition.status} className="bg-ink-foreground/10" />
+            {sanctionStatus && sanctionStatus !== "pending" && (
+              <StatusBadge
+                status={
+                  sanctionStatus === "approved"
+                    ? "verified"
+                    : sanctionStatus === "rejected"
+                      ? "cancelled"
+                      : "pending"
+                }
+                label={
+                  sanctionStatus === "approved"
+                    ? "Association sanctioned"
+                    : sanctionStatus === "rejected"
+                      ? "Sanction declined"
+                      : "Awaiting Association sanction"
+                }
+              />
+            )}
             {competition.publicVisibility === "public" && (
               <Button asChild variant="outline">
                 <Link

@@ -19,6 +19,7 @@ import {
   type OnboardingDocumentKind,
   type RequiredDocument,
 } from "./role-onboarding-model";
+import { RegistrationWorkspaceSupport } from "./registration-workspace-support";
 
 const BUCKET = "role-application-documents";
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -37,7 +38,6 @@ interface DraftFlow {
   applicationId: string;
   accountIdentityId: string;
   subjectIdentityId: string;
-  linkedPlayerIdentityId?: string | undefined;
   requestedRole: RoleId;
   requiredDocuments: RequiredDocument[];
   documents: RoleApplication["documents"];
@@ -63,6 +63,20 @@ function extensionFor(file: File): string {
   throw new Error("Gunakan berkas PDF, JPG, atau PNG.");
 }
 
+function createUuid(): string {
+  const cryptoApi = globalThis.crypto;
+  if (typeof cryptoApi?.randomUUID === "function") return cryptoApi.randomUUID();
+  if (typeof cryptoApi?.getRandomValues !== "function") {
+    throw new Error("Browser tidak menyediakan generator ID aman untuk unggahan.");
+  }
+
+  const bytes = cryptoApi.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6]! & 0x0f) | 0x40;
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80;
+  const hex = [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
 export function RoleOnboardingDashboard() {
   const [dashboard, setDashboard] = useState<DashboardData>();
   const [loading, setLoading] = useState(true);
@@ -71,10 +85,6 @@ export function RoleOnboardingDashboard() {
   const [accountDateOfBirth, setAccountDateOfBirth] = useState("");
   const [accountNationalId, setAccountNationalId] = useState("");
   const [organizationId, setOrganizationId] = useState("");
-  const [linkMinorPlayer, setLinkMinorPlayer] = useState(false);
-  const [playerFullName, setPlayerFullName] = useState("");
-  const [playerDateOfBirth, setPlayerDateOfBirth] = useState("");
-  const [playerNationalId, setPlayerNationalId] = useState("");
   const [draft, setDraft] = useState<DraftFlow>();
   const [selectedFiles, setSelectedFiles] = useState<Partial<Record<OnboardingDocumentKind, File>>>(
     {},
@@ -98,14 +108,13 @@ export function RoleOnboardingDashboard() {
           : [],
       } as DashboardData);
       const existingDraft = applications.find(
-        (application) => application.status === "draft",
+        (application) => application.status === "draft" || application.status === "needs_revision",
       );
       if (existingDraft) {
         setDraft({
           applicationId: existingDraft.id,
           accountIdentityId: existingDraft.accountIdentityId,
           subjectIdentityId: existingDraft.subjectIdentityId,
-          linkedPlayerIdentityId: existingDraft.linkedPlayerIdentityId ?? undefined,
           requestedRole: existingDraft.requestedRole,
           requiredDocuments: existingDraft.requiredDocuments,
           documents: existingDraft.documents,
@@ -127,16 +136,9 @@ export function RoleOnboardingDashboard() {
   }, []);
 
   const accountAge = accountDateOfBirth ? getAgeOnDate(accountDateOfBirth, new Date()) : undefined;
-  const playerAge = playerDateOfBirth ? getAgeOnDate(playerDateOfBirth, new Date()) : undefined;
   const previewDocuments =
     accountAge !== undefined
-      ? getRequiredDocuments(
-          requestedRole,
-          linkMinorPlayer && playerAge !== undefined ? playerDateOfBirth : accountDateOfBirth,
-          new Date(),
-          accountDateOfBirth,
-          linkMinorPlayer && requestedRole === "parent",
-        )
+      ? getRequiredDocuments(requestedRole, accountDateOfBirth, new Date())
       : [];
 
   const createDraft = async (event: FormEvent<HTMLFormElement>) => {
@@ -147,11 +149,6 @@ export function RoleOnboardingDashboard() {
       setErrorMessage("Pengajuan harus dilengkapi oleh pemegang akun berusia 18 tahun ke atas.");
       return;
     }
-    if (linkMinorPlayer && (playerAge === undefined || playerAge >= 18)) {
-      setErrorMessage("Tanggal lahir pemain tertaut harus menunjukkan usia di bawah 18 tahun.");
-      return;
-    }
-
     setIsSubmitting(true);
     try {
       const result = await createRoleApplicationDraftServerFn({
@@ -161,20 +158,12 @@ export function RoleOnboardingDashboard() {
           accountDateOfBirth,
           accountNationalId,
           organizationId: organizationId || undefined,
-          player: linkMinorPlayer
-            ? {
-                fullName: playerFullName,
-                dateOfBirth: playerDateOfBirth,
-                nationalId: playerNationalId,
-              }
-            : undefined,
         },
       });
       setDraft({
         applicationId: result.applicationId,
         accountIdentityId: result.accountIdentityId,
         subjectIdentityId: result.subjectIdentityId,
-        linkedPlayerIdentityId: result.linkedPlayerIdentityId,
         requestedRole,
         requiredDocuments: result.requiredDocuments ?? previewDocuments,
         documents: [],
@@ -204,17 +193,17 @@ export function RoleOnboardingDashboard() {
     const identityId =
       kind === "ktp"
         ? draft.accountIdentityId
-        : (draft.linkedPlayerIdentityId ?? draft.subjectIdentityId);
-    const path = `${dashboard?.userId}/${draft.applicationId}/${kind}/${crypto.randomUUID()}.${extensionFor(file)}`;
+        : draft.subjectIdentityId;
     setBusyDocument(kind);
     try {
+      const path = `${dashboard?.userId}/${draft.applicationId}/${kind}/${createUuid()}.${extensionFor(file)}`;
       const { error: uploadError } = await supabase.storage
         .from(BUCKET)
         .upload(path, file, { upsert: false, contentType: file.type, cacheControl: "60" });
       if (uploadError) throw uploadError;
 
       try {
-        await recordRoleApplicationDocumentServerFn({
+        const result = await recordRoleApplicationDocumentServerFn({
           data: {
             applicationId: draft.applicationId,
             identityId,
@@ -222,23 +211,17 @@ export function RoleOnboardingDashboard() {
             storagePath: path,
           },
         });
+        setDraft((current) =>
+          current
+            ? { ...current, documents: [...current.documents, result.document] }
+            : current,
+        );
       } catch (error) {
         await supabase.storage.from(BUCKET).remove([path]);
         throw error;
       }
 
       setSelectedFiles((current) => ({ ...current, [kind]: undefined }));
-      setDraft((current) =>
-        current
-          ? {
-              ...current,
-              documents: [
-                ...current.documents,
-                { id: crypto.randomUUID(), identityId, kind, status: "pending" },
-              ],
-            }
-          : current,
-      );
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "Dokumen tidak dapat diunggah.");
     } finally {
@@ -296,8 +279,9 @@ export function RoleOnboardingDashboard() {
   const visibleApplications = dashboard.applications.filter(
     (application) => application.status !== "draft",
   );
-  const documentStatus = (kind: OnboardingDocumentKind) =>
-    draft?.documents.find((document) => document.kind === kind)?.status;
+  const latestDocument = (kind: OnboardingDocumentKind) =>
+    draft?.documents.filter((document) => document.kind === kind).at(-1);
+  const documentStatus = (kind: OnboardingDocumentKind) => latestDocument(kind)?.status;
 
   return (
     <section className="mx-auto max-w-3xl space-y-8 py-4" aria-labelledby="onboarding-title">
@@ -325,6 +309,8 @@ export function RoleOnboardingDashboard() {
           </Link>
         </Button>
       </header>
+
+      <RegistrationWorkspaceSupport />
 
       {dashboard.accountIdentity && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-5 text-small">
@@ -378,7 +364,9 @@ export function RoleOnboardingDashboard() {
           </div>
           <ul className="divide-y border-y">
             {draft.requiredDocuments.map((document) => {
-              const status = documentStatus(document.kind);
+              const latest = latestDocument(document.kind);
+              const status = latest?.status;
+              const requiresReplacement = status === "needs_revision" || status === "rejected";
               return (
                 <li
                   key={document.kind}
@@ -398,20 +386,26 @@ export function RoleOnboardingDashboard() {
                       <p className="text-xs text-muted-foreground">
                         {status ? statusLabel(status) : "Wajib diunggah"}
                       </p>
+                      {latest?.reviewNote && (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          Catatan reviewer: {latest.reviewNote}
+                        </p>
+                      )}
                     </div>
                   </div>
-                  {!status && (
+                  {(!status || requiresReplacement) && (
                     <div className="flex flex-wrap items-center gap-2">
                       <Input
                         type="file"
                         aria-label={`Pilih ${document.label}`}
                         accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png"
-                        onChange={(event) =>
+                        onChange={(event) => {
+                          const file = event.currentTarget.files?.[0];
                           setSelectedFiles((current) => ({
                             ...current,
-                            [document.kind]: event.currentTarget.files?.[0],
-                          }))
-                        }
+                            [document.kind]: file,
+                          }));
+                        }}
                         className="max-w-64"
                       />
                       <Button
@@ -421,7 +415,11 @@ export function RoleOnboardingDashboard() {
                         onClick={() => void uploadDocument(document.kind)}
                       >
                         <Upload aria-hidden="true" />
-                        {busyDocument === document.kind ? "Mengirim..." : "Unggah"}
+                        {busyDocument === document.kind
+                          ? "Mengirim..."
+                          : requiresReplacement
+                            ? "Unggah ulang"
+                            : "Unggah"}
                       </Button>
                     </div>
                   )}
@@ -431,7 +429,12 @@ export function RoleOnboardingDashboard() {
           </ul>
           <Button
             type="button"
-            disabled={isSubmitting || draft.documents.length < draft.requiredDocuments.length}
+            disabled={
+              isSubmitting ||
+              !draft.requiredDocuments.every((document) =>
+                ["pending", "verified"].includes(documentStatus(document.kind) ?? ""),
+              )
+            }
             onClick={() => void submitApplication()}
           >
             {isSubmitting ? "Mengirim..." : "Kirim untuk verifikasi"}
@@ -493,7 +496,10 @@ export function RoleOnboardingDashboard() {
               <select
                 id="requested-role"
                 value={requestedRole}
-                onChange={(event) => setRequestedRole(event.currentTarget.value as RoleId)}
+                onChange={(event) => {
+                  const nextRole = event.currentTarget.value as RoleId;
+                  setRequestedRole(nextRole);
+                }}
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
               >
                 {ROLE_APPLICATION_OPTIONS.map((role) => (
@@ -536,61 +542,13 @@ export function RoleOnboardingDashboard() {
             )}
 
             {(requestedRole === "parent" || requestedRole === "player") && (
-              <div className="space-y-4 rounded-md border p-4">
-                <label className="flex items-start gap-3 text-small">
-                  <input
-                    type="checkbox"
-                    checked={linkMinorPlayer}
-                    onChange={(event) => setLinkMinorPlayer(event.currentTarget.checked)}
-                    className="mt-0.5 size-4 accent-primary"
-                  />
-                  <span>
-                    Saya mengajukan atau menautkan pemain di bawah 18 tahun sebagai orang tua/wali
-                    atau admin SSB/Club.
-                  </span>
-                </label>
-                {linkMinorPlayer && (
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="space-y-1.5 sm:col-span-2">
-                      <Label htmlFor="player-full-name">Nama pemain sesuai akta kelahiran</Label>
-                      <Input
-                        id="player-full-name"
-                        required
-                        autoComplete="off"
-                        value={playerFullName}
-                        onChange={(event) => setPlayerFullName(event.currentTarget.value)}
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="player-date-of-birth">Tanggal lahir pemain</Label>
-                      <Input
-                        id="player-date-of-birth"
-                        type="date"
-                        required
-                        value={playerDateOfBirth}
-                        onChange={(event) => setPlayerDateOfBirth(event.currentTarget.value)}
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="player-national-id">NIK pemain</Label>
-                      <Input
-                        id="player-national-id"
-                        inputMode="numeric"
-                        autoComplete="off"
-                        required
-                        minLength={16}
-                        maxLength={16}
-                        pattern="[0-9]{16}"
-                        value={playerNationalId}
-                        onChange={(event) =>
-                          setPlayerNationalId(
-                            event.currentTarget.value.replace(/\D/g, "").slice(0, 16),
-                          )
-                        }
-                      />
-                    </div>
-                  </div>
-                )}
+              <div className="flex items-start gap-3 rounded-md border border-warning/30 bg-warning/10 p-4 text-small">
+                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+                <p>
+                  Jalur ini hanya memverifikasi pemegang akun dewasa. Jangan kirim identitas pemain
+                  di bawah 18 tahun melalui pendaftaran role; verifikasi wali dan persetujuan anak
+                  belum tersedia.
+                </p>
               </div>
             )}
           </fieldset>

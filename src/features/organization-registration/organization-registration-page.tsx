@@ -442,7 +442,9 @@ export function OrganizationRegistrationPage() {
                   className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
                 >
                   <option value="self">Saya mewakili organisasi</option>
-                  <option value="association_assisted">Admin asosiasi/federasi mendaftarkan</option>
+                  {availableRoles.includes("association") && (
+                    <option value="association_assisted">Admin asosiasi/federasi mendaftarkan</option>
+                  )}
                 </select>
               </div>
               {submissionMode === "association_assisted" && (

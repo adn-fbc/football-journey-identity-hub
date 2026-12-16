@@ -6,11 +6,13 @@ import { ParentOverview } from "@/features/overview/parent-overview";
 import { PlayerOverview } from "@/features/overview/player-overview";
 import { CoachOverview } from "@/features/overview/coach-overview";
 import { OrganizerOverview } from "@/features/overview/organizer-overview";
-import { AssociationOverview } from "@/features/overview/association-overview";
 import { RefereeOverview } from "@/features/overview/referee-overview";
 import { ScoutOverview } from "@/features/overview/scout-overview";
 import { OrganizationWorkspaceHub } from "@/features/organizations/organization-workspace-hub";
 import { OrganizationRegistrationStatus } from "@/features/organization-registration/organization-registration-status";
+import { RoleApplicationStatus } from "@/features/onboarding/role-application-status";
+import { useEffect } from "react";
+import { useNavigate } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -37,7 +39,7 @@ function Overview() {
       case "player": return <PlayerOverview />;
       case "coach": return <CoachOverview />;
       case "competition_organizer": return <OrganizerOverview />;
-      case "association": return <AssociationOverview />;
+      case "association": return <AssociationRootRedirect />;
       case "referee": return <RefereeOverview />;
       case "scout": return <ScoutOverview />;
       case "org_admin": return authenticated ? <OrganizationWorkspaceHub /> : <OrgAdminOverview />;
@@ -50,7 +52,23 @@ function Overview() {
       {authenticated && (
         <OrganizationRegistrationStatus showWorkspaces={role !== "org_admin"} />
       )}
+      {authenticated && <RoleApplicationStatus />}
       {roleOverview}
     </>
+  );
+}
+
+function AssociationRootRedirect() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    void navigate({ to: "/association", replace: true });
+  }, [navigate]);
+
+  return (
+    <PermissionState
+      title="Opening Association workspace"
+      description="PSSI Sulawesi Selatan workspace is loading."
+    />
   );
 }

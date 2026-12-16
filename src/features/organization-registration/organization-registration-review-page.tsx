@@ -465,7 +465,7 @@ function DocumentReviewRow({
           type="button"
           size="sm"
           variant="outline"
-          disabled={busy}
+          disabled={busy || note.trim().length < 5}
           onClick={() => onReview("needs_revision")}
         >
           Perlu perbaikan
@@ -474,7 +474,7 @@ function DocumentReviewRow({
           type="button"
           size="sm"
           variant="destructive"
-          disabled={busy}
+          disabled={busy || note.trim().length < 5}
           onClick={() => onReview("rejected")}
         >
           Tolak

@@ -138,6 +138,7 @@ export interface Competition {
   organizer: string;
   city: string;
   status: Status;
+  associationSanctionStatus?: "pending" | "approved" | "rejected" | undefined;
   publicVisibility?: "public" | "private" | undefined;
   start: string;
   end: string;

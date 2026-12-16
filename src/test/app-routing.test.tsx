@@ -73,4 +73,15 @@ describe("App routing", () => {
         .at(-1)?.routeId,
     ).toBe("/organization-workspace/$orgId");
   });
+
+  it("registers organization and role reviewer queues under the association workspace", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(
+      router.matchRoutes("/association/organization-registrations").at(-1)?.routeId,
+    ).toBe("/association/organization-registrations");
+    expect(router.matchRoutes("/association/role-applications").at(-1)?.routeId).toBe(
+      "/association/role-applications",
+    );
+  });
 });
