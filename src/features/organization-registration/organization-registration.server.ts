@@ -20,12 +20,12 @@ const boardMemberSchema = z.object({
     .number()
     .int()
     .min(1900)
-    .max(new Date().getFullYear() + 10),
+    .max(__BUILD_YEAR__ + 10),
   termEnd: z
     .number()
     .int()
     .min(1900)
-    .max(new Date().getFullYear() + 10),
+    .max(__BUILD_YEAR__ + 10),
 });
 const applicationIdSchema = z.object({ applicationId: z.string().uuid() });
 const organizationWorkspaceSchema = z.object({ organizationId: z.string().uuid() });
@@ -42,7 +42,7 @@ const createDraftSchema = z.object({
   legalRegistrationNumber: z.string().trim().min(2).max(100).optional(),
   city: z.string().trim().min(2).max(100),
   province: z.string().trim().min(2).max(100),
-  foundedYear: z.number().int().min(1900).max(new Date().getFullYear()),
+  foundedYear: z.number().int().min(1900).max(__BUILD_YEAR__),
   homeVenue: z.string().trim().max(180).optional(),
   description: z.string().trim().max(1000).optional(),
   boardMembers: z.array(boardMemberSchema).min(1).max(30),
@@ -274,7 +274,7 @@ export const createOrganizationRegistrationDraftServerFn = createServerFn({ meth
     if (data.legalForm === "community" && (data.legalName || data.legalRegistrationNumber)) {
       fail(400, "Organisasi komunitas tidak boleh mengklaim nomor badan hukum.");
     }
-    const boardError = validateBoardMembers(data.boardMembers, new Date().getFullYear());
+    const boardError = validateBoardMembers(data.boardMembers, __BUILD_YEAR__);
     if (boardError) fail(400, boardError);
     const normalizedEmail =
       data.submissionMode === "self" ? email : data.nomineeEmail!.trim().toLocaleLowerCase("en-US");

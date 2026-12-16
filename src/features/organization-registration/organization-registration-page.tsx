@@ -34,8 +34,8 @@ type ApplicantDocument = ApplicationDashboard["documents"][number];
 const initialBoardMember: OrganizationBoardMemberInput = {
   fullName: "",
   position: "Ketua",
-  termStart: new Date().getFullYear(),
-  termEnd: new Date().getFullYear() + 3,
+  termStart: __BUILD_YEAR__,
+  termEnd: __BUILD_YEAR__ + 3,
 };
 
 const statusLabels: Record<string, string> = {
@@ -82,7 +82,7 @@ export function OrganizationRegistrationPage() {
   const [regenciesLoading, setRegenciesLoading] = useState(false);
   const [provinceLoadError, setProvinceLoadError] = useState(false);
   const [regencyLoadError, setRegencyLoadError] = useState(false);
-  const [foundedYear, setFoundedYear] = useState(String(new Date().getFullYear()));
+  const [foundedYear, setFoundedYear] = useState(String(__BUILD_YEAR__));
   const [homeVenue, setHomeVenue] = useState("");
   const [description, setDescription] = useState("");
   const [boardMembers, setBoardMembers] = useState<OrganizationBoardMemberInput[]>([
@@ -607,7 +607,7 @@ export function OrganizationRegistrationPage() {
                   type="number"
                   required
                   min={1900}
-                  max={new Date().getFullYear()}
+                  max={__BUILD_YEAR__}
                   value={foundedYear}
                   onChange={(event) => setFoundedYear(event.currentTarget.value)}
                 />
