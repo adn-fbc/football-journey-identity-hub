@@ -47,6 +47,21 @@ describe("workspace entry choice", () => {
     );
   });
 
+  it("handles a partial dashboard response without crashing", async () => {
+    mocks.getDashboard.mockResolvedValue({
+      applications: undefined,
+      pendingAdminAssignments: null,
+      workspaces: undefined,
+    });
+
+    render(<WorkspaceEntryChoice />);
+
+    expect(await screen.findByRole("link", { name: "Daftarkan organisasi" })).toHaveAttribute(
+      "href",
+      "/organization-registration",
+    );
+  });
+
   it("shows organization review status in the unassigned workspace", async () => {
     mocks.getDashboard.mockResolvedValue({
       applications: [

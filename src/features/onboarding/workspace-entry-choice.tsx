@@ -42,6 +42,11 @@ export function WorkspaceEntryChoice() {
   const [dashboard, setDashboard] = useState<OrganizationDashboard>();
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+  const applications = Array.isArray(dashboard?.applications) ? dashboard.applications : [];
+  const pendingAdminAssignments = Array.isArray(dashboard?.pendingAdminAssignments)
+    ? dashboard.pendingAdminAssignments
+    : [];
+  const workspaces = Array.isArray(dashboard?.workspaces) ? dashboard.workspaces : [];
 
   useEffect(() => {
     let active = true;
@@ -49,9 +54,17 @@ export function WorkspaceEntryChoice() {
     void getMyOrganizationRegistrationApplicationsServerFn()
       .then(async (result) => {
         if (!active) return;
-        setDashboard(result);
+        const nextDashboard = {
+          ...result,
+          applications: Array.isArray(result.applications) ? result.applications : [],
+          pendingAdminAssignments: Array.isArray(result.pendingAdminAssignments)
+            ? result.pendingAdminAssignments
+            : [],
+          workspaces: Array.isArray(result.workspaces) ? result.workspaces : [],
+        } as OrganizationDashboard;
+        setDashboard(nextDashboard);
         setErrorMessage("");
-        if (result.workspaces.length && !hasOrgAdminRole) {
+        if (nextDashboard.workspaces.length && !hasOrgAdminRole) {
           await refreshAccess();
         }
       })
@@ -94,13 +107,13 @@ export function WorkspaceEntryChoice() {
         </p>
       )}
 
-      {dashboard?.applications.length ? (
+      {applications.length ? (
         <section className="space-y-3 border-y py-5" aria-labelledby="organization-status-title">
           <h2 id="organization-status-title" className="text-h3">
             Status pendaftaran organisasi
           </h2>
           <ul className="divide-y">
-            {dashboard.applications.map((application) => (
+            {applications.map((application) => (
               <li key={application.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
                 <div>
                   <p className="font-medium">{application.organization_name}</p>
@@ -125,13 +138,13 @@ export function WorkspaceEntryChoice() {
         </section>
       ) : null}
 
-      {dashboard?.pendingAdminAssignments.length ? (
+      {pendingAdminAssignments.length ? (
         <section className="space-y-3 border-y py-5" aria-labelledby="admin-assignment-title">
           <h2 id="admin-assignment-title" className="text-h3">
             Penunjukan admin organisasi
           </h2>
           <ul className="divide-y">
-            {dashboard.pendingAdminAssignments.map((assignment) => (
+            {pendingAdminAssignments.map((assignment) => (
               <li key={assignment.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div>
                   <p className="font-medium">{assignment.organization_name}</p>
@@ -152,13 +165,13 @@ export function WorkspaceEntryChoice() {
         </section>
       ) : null}
 
-      {dashboard?.workspaces.length ? (
+      {workspaces.length ? (
         <section className="space-y-3 border-y py-5" aria-labelledby="active-organization-title">
           <h2 id="active-organization-title" className="text-h3">
             Workspace organisasi aktif
           </h2>
           <ul className="divide-y">
-            {dashboard.workspaces.map((workspace) => (
+            {workspaces.map((workspace) => (
               <li key={workspace.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div>
                   <p className="font-medium">{workspace.name}</p>
