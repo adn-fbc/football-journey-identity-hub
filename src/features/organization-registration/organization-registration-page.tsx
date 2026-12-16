@@ -268,8 +268,8 @@ export function OrganizationRegistrationPage() {
         return;
       }
       setApplicationId("");
-      setNotice("Pengajuan terkirim. Organisasi menunggu pemeriksaan validator.");
       await refresh();
+      navigate({ to: "/" });
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "Pengajuan gagal dikirim.");
     } finally {
@@ -353,18 +353,32 @@ export function OrganizationRegistrationPage() {
           className="flex flex-wrap items-center justify-between gap-4 border-b pb-5"
         >
           <div>
-            <h2 className="text-h3">Penunjukan admin menunggu penerimaan</h2>
+            <h2 className="text-h3">
+              {assignment.status === "approved"
+                ? "Penunjukan admin menunggu penerimaan"
+                : "Organisasi yang menunjuk Anda sedang ditinjau"}
+            </h2>
             <p className="text-small text-muted-foreground">
-              {assignment.organization_name} · akun Anda ditunjuk sebagai admin utama.
+              {assignment.organization_name} ·{" "}
+              {assignment.status === "approved"
+                ? "Disetujui, silakan terima penunjukan admin utama."
+                : statusLabels[assignment.status] ?? assignment.status}
             </p>
+            {assignment.review_note && (
+              <p className="mt-1 text-small text-muted-foreground">
+                Catatan: {assignment.review_note}
+              </p>
+            )}
           </div>
-          <Button
-            type="button"
-            disabled={busyAction}
-            onClick={() => void acceptAssignment(assignment.id)}
-          >
-            <Check aria-hidden="true" /> Terima penunjukan
-          </Button>
+          {assignment.status === "approved" && (
+            <Button
+              type="button"
+              disabled={busyAction}
+              onClick={() => void acceptAssignment(assignment.id)}
+            >
+              <Check aria-hidden="true" /> Terima penunjukan
+            </Button>
+          )}
         </section>
       ))}
 
@@ -400,6 +414,19 @@ export function OrganizationRegistrationPage() {
       ) : null}
 
       {!applicationId ? (
+        (dashboard?.applications.some(
+          (application) => application.adminAssignmentStatus !== "released",
+        ) ||
+          (dashboard?.pendingAdminAssignments.length ?? 0) > 0 ||
+          dashboard?.workspaces.some((workspace) => workspace.isPrimaryAdmin)) &&
+        !availableRoles.includes("association") ? (
+          <section className="space-y-3 border-y py-6">
+            <h2 className="text-h3">Pendaftaran baru belum tersedia</h2>
+            <p className="text-small text-muted-foreground">
+              Selesaikan atau tunggu keputusan pada pendaftaran dan penunjukan admin yang sedang aktif.
+            </p>
+          </section>
+        ) : (
         <form className="space-y-7" onSubmit={(event) => void createDraft(event)}>
           <fieldset className="space-y-4">
             <legend className="text-h3">Pemohon dan organisasi</legend>
@@ -756,6 +783,7 @@ export function OrganizationRegistrationPage() {
             <FileCheck2 aria-hidden="true" /> Simpan draft pengajuan
           </Button>
         </form>
+        )
       ) : (
         <section className="space-y-6" aria-labelledby="documents-title">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -859,7 +887,11 @@ export function OrganizationRegistrationPage() {
                         (workspace) => workspace.id === application.organization_id,
                       )
                       ? "Aktif · workspace siap"
-                      : "Disetujui · menunggu aktivasi admin"
+                      : application.adminAssignmentStatus === "pending_acceptance"
+                        ? "Disetujui · menunggu penerimaan admin"
+                        : application.adminAssignmentStatus === "released"
+                          ? "Penunjukan admin tidak aktif"
+                          : "Disetujui · menunggu aktivasi admin"
                     : statusLabels[application.status] ?? application.status}
                 </span>
               </li>

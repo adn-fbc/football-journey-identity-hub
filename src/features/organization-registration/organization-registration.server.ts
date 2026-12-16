@@ -280,6 +280,49 @@ export const createOrganizationRegistrationDraftServerFn = createServerFn({ meth
       data.submissionMode === "self" ? email : data.nomineeEmail!.trim().toLocaleLowerCase("en-US");
     const nomineeUserId = data.submissionMode === "self" ? user.id : null;
 
+    if (data.submissionMode === "self") {
+      const activeStatuses = ["draft", "submitted", "in_review", "needs_revision"];
+      const [applicationsResult, pendingAssignmentResult, primaryMembershipResult] =
+        await Promise.all([
+          supabaseAdmin
+            .from("organization_registration_applications")
+            .select("id")
+            .eq("created_by_user_id", user.id)
+            .eq("submission_mode", "self")
+            .in("status", activeStatuses),
+          supabaseAdmin
+            .from("organization_registration_applications")
+            .select("id")
+            .eq("nominee_email", email)
+            .eq("submission_mode", "association_assisted")
+            .is("nominee_user_id", null)
+            .in("status", [...activeStatuses, "approved"]),
+          supabaseAdmin
+            .from("organization_members")
+            .select("organization_id")
+            .eq("user_id", user.id)
+            .eq("is_primary_admin", true)
+            .in("membership_status", ["pending_acceptance", "active", "suspended"]),
+        ]);
+      if (
+        applicationsResult.error ||
+        pendingAssignmentResult.error ||
+        primaryMembershipResult.error
+      ) {
+        fail(503, "Status kewenangan admin organisasi tidak dapat diperiksa.");
+      }
+      if (
+        applicationsResult.data.length ||
+        pendingAssignmentResult.data.length ||
+        primaryMembershipResult.data.length
+      ) {
+        fail(
+          409,
+          "Akun hanya dapat memiliki satu pendaftaran atau penunjukan sebagai admin utama yang aktif.",
+        );
+      }
+    }
+
     const [
       { data: organizations, error: organizationsError },
       { data: activeApplications, error: applicationsError },
@@ -354,6 +397,12 @@ export const createOrganizationRegistrationDraftServerFn = createServerFn({ meth
       })
       .select("id")
       .single();
+    if (error?.code === "23505") {
+      fail(
+        409,
+        "Akun hanya dapat memiliki satu pendaftaran atau penunjukan sebagai admin utama yang aktif.",
+      );
+    }
     if (error || !application) fail(503, "Draft pendaftaran organisasi gagal dibuat.");
 
     return { applicationId: application.id, possibleDuplicates };
@@ -462,19 +511,19 @@ export const getMyOrganizationRegistrationApplicationsServerFn = createServerFn(
     supabaseAdmin
       .from("organization_registration_applications")
       .select(
-        "id, organization_name, org_type, legal_form, status, duplicate_review_status, review_note, nominee_email, created_at, submitted_at, organization_id",
+        "id, organization_name, org_type, legal_form, status, submission_mode, duplicate_review_status, review_note, nominee_email, created_at, submitted_at, organization_id",
       )
       .eq("created_by_user_id", user.id)
       .order("created_at", { ascending: false }),
     supabaseAdmin
       .from("organization_registration_applications")
       .select(
-        "id, organization_name, org_type, legal_form, status, review_note, nominee_email, created_at, submitted_at, organization_id",
+        "id, organization_name, org_type, legal_form, status, submission_mode, review_note, nominee_email, created_at, submitted_at, organization_id",
       )
       .eq("nominee_email", email)
       .eq("submission_mode", "association_assisted")
-      .eq("status", "approved")
       .is("nominee_user_id", null)
+      .in("status", ["submitted", "in_review", "needs_revision", "approved"])
       .order("created_at", { ascending: false }),
   ]);
   if (createdResult.error) logDatabaseQueryFailure("applicant registration lookup", createdResult.error);
@@ -494,6 +543,38 @@ export const getMyOrganizationRegistrationApplicationsServerFn = createServerFn(
     logDatabaseQueryFailure("registration documents lookup", documents.error);
     fail(503, "Status dokumen tidak dapat dimuat.");
   }
+  const { data: primaryMemberships, error: membershipsError } = await supabaseAdmin
+    .from("organization_members")
+    .select("registration_application_id, membership_status")
+    .eq("user_id", user.id)
+    .eq("is_primary_admin", true)
+    .not("registration_application_id", "is", null);
+  if (membershipsError) {
+    logDatabaseQueryFailure("primary admin registration status lookup", membershipsError);
+    fail(503, "Status penunjukan admin tidak dapat dimuat.");
+  }
+  const membershipStatusByApplication = new Map(
+    primaryMemberships.map(({ registration_application_id, membership_status }) => [
+      registration_application_id,
+      membership_status,
+    ]),
+  );
+  const applications = createdResult.data.map((application) => {
+    const membershipStatus = membershipStatusByApplication.get(application.id);
+    const adminAssignmentStatus =
+      application.status === "rejected" ||
+      membershipStatus === "revoked" ||
+      membershipStatus === "expired"
+        ? "released"
+        : membershipStatus === "active"
+          ? "active"
+          : membershipStatus === "pending_acceptance" ||
+              (application.status === "approved" &&
+                application.submission_mode === "association_assisted")
+            ? "pending_acceptance"
+            : "reserved";
+    return { ...application, adminAssignmentStatus };
+  });
   let workspaces: Awaited<ReturnType<typeof getActiveOrganizationWorkspaces>> = [];
   let workspaceLoadError = false;
   try {
@@ -506,7 +587,7 @@ export const getMyOrganizationRegistrationApplicationsServerFn = createServerFn(
     });
   }
   return {
-    applications: createdResult.data,
+    applications,
     documents: documents.data ?? [],
     pendingAdminAssignments: nomineeResult.data,
     workspaces,

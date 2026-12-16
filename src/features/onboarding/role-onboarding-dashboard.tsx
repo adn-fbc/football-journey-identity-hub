@@ -526,6 +526,12 @@ export function RoleOnboardingDashboard() {
                     Belum ada organisasi terverifikasi yang dapat dipilih.
                   </p>
                 )}
+                <p className="text-xs text-muted-foreground">
+                  Organisasi Anda belum terdaftar atau masih ditinjau?
+                </p>
+                <Button asChild type="button" variant="outline" size="sm">
+                  <Link to="/organization-registration">Daftarkan atau lihat status organisasi</Link>
+                </Button>
               </div>
             )}
 

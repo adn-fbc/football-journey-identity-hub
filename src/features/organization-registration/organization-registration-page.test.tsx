@@ -6,10 +6,12 @@ const mocks = vi.hoisted(() => ({
   getDashboard: vi.fn(),
   getProvinces: vi.fn(),
   getRegencies: vi.fn(),
+  navigate: vi.fn(),
+  submitApplication: vi.fn(),
 }));
 
 vi.mock("@tanstack/react-router", () => ({
-  useNavigate: () => vi.fn(),
+  useNavigate: () => mocks.navigate,
   Link: ({ to, children }: { to: string; children: React.ReactNode }) => (
     <a href={to}>{children}</a>
   ),
@@ -23,7 +25,7 @@ vi.mock("./organization-registration.server", () => ({
   acceptOrganizationAdminAssignmentServerFn: vi.fn(),
   createOrganizationRegistrationDraftServerFn: vi.fn(),
   getMyOrganizationRegistrationApplicationsServerFn: mocks.getDashboard,
-  submitOrganizationRegistrationServerFn: vi.fn(),
+  submitOrganizationRegistrationServerFn: mocks.submitApplication,
   uploadOrganizationRegistrationDocumentServerFn: vi.fn(),
 }));
 
@@ -35,6 +37,8 @@ vi.mock("./indonesian-regions", () => ({
 beforeEach(() => {
   mocks.getDashboard.mockReset();
   mocks.getDashboard.mockResolvedValue({ applications: [], workspaces: [] });
+  mocks.navigate.mockReset();
+  mocks.submitApplication.mockReset();
   mocks.getProvinces.mockReset();
   mocks.getProvinces.mockResolvedValue([{ id: "32", name: "Jawa Barat" }]);
   mocks.getRegencies.mockReset();
@@ -89,8 +93,65 @@ describe("organization registration dashboard", () => {
 
     render(<OrganizationRegistrationPage />);
 
-    expect(await screen.findByRole("heading", { name: "Daftarkan SSB, Club, atau Akademi" }))
-      .toBeInTheDocument();
-    expect(screen.getByText(/Status pendaftaran tersedia, tetapi akses workspace/)).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Daftarkan SSB, Club, atau Akademi" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Status pendaftaran tersedia, tetapi akses workspace/),
+    ).toBeInTheDocument();
+  });
+
+  it("returns to the account workspace after successful organization submission", async () => {
+    const application = {
+      id: "application-1",
+      organization_name: "SSB Garuda",
+      org_type: "SSB",
+      legal_form: "community",
+      status: "draft",
+      adminAssignmentStatus: "reserved",
+      duplicate_review_status: "pending",
+      review_note: null,
+      nominee_email: "admin@example.test",
+      created_at: "2026-12-16T00:00:00Z",
+      submitted_at: null,
+      organization_id: null,
+    };
+    const documents = ["organization_authority", "board_resolution", "operational_evidence"].map(
+      (documentKind, index) => ({
+        id: `document-${index}`,
+        application_id: application.id,
+        document_kind: documentKind,
+        file_name: `${documentKind}.pdf`,
+        status: "verified",
+        review_note: null,
+        uploaded_at: "2026-12-16T00:00:00Z",
+      }),
+    );
+    mocks.getDashboard
+      .mockResolvedValueOnce({
+        applications: [application],
+        documents,
+        pendingAdminAssignments: [],
+        workspaces: [],
+      })
+      .mockResolvedValueOnce({
+        applications: [{ ...application, status: "submitted" }],
+        documents,
+        pendingAdminAssignments: [],
+        workspaces: [],
+      });
+    mocks.submitApplication.mockResolvedValue({ submitted: true, missingDocuments: [] });
+
+    render(<OrganizationRegistrationPage />);
+
+    fireEvent.click(await screen.findByRole("button", { name: /Kirim ke validator/ }));
+
+    expect(
+      await screen.findByRole("heading", { name: "Daftarkan SSB, Club, atau Akademi" }),
+    ).toBeInTheDocument();
+    expect(mocks.submitApplication).toHaveBeenCalledWith({
+      data: { applicationId: application.id },
+    });
+    expect(mocks.navigate).toHaveBeenCalledWith({ to: "/" });
   });
 });

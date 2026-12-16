@@ -1,11 +1,37 @@
 import type { ReactNode } from "react";
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { WorkspaceEntryChoice } from "./workspace-entry-choice";
+import { OrganizationRegistrationStatus } from "../organization-registration/organization-registration-status";
+
+const mocks = vi.hoisted(() => ({
+  getDashboard: vi.fn(),
+  refreshAccess: vi.fn(),
+}));
 
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ to, children }: { to: string; children: ReactNode }) => <a href={to}>{children}</a>,
+  useNavigate: () => vi.fn(),
 }));
+
+vi.mock("@/features/organization-registration/organization-registration.server", () => ({
+  getMyOrganizationRegistrationApplicationsServerFn: mocks.getDashboard,
+}));
+
+vi.mock("@/lib/role-context", () => ({
+  useRole: () => ({ availableRoles: [], refreshAccess: mocks.refreshAccess }),
+}));
+
+beforeEach(() => {
+  mocks.getDashboard.mockReset();
+  mocks.getDashboard.mockResolvedValue({
+    applications: [],
+    pendingAdminAssignments: [],
+    workspaces: [],
+  });
+  mocks.refreshAccess.mockReset();
+  mocks.refreshAccess.mockResolvedValue(undefined);
+});
 
 describe("workspace entry choice", () => {
   it("keeps role and organization registration as separate routes", () => {
@@ -18,6 +44,125 @@ describe("workspace entry choice", () => {
     expect(screen.getByRole("link", { name: "Daftarkan organisasi" })).toHaveAttribute(
       "href",
       "/organization-registration",
+    );
+  });
+
+  it("shows organization review status in the unassigned workspace", async () => {
+    mocks.getDashboard.mockResolvedValue({
+      applications: [
+        {
+          id: "application-1",
+          organization_name: "SSB Garuda",
+          org_type: "SSB",
+          legal_form: "community",
+          status: "in_review",
+          review_note: "Dokumen sedang diperiksa.",
+        },
+      ],
+      pendingAdminAssignments: [],
+      workspaces: [],
+    });
+
+    render(<WorkspaceEntryChoice />);
+
+    expect(await screen.findByText("Status pendaftaran organisasi")).toBeInTheDocument();
+    expect(screen.getByText("SSB Garuda")).toBeInTheDocument();
+    expect(screen.getByText("Sedang diperiksa")).toBeInTheDocument();
+    expect(screen.getByText("Catatan: Dokumen sedang diperiksa.")).toBeInTheDocument();
+  });
+
+  it("shows pending nominee status without an acceptance action", async () => {
+    mocks.getDashboard.mockResolvedValue({
+      applications: [],
+      pendingAdminAssignments: [
+        {
+          id: "application-2",
+          organization_name: "Akademi Garuda",
+          status: "in_review",
+        },
+      ],
+      workspaces: [],
+    });
+
+    render(<WorkspaceEntryChoice />);
+
+    expect(await screen.findByText("Penunjukan admin organisasi")).toBeInTheDocument();
+    expect(screen.getByText("Akademi Garuda")).toBeInTheDocument();
+    expect(screen.getByText("Sedang diperiksa")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Terima penunjukan" })).not.toBeInTheDocument();
+  });
+
+  it("offers the nominee acceptance route after organization approval", async () => {
+    mocks.getDashboard.mockResolvedValue({
+      applications: [],
+      pendingAdminAssignments: [
+        {
+          id: "application-3",
+          organization_name: "Akademi Garuda",
+          status: "approved",
+        },
+      ],
+      workspaces: [],
+    });
+
+    render(<WorkspaceEntryChoice />);
+
+    expect(await screen.findByText("Disetujui, menunggu penerimaan Anda")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Terima penunjukan" })).toHaveAttribute(
+      "href",
+      "/organization-registration",
+    );
+  });
+
+  it("shows organization registration status for accounts with another assigned role", async () => {
+    mocks.getDashboard.mockResolvedValue({
+      applications: [
+        {
+          id: "application-4",
+          organization_name: "SSB Garuda",
+          org_type: "SSB",
+          legal_form: "community",
+          status: "submitted",
+          adminAssignmentStatus: "reserved",
+          review_note: null,
+          organization_id: null,
+        },
+      ],
+      pendingAdminAssignments: [],
+      workspaces: [],
+    });
+
+    render(<OrganizationRegistrationStatus />);
+
+    expect(await screen.findByText("SSB Garuda")).toBeInTheDocument();
+    expect(screen.getByText(/Menunggu pemeriksaan/)).toBeInTheDocument();
+  });
+
+  it("shows active organization workspaces and refreshes the assigned role", async () => {
+    mocks.getDashboard.mockResolvedValue({
+      applications: [],
+      pendingAdminAssignments: [],
+      workspaces: [
+        {
+          id: "organization-1",
+          name: "SSB Garuda",
+          short_name: "Garuda",
+          org_type: "SSB",
+          city: "Bandung",
+          province: "Jawa Barat",
+          roleTitle: "Primary Organization Admin",
+          isPrimaryAdmin: true,
+        },
+      ],
+    });
+
+    render(<WorkspaceEntryChoice />);
+
+    expect(await screen.findByText("SSB Garuda")).toBeInTheDocument();
+    expect(mocks.refreshAccess).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("link", { name: "Buka workspace" })).toHaveAttribute(
+      "href",
+      "/organization-workspace/$orgId",
     );
   });
 });

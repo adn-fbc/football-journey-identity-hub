@@ -10,6 +10,7 @@ import { AssociationOverview } from "@/features/overview/association-overview";
 import { RefereeOverview } from "@/features/overview/referee-overview";
 import { ScoutOverview } from "@/features/overview/scout-overview";
 import { OrganizationWorkspaceHub } from "@/features/organizations/organization-workspace-hub";
+import { OrganizationRegistrationStatus } from "@/features/organization-registration/organization-registration-status";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -30,15 +31,26 @@ function Overview() {
   if (!ready) {
     return <PermissionState title="Overview unavailable" description="The active workspace scope has not been resolved." />;
   }
-  switch (role) {
-    case "parent": return <ParentOverview />;
-    case "player": return <PlayerOverview />;
-    case "coach": return <CoachOverview />;
-    case "competition_organizer": return <OrganizerOverview />;
-    case "association": return <AssociationOverview />;
-    case "referee": return <RefereeOverview />;
-    case "scout": return <ScoutOverview />;
-    case "org_admin": return authenticated ? <OrganizationWorkspaceHub /> : <OrgAdminOverview />;
-    default: return <PermissionState title="Overview unavailable" description="No dashboard is available for the active workspace role." />;
-  }
+  const roleOverview = (() => {
+    switch (role) {
+      case "parent": return <ParentOverview />;
+      case "player": return <PlayerOverview />;
+      case "coach": return <CoachOverview />;
+      case "competition_organizer": return <OrganizerOverview />;
+      case "association": return <AssociationOverview />;
+      case "referee": return <RefereeOverview />;
+      case "scout": return <ScoutOverview />;
+      case "org_admin": return authenticated ? <OrganizationWorkspaceHub /> : <OrgAdminOverview />;
+      default: return <PermissionState title="Overview unavailable" description="No dashboard is available for the active workspace role." />;
+    }
+  })();
+
+  return (
+    <>
+      {authenticated && (
+        <OrganizationRegistrationStatus showWorkspaces={role !== "org_admin"} />
+      )}
+      {roleOverview}
+    </>
+  );
 }
