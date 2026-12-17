@@ -35,7 +35,9 @@ describe("DigitalKta", () => {
     render(<DigitalKta />);
 
     expect(await screen.findByText("Digital KTA")).toBeInTheDocument();
-    expect(screen.getByText("Official digital membership identity and verification status.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Official digital membership identity and verification status."),
+    ).toBeInTheDocument();
     expect(screen.getByText("Verification code")).toBeInTheDocument();
     expect(screen.getAllByText("APSSI-00000001").length).toBeGreaterThan(0);
     expect(screen.getAllByText("active").length).toBeGreaterThan(0);

@@ -18,9 +18,15 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Overview · Football ID" },
-      { name: "description", content: "Your role-aware home for players, guardians, coaches, clubs and competitions." },
+      {
+        name: "description",
+        content: "Your role-aware home for players, guardians, coaches, clubs and competitions.",
+      },
       { property: "og:title", content: "Overview · Football ID" },
-      { property: "og:description", content: "Your role-aware home for players, guardians, coaches, clubs and competitions." },
+      {
+        property: "og:description",
+        content: "Your role-aware home for players, guardians, coaches, clubs and competitions.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -31,27 +37,44 @@ export const Route = createFileRoute("/")({
 function Overview() {
   const { role, ready, authenticated } = useRole();
   if (!ready) {
-    return <PermissionState title="Overview unavailable" description="The active workspace scope has not been resolved." />;
+    return (
+      <PermissionState
+        title="Overview unavailable"
+        description="The active workspace scope has not been resolved."
+      />
+    );
   }
   const roleOverview = (() => {
     switch (role) {
-      case "parent": return <ParentOverview />;
-      case "player": return <PlayerOverview />;
-      case "coach": return <CoachOverview />;
-      case "competition_organizer": return <OrganizerOverview />;
-      case "association": return <AssociationRootRedirect />;
-      case "referee": return <RefereeOverview />;
-      case "scout": return <ScoutOverview />;
-      case "org_admin": return authenticated ? <OrganizationWorkspaceHub /> : <OrgAdminOverview />;
-      default: return <PermissionState title="Overview unavailable" description="No dashboard is available for the active workspace role." />;
+      case "parent":
+        return <ParentOverview />;
+      case "player":
+        return <PlayerOverview />;
+      case "coach":
+        return <CoachOverview />;
+      case "competition_organizer":
+        return <OrganizerOverview />;
+      case "association":
+        return <AssociationRootRedirect />;
+      case "referee":
+        return <RefereeOverview />;
+      case "scout":
+        return <ScoutOverview />;
+      case "org_admin":
+        return authenticated ? <OrganizationWorkspaceHub /> : <OrgAdminOverview />;
+      default:
+        return (
+          <PermissionState
+            title="Overview unavailable"
+            description="No dashboard is available for the active workspace role."
+          />
+        );
     }
   })();
 
   return (
     <>
-      {authenticated && (
-        <OrganizationRegistrationStatus showWorkspaces={role !== "org_admin"} />
-      )}
+      {authenticated && <OrganizationRegistrationStatus showWorkspaces={role !== "org_admin"} />}
       {authenticated && <RoleApplicationStatus />}
       {roleOverview}
     </>

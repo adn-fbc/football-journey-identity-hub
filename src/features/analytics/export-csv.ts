@@ -12,7 +12,9 @@ export function downloadCsv(rows: ExportRow[], filename: string) {
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast.success("CSV exported", { description: "Same numbers as on screen. No names or contact details." });
+    toast.success("CSV exported", {
+      description: "Same numbers as on screen. No names or contact details.",
+    });
   } catch {
     toast.error("Export failed", { description: "Please try again." });
   }

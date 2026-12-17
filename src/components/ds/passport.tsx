@@ -8,18 +8,32 @@ function mrz(player: Player) {
   const [first, ...rest] = player.name.toUpperCase().split(" ");
   const last = rest.pop() ?? "";
   const line1 = `FB<IDN${last}<<${[first, ...rest].join("<")}`.padEnd(40, "<").slice(0, 40);
-  const line2 = `${player.footballId.replace(/-/g, "")}<${player.birthYear}${player.gender}<${player.position}`.padEnd(40, "<").slice(0, 40);
+  const line2 =
+    `${player.footballId.replace(/-/g, "")}<${player.birthYear}${player.gender}<${player.position}`
+      .padEnd(40, "<")
+      .slice(0, 40);
   return [line1, line2];
 }
 
 /** The Football ID "passport". Persistent identity — the organization is shown as a current relationship only. */
-export function FootballPassport({ player, className }: { player: Player; className?: string | undefined }) {
+export function FootballPassport({
+  player,
+  className,
+}: {
+  player: Player;
+  className?: string | undefined;
+}) {
   const team = getTeam(player.teamId);
   const org = getOrganization(player.orgId);
   const verified = player.verification === "verified";
   const [l1, l2] = mrz(player);
   return (
-    <article className={cn("passport-pattern relative overflow-hidden rounded-3xl text-ink-foreground shadow-elevated", className)}>
+    <article
+      className={cn(
+        "passport-pattern relative overflow-hidden rounded-3xl text-ink-foreground shadow-elevated",
+        className,
+      )}
+    >
       <div className="flex items-center justify-between border-b border-ink-border px-5 py-4 md:px-7">
         <div className="flex items-center gap-2.5">
           <span className="grid size-8 place-items-center rounded-lg bg-signal text-signal-foreground">
@@ -27,7 +41,9 @@ export function FootballPassport({ player, className }: { player: Player; classN
           </span>
           <div className="leading-tight">
             <div className="text-label text-ink-muted">Football ID</div>
-            <div className="font-display text-sm font-semibold">Youth Football Passport · Indonesia</div>
+            <div className="font-display text-sm font-semibold">
+              Youth Football Passport · Indonesia
+            </div>
           </div>
         </div>
         {verified ? (
@@ -35,7 +51,9 @@ export function FootballPassport({ player, className }: { player: Player; classN
             <BadgeCheck className="size-3.5" /> Verified identity
           </span>
         ) : (
-          <span className="rounded-full bg-warning/20 px-3 py-1 text-xs font-semibold text-warning">Verification pending</span>
+          <span className="rounded-full bg-warning/20 px-3 py-1 text-xs font-semibold text-warning">
+            Verification pending
+          </span>
         )}
       </div>
 
@@ -43,9 +61,17 @@ export function FootballPassport({ player, className }: { player: Player; classN
         <div className="flex items-center gap-4 md:block">
           <div className="relative size-28 shrink-0 overflow-hidden rounded-2xl ring-1 ring-ink-border md:size-36">
             {player.photo ? (
-              <img src={player.photo} alt={player.name} width={144} height={144} className="size-full object-cover" />
+              <img
+                src={player.photo}
+                alt={player.name}
+                width={144}
+                height={144}
+                className="size-full object-cover"
+              />
             ) : (
-              <div className="grid size-full place-items-center bg-ink-foreground/10 font-display text-3xl">{player.name[0]}</div>
+              <div className="grid size-full place-items-center bg-ink-foreground/10 font-display text-3xl">
+                {player.name[0]}
+              </div>
             )}
           </div>
           <div className="md:hidden">
@@ -57,7 +83,9 @@ export function FootballPassport({ player, className }: { player: Player; classN
         <div className="min-w-0">
           <div className="hidden md:block">
             <div className="text-label text-ink-muted">Name</div>
-            <h2 className="mt-1 font-display text-3xl font-semibold tracking-tight">{player.name}</h2>
+            <h2 className="mt-1 font-display text-3xl font-semibold tracking-tight">
+              {player.name}
+            </h2>
             <FootballIdTag id={player.footballId} tone="ink" className="mt-3 text-sm" />
           </div>
           <dl className="grid grid-cols-2 gap-x-6 gap-y-4 md:mt-6 md:grid-cols-3">
@@ -78,7 +106,10 @@ export function FootballPassport({ player, className }: { player: Player; classN
         </div>
       </div>
 
-      <div className="border-t border-ink-border bg-ink-foreground/[0.03] px-5 py-3 font-mono text-[10px] leading-relaxed tracking-[0.2em] text-ink-muted md:px-7 md:text-xs" aria-hidden>
+      <div
+        className="border-t border-ink-border bg-ink-foreground/[0.03] px-5 py-3 font-mono text-[10px] leading-relaxed tracking-[0.2em] text-ink-muted md:px-7 md:text-xs"
+        aria-hidden
+      >
         <div className="truncate">{l1}</div>
         <div className="truncate">{l2}</div>
       </div>

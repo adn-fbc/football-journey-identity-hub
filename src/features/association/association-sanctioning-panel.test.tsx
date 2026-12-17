@@ -67,9 +67,7 @@ describe("AssociationSanctioningPanel", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Request sanction" }));
 
-    await waitFor(() =>
-      expect(mocks.submitRequest).toHaveBeenCalledWith("competition-1"),
-    );
+    await waitFor(() => expect(mocks.submitRequest).toHaveBeenCalledWith("competition-1"));
   });
 
   it("requires a reason and submits reviewer decisions", async () => {

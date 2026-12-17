@@ -4,9 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Section } from "@/components/ds/section";
 import { StatusBadge } from "@/components/ds/status-badge";
-import {
-  listPlayerIdentityDocuments,
-} from "@/data/repository";
+import { listPlayerIdentityDocuments } from "@/data/repository";
 import type { StoredIdentityDocument } from "@/data/repository";
 import { uploadIdentityDocument } from "@/data/identity-registry-service";
 import {
@@ -70,9 +68,7 @@ function DocumentStatusList({
             <div className="min-w-0 flex-1">
               <p className="text-small font-semibold text-foreground">{DOCUMENT_LABELS[kind]}</p>
               {document && (
-                <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                  {document.fileName}
-                </p>
+                <p className="mt-0.5 truncate text-xs text-muted-foreground">{document.fileName}</p>
               )}
             </div>
             <StatusBadge
@@ -107,7 +103,10 @@ function useIdentityDocuments(playerId: string) {
   const upload = async (file: File, kind: IdentityDocumentKind) => {
     try {
       const uploaded = await uploadIdentityDocument(playerId, kind, file);
-      setDocuments((current) => [uploaded, ...current.filter((document) => document.kind !== kind)]);
+      setDocuments((current) => [
+        uploaded,
+        ...current.filter((document) => document.kind !== kind),
+      ]);
       toast.success(
         uploaded.source === "mock"
           ? `${DOCUMENT_LABELS[kind]} dicatat dalam mode mock`
@@ -118,7 +117,7 @@ function useIdentityDocuments(playerId: string) {
               ? "Metadata tersimpan sementara; berkas fisik belum diunggah."
               : "Asosiasi akan meninjau dokumen untuk verifikasi usia pemain.",
         },
-            );
+      );
     } catch (error) {
       toast.error("Dokumen belum berhasil dikirim", {
         description: error instanceof Error ? error.message : "Silakan coba kembali.",
@@ -162,9 +161,10 @@ export function OfficialIdentityVerification({ playerId }: { playerId: string })
   });
   const birthCertificate = documents.find((document) => document.kind === "birth_certificate");
   const familyCard = documents.find((document) => document.kind === "family_card");
-  const ageVerified = serverStatus?.source === "supabase"
-    ? serverStatus.player?.verificationStatus === "verified"
-    : birthCertificate?.status === "verified";
+  const ageVerified =
+    serverStatus?.source === "supabase"
+      ? serverStatus.player?.verificationStatus === "verified"
+      : birthCertificate?.status === "verified";
   const hasMissingDocument = !birthCertificate || !familyCard;
 
   const openDocument = async (storagePath: string) => {

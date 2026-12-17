@@ -5,11 +5,18 @@ import { TeamCrest } from "@/components/ds/team-crest";
 import { DataTable } from "@/components/ds/data-table";
 import { Section } from "@/components/ds/section";
 import { StatCard } from "@/components/ds/stat-card";
-import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart";
 import { Progress } from "@/components/ui/progress";
 import { HIDDEN_LABEL, type CompetitionAnalytics } from "./analytics-model";
 
-const resultsConfig = { count: { label: "Matches", color: "var(--chart-1)" } } satisfies ChartConfig;
+const resultsConfig = {
+  count: { label: "Matches", color: "var(--chart-1)" },
+} satisfies ChartConfig;
 const RESULT_COLORS = ["var(--chart-1)", "var(--chart-5)", "var(--chart-2)"];
 
 export function CompetitionAnalyticsView({ data }: { data: CompetitionAnalytics }) {
@@ -17,10 +24,30 @@ export function CompetitionAnalyticsView({ data }: { data: CompetitionAnalytics 
   return (
     <div className="space-y-6">
       <section aria-label="Key figures" className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-        <StatCard label="Teams" value={kpis.teams} hint={`${data.categories.length} categories`} icon={Shield} />
-        <StatCard label="Matches played" value={`${kpis.played}/${kpis.total}`} hint="Cancelled fixtures excluded" icon={Swords} />
-        <StatCard label="Goals per match" value={kpis.goalsPerMatch} hint="Completed matches" icon={Goal} />
-        <StatCard label="Cards" value={kpis.cards} hint="Yellow and red, all categories" icon={CircleDot} />
+        <StatCard
+          label="Teams"
+          value={kpis.teams}
+          hint={`${data.categories.length} categories`}
+          icon={Shield}
+        />
+        <StatCard
+          label="Matches played"
+          value={`${kpis.played}/${kpis.total}`}
+          hint="Cancelled fixtures excluded"
+          icon={Swords}
+        />
+        <StatCard
+          label="Goals per match"
+          value={kpis.goalsPerMatch}
+          hint="Completed matches"
+          icon={Goal}
+        />
+        <StatCard
+          label="Cards"
+          value={kpis.cards}
+          hint="Yellow and red, all categories"
+          icon={CircleDot}
+        />
       </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -30,23 +57,52 @@ export function CompetitionAnalyticsView({ data }: { data: CompetitionAnalytics 
             rows={data.categories}
             getRowId={(r) => r.label}
             columns={[
-              { key: "cat", header: "Category", cell: (r) => <span className="font-semibold">{r.label}</span> },
-              { key: "teams", header: "Teams", className: "tabular-nums", cell: (r) => (r.hidden ? "—" : r.teams) },
-              { key: "players", header: "Players", className: "tabular-nums", cell: (r) => (r.hidden ? <Hidden /> : r.players) },
               {
-                key: "progress", header: "Played", hideBelow: "sm",
-                cell: (r) => (r.hidden ? "—" : (
-                  <div className="flex items-center gap-2">
-                    <span className="text-small tabular-nums">{r.played}/{r.scheduled}</span>
-                    <Progress value={r.progress} className="h-1.5 w-16" aria-label={`${r.label} matches played`} />
-                  </div>
-                )),
+                key: "cat",
+                header: "Category",
+                cell: (r) => <span className="font-semibold">{r.label}</span>,
+              },
+              {
+                key: "teams",
+                header: "Teams",
+                className: "tabular-nums",
+                cell: (r) => (r.hidden ? "—" : r.teams),
+              },
+              {
+                key: "players",
+                header: "Players",
+                className: "tabular-nums",
+                cell: (r) => (r.hidden ? <Hidden /> : r.players),
+              },
+              {
+                key: "progress",
+                header: "Played",
+                hideBelow: "sm",
+                cell: (r) =>
+                  r.hidden ? (
+                    "—"
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <span className="text-small tabular-nums">
+                        {r.played}/{r.scheduled}
+                      </span>
+                      <Progress
+                        value={r.progress}
+                        className="h-1.5 w-16"
+                        aria-label={`${r.label} matches played`}
+                      />
+                    </div>
+                  ),
               },
             ]}
             mobileRow={(r) => (
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold">{r.label}</span>
-                <span className="text-small text-muted-foreground">{r.hidden ? HIDDEN_LABEL : `${r.teams} teams · ${r.players} players · ${r.played}/${r.scheduled} played`}</span>
+                <span className="text-small text-muted-foreground">
+                  {r.hidden
+                    ? HIDDEN_LABEL
+                    : `${r.teams} teams · ${r.players} players · ${r.played}/${r.scheduled} played`}
+                </span>
               </div>
             )}
           />
@@ -60,7 +116,9 @@ export function CompetitionAnalyticsView({ data }: { data: CompetitionAnalytics 
               <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
               <ChartTooltip content={<ChartTooltipContent hideIndicator />} />
               <Bar dataKey="count" radius={6}>
-                {data.results.map((r, i) => <Cell key={r.label} fill={RESULT_COLORS[i] ?? "var(--chart-1)"} />)}
+                {data.results.map((r, i) => (
+                  <Cell key={r.label} fill={RESULT_COLORS[i] ?? "var(--chart-1)"} />
+                ))}
               </Bar>
             </BarChart>
           </ChartContainer>
@@ -74,21 +132,36 @@ export function CompetitionAnalyticsView({ data }: { data: CompetitionAnalytics 
           getRowId={(r) => r.teamId}
           columns={[
             {
-              key: "team", header: "Team",
+              key: "team",
+              header: "Team",
               cell: (r) => (
-                <Link to="/teams/$teamId" params={{ teamId: r.teamId }} className="flex items-center gap-2.5 font-semibold hover:text-primary">
+                <Link
+                  to="/teams/$teamId"
+                  params={{ teamId: r.teamId }}
+                  className="flex items-center gap-2.5 font-semibold hover:text-primary"
+                >
                   <TeamCrest teamId={r.teamId} size="sm" /> {r.label}
                 </Link>
               ),
             },
             { key: "played", header: "Played", className: "tabular-nums", cell: (r) => r.played },
             { key: "scored", header: "Scored", className: "tabular-nums", cell: (r) => r.scored },
-            { key: "conceded", header: "Conceded", className: "tabular-nums", hideBelow: "sm", cell: (r) => r.conceded },
+            {
+              key: "conceded",
+              header: "Conceded",
+              className: "tabular-nums",
+              hideBelow: "sm",
+              cell: (r) => r.conceded,
+            },
           ]}
           mobileRow={(r) => (
             <div className="flex items-center justify-between gap-3">
-              <span className="flex items-center gap-2.5 text-sm font-semibold"><TeamCrest teamId={r.teamId} size="sm" /> {r.label}</span>
-              <span className="text-small tabular-nums text-muted-foreground">{r.scored} scored · {r.conceded} conceded</span>
+              <span className="flex items-center gap-2.5 text-sm font-semibold">
+                <TeamCrest teamId={r.teamId} size="sm" /> {r.label}
+              </span>
+              <span className="text-small tabular-nums text-muted-foreground">
+                {r.scored} scored · {r.conceded} conceded
+              </span>
             </div>
           )}
         />
@@ -98,5 +171,9 @@ export function CompetitionAnalyticsView({ data }: { data: CompetitionAnalytics 
 }
 
 function Hidden() {
-  return <span className="inline-flex items-center gap-1 text-small text-muted-foreground"><EyeOff className="size-3.5" /> Hidden</span>;
+  return (
+    <span className="inline-flex items-center gap-1 text-small text-muted-foreground">
+      <EyeOff className="size-3.5" /> Hidden
+    </span>
+  );
 }

@@ -67,12 +67,28 @@ const officialProfiles: Record<OfficialRole, OfficialProfileSnapshot> = {
     licenseStatus: "active",
     validUntil: "2027-12-31",
     activeAssignments: [
-      { id: "ref-myc-01", competition: "Makassar Youth Cup 2027", matchOrEvent: "Garuda U10 vs Phinisi U10", date: "2027-01-24", role: "Wasit utama" },
-      { id: "ref-myc-02", competition: "Makassar Youth Cup 2027", matchOrEvent: "Pemeriksaan perangkat pertandingan", date: "2027-01-25", role: "Wasit utama" },
+      {
+        id: "ref-myc-01",
+        competition: "Makassar Youth Cup 2027",
+        matchOrEvent: "Garuda U10 vs Phinisi U10",
+        date: "2027-01-24",
+        role: "Wasit utama",
+      },
+      {
+        id: "ref-myc-02",
+        competition: "Makassar Youth Cup 2027",
+        matchOrEvent: "Pemeriksaan perangkat pertandingan",
+        date: "2027-01-25",
+        role: "Wasit utama",
+      },
     ],
     accreditations: [
       { name: "Wasit Sepak Bola Lisensi C1", issuer: "PSSI", year: 2024 },
-      { name: "Penyegaran Peraturan Permainan", issuer: "Asprov PSSI Sulawesi Selatan", year: 2026 },
+      {
+        name: "Penyegaran Peraturan Permainan",
+        issuer: "Asprov PSSI Sulawesi Selatan",
+        year: 2026,
+      },
     ],
   },
   scout: {
@@ -85,8 +101,20 @@ const officialProfiles: Record<OfficialRole, OfficialProfileSnapshot> = {
     licenseStatus: "verified",
     validUntil: "2027-08-31",
     activeAssignments: [
-      { id: "scout-myc-01", competition: "Makassar Youth Cup 2027", matchOrEvent: "Observasi Garuda U12 vs SSB Gowa FA", date: "2027-01-26", role: "Talent scout" },
-      { id: "scout-event-02", competition: "Festival Sepak Bola Sulsel", matchOrEvent: "Sesi observasi pemain U14", date: "2027-02-08", role: "Talent scout" },
+      {
+        id: "scout-myc-01",
+        competition: "Makassar Youth Cup 2027",
+        matchOrEvent: "Observasi Garuda U12 vs SSB Gowa FA",
+        date: "2027-01-26",
+        role: "Talent scout",
+      },
+      {
+        id: "scout-event-02",
+        competition: "Festival Sepak Bola Sulsel",
+        matchOrEvent: "Sesi observasi pemain U14",
+        date: "2027-02-08",
+        role: "Talent scout",
+      },
     ],
     accreditations: [
       { name: "Talent Identification PSSI", issuer: "PSSI", year: 2025 },
@@ -103,8 +131,20 @@ const officialProfiles: Record<OfficialRole, OfficialProfileSnapshot> = {
     licenseStatus: "active",
     validUntil: "2027-11-30",
     activeAssignments: [
-      { id: "org-myc-01", competition: "Makassar Youth Cup 2027", matchOrEvent: "Koordinasi hari pertandingan", date: "2027-01-24", role: "Match commissioner" },
-      { id: "org-myc-02", competition: "Makassar Youth Cup 2027", matchOrEvent: "Verifikasi daftar pemain U10", date: "2027-01-24", role: "Penyelenggara" },
+      {
+        id: "org-myc-01",
+        competition: "Makassar Youth Cup 2027",
+        matchOrEvent: "Koordinasi hari pertandingan",
+        date: "2027-01-24",
+        role: "Match commissioner",
+      },
+      {
+        id: "org-myc-02",
+        competition: "Makassar Youth Cup 2027",
+        matchOrEvent: "Verifikasi daftar pemain U10",
+        date: "2027-01-24",
+        role: "Penyelenggara",
+      },
     ],
     accreditations: [
       { name: "Match Commissioner Daerah", issuer: "Asprov PSSI Sulawesi Selatan", year: 2023 },
@@ -121,8 +161,20 @@ const officialProfiles: Record<OfficialRole, OfficialProfileSnapshot> = {
     licenseStatus: "verified",
     validUntil: "2028-03-31",
     activeAssignments: [
-      { id: "assoc-01", competition: "Makassar Youth Cup 2027", matchOrEvent: "Supervisi pelaksanaan kompetisi", date: "2027-01-24", role: "Perwakilan Asprov" },
-      { id: "assoc-02", competition: "Asprov PSSI Sulawesi Selatan", matchOrEvent: "Rapat koordinasi kompetisi usia muda", date: "2027-02-12", role: "Sekretaris eksekutif" },
+      {
+        id: "assoc-01",
+        competition: "Makassar Youth Cup 2027",
+        matchOrEvent: "Supervisi pelaksanaan kompetisi",
+        date: "2027-01-24",
+        role: "Perwakilan Asprov",
+      },
+      {
+        id: "assoc-02",
+        competition: "Asprov PSSI Sulawesi Selatan",
+        matchOrEvent: "Rapat koordinasi kompetisi usia muda",
+        date: "2027-02-12",
+        role: "Sekretaris eksekutif",
+      },
     ],
     accreditations: [
       { name: "Administrasi Organisasi Sepak Bola", issuer: "PSSI", year: 2019 },
@@ -141,7 +193,9 @@ function findPlayer(query: string): Player | undefined {
 
   const normalizedQuery = query.trim().toLocaleLowerCase("id-ID");
   if (!normalizedQuery) return undefined;
-  return listPlayers().find((player) => player.name.toLocaleLowerCase("id-ID").includes(normalizedQuery));
+  return listPlayers().find((player) =>
+    player.name.toLocaleLowerCase("id-ID").includes(normalizedQuery),
+  );
 }
 
 function getRelationshipStatus(player: Player): PlayerAffiliationStatus {
@@ -170,8 +224,11 @@ export function verifyPlayerEligibility(queryIdOrName: string): PlayerEligibilit
   if (!player) return { found: false };
 
   const relationshipStatus = getRelationshipStatus(player);
-  const organizationAffiliation = listPlayerAffiliations(player.id, { includeHistorical: true }).find(
-    (affiliation) => affiliation.kind === "organization" && affiliation.status === relationshipStatus,
+  const organizationAffiliation = listPlayerAffiliations(player.id, {
+    includeHistorical: true,
+  }).find(
+    (affiliation) =>
+      affiliation.kind === "organization" && affiliation.status === relationshipStatus,
   );
   const organization = getOrganization(organizationAffiliation?.organizationId ?? player.orgId);
   const checks = {

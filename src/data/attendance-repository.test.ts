@@ -26,10 +26,22 @@ describe("attendance repository", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error("Expected attendance to be saved");
     expect(result.records).toHaveLength(2);
-    expect(result.records).toEqual(expect.arrayContaining([
-      expect.objectContaining({ playerId: "p-123", status: "present", recordedByActorId: "coach-hendra", recordedAt }),
-      expect.objectContaining({ playerId: "p-124", status: "late", recordedByActorId: "coach-hendra", recordedAt }),
-    ]));
+    expect(result.records).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          playerId: "p-123",
+          status: "present",
+          recordedByActorId: "coach-hendra",
+          recordedAt,
+        }),
+        expect.objectContaining({
+          playerId: "p-124",
+          status: "late",
+          recordedByActorId: "coach-hendra",
+          recordedAt,
+        }),
+      ]),
+    );
   });
 
   it("allows a linked guardian to check in during the window and rejects a late check-in", () => {
@@ -40,7 +52,8 @@ describe("attendance repository", () => {
       now: new Date("2027-02-14T15:40:00"),
     });
     expect(allowed.ok).toBe(true);
-    if (allowed.ok) expect(allowed.record).toMatchObject({ status: "present", recordedByActorId: "g-1" });
+    if (allowed.ok)
+      expect(allowed.record).toMatchObject({ status: "present", recordedByActorId: "g-1" });
 
     const closed = guardianSelfCheckIn({
       sessionId: "s0",
@@ -59,10 +72,20 @@ describe("attendance repository", () => {
       now: new Date("2027-02-14T15:40:00"),
     });
     expect(allowed.ok).toBe(true);
-    if (allowed.ok) expect(allowed.record).toMatchObject({ status: "present", recordedByActorId: "p-123", recordedByRole: "player" });
+    if (allowed.ok)
+      expect(allowed.record).toMatchObject({
+        status: "present",
+        recordedByActorId: "p-123",
+        recordedByRole: "player",
+      });
 
-    expect(playerSelfCheckIn({ sessionId: "s0", playerId: "p-124", now: new Date("2027-02-14T15:40:00") }))
-      .toMatchObject({ ok: false, reason: "player_access_denied" });
+    expect(
+      playerSelfCheckIn({
+        sessionId: "s0",
+        playerId: "p-124",
+        now: new Date("2027-02-14T15:40:00"),
+      }),
+    ).toMatchObject({ ok: false, reason: "player_access_denied" });
   });
 
   it("pre-marks a reported absence as excused and exposes the reason to a coach, not a guardian", () => {
@@ -76,9 +99,19 @@ describe("attendance repository", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error("Expected the advance absence to be recorded");
     expect(result.record).toMatchObject({ status: "excused", recordedByActorId: "g-1" });
-    expect(getAttendanceAbsenceNotices("garuda-u10", { role: "coach", coachName: "Coach Hendra Saputra" }))
-      .toEqual(expect.arrayContaining([expect.objectContaining({ playerId: "p-123", reason: "Medical appointment" })]));
-    expect(getAttendanceAbsenceNotices("garuda-u10", { role: "parent", guardianId: "g-1" })).toEqual([]);
+    expect(
+      getAttendanceAbsenceNotices("garuda-u10", {
+        role: "coach",
+        coachName: "Coach Hendra Saputra",
+      }),
+    ).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ playerId: "p-123", reason: "Medical appointment" }),
+      ]),
+    );
+    expect(
+      getAttendanceAbsenceNotices("garuda-u10", { role: "parent", guardianId: "g-1" }),
+    ).toEqual([]);
   });
 
   it("calculates team rates from records and excludes excused sessions from the denominator", () => {
@@ -106,7 +139,9 @@ describe("attendance repository", () => {
       absentSessions: 2,
       rate: 88.9,
     });
-    expect(calculateTeamAttendanceRate([playerSummary, calculateAttendanceSummary("p-124", [])])).toBe(88.9);
+    expect(
+      calculateTeamAttendanceRate([playerSummary, calculateAttendanceSummary("p-124", [])]),
+    ).toBe(88.9);
   });
 
   it("denies an unassigned coach from writing another team's roster", () => {

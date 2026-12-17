@@ -1,6 +1,18 @@
-import { ACCREDITATION_QUEUE, COACH_LICENCES, FEDERATION_METRICS, NATIONAL_SANCTIONS, PLAYER_PASSPORTS } from "./federation-mock";
+import {
+  ACCREDITATION_QUEUE,
+  COACH_LICENCES,
+  FEDERATION_METRICS,
+  NATIONAL_SANCTIONS,
+  PLAYER_PASSPORTS,
+} from "./federation-mock";
 
-export type { AccreditationRecord, CoachLicenceRecord, FederationMetrics, NationalSanction, PlayerPassportRecord } from "./federation-mock";
+export type {
+  AccreditationRecord,
+  CoachLicenceRecord,
+  FederationMetrics,
+  NationalSanction,
+  PlayerPassportRecord,
+} from "./federation-mock";
 
 export const getFederationMetrics = () => ({ ...FEDERATION_METRICS });
 export const listAccreditationQueue = () => ACCREDITATION_QUEUE.map((record) => ({ ...record }));

@@ -66,7 +66,9 @@ export function CompetitionOversightDetail({
   const { role } = useRole();
   const [copied, setCopied] = useState(false);
   const matches = listMatches({ competitionId: competition.id });
-  const reference = competitionReferences[competition.id] ?? `COMP-${competition.city.slice(0, 2).toUpperCase()}-${competition.id.toUpperCase()}`;
+  const reference =
+    competitionReferences[competition.id] ??
+    `COMP-${competition.city.slice(0, 2).toUpperCase()}-${competition.id.toUpperCase()}`;
 
   const attentionItems = [
     {
@@ -78,15 +80,28 @@ export function CompetitionOversightDetail({
     {
       title: "Credential Status",
       status: "Under Review",
-      summary: "Assigned role credentials were validated and are awaiting final association confirmation.",
+      summary:
+        "Assigned role credentials were validated and are awaiting final association confirmation.",
       updated: "10 Nov 2026",
     },
   ];
 
   const governanceHistory = [
-    { date: "12 Nov 2026", title: "Eligibility signal created", detail: "Review triggered for participation context." },
-    { date: "10 Nov 2026", title: "Competition became active", detail: "Association monitoring activated for the current season." },
-    { date: "02 Nov 2026", title: "Association review completed", detail: "Initial governance context confirmed." },
+    {
+      date: "12 Nov 2026",
+      title: "Eligibility signal created",
+      detail: "Review triggered for participation context.",
+    },
+    {
+      date: "10 Nov 2026",
+      title: "Competition became active",
+      detail: "Association monitoring activated for the current season.",
+    },
+    {
+      date: "02 Nov 2026",
+      title: "Association review completed",
+      detail: "Initial governance context confirmed.",
+    },
   ];
 
   const handleCopy = async () => {
@@ -129,8 +144,13 @@ export function CompetitionOversightDetail({
 
   return (
     <div className="space-y-6">
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-small text-muted-foreground">
-        <a href="/competitions/oversight" className="hover:text-foreground">Competition Oversight</a>
+      <nav
+        aria-label="Breadcrumb"
+        className="flex flex-wrap items-center gap-2 text-small text-muted-foreground"
+      >
+        <a href="/competitions/oversight" className="hover:text-foreground">
+          Competition Oversight
+        </a>
         <span aria-hidden="true">/</span>
         <span className="font-medium text-foreground">Competition detail</span>
       </nav>
@@ -144,10 +164,23 @@ export function CompetitionOversightDetail({
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-h1">{competition.name}</h1>
-              <StatusBadge status={competition.status === "active" ? "active" : competition.status === "pending" ? "pending" : competition.status === "completed" ? "completed" : "scheduled"} label={lifecycleLabel(competition.status)} />
+              <StatusBadge
+                status={
+                  competition.status === "active"
+                    ? "active"
+                    : competition.status === "pending"
+                      ? "pending"
+                      : competition.status === "completed"
+                        ? "completed"
+                        : "scheduled"
+                }
+                label={lifecycleLabel(competition.status)}
+              />
             </div>
             <p className="mt-1 flex flex-wrap items-center gap-x-3 text-small text-muted-foreground">
-              <span>{competition.format} · {competition.categories[0]?.label ?? "Youth"}</span>
+              <span>
+                {competition.format} · {competition.categories[0]?.label ?? "Youth"}
+              </span>
               <span>{competition.city}</span>
             </p>
           </div>
@@ -182,13 +215,7 @@ export function CompetitionOversightDetail({
       </section>
 
       <nav className="surface flex flex-wrap gap-2 p-2">
-        {[
-          "Overview",
-          "Governance",
-          "Participation",
-          "Match Context",
-          "History",
-        ].map((item) => (
+        {["Overview", "Governance", "Participation", "Match Context", "History"].map((item) => (
           <a
             key={item}
             href={`#${item.toLowerCase().replace(/\s+/g, "-")}`}
@@ -204,11 +231,35 @@ export function CompetitionOversightDetail({
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           <div className="rounded-lg border bg-muted/30 p-4">
             <div className="text-label text-muted-foreground">Competition Lifecycle</div>
-            <div className="mt-2"><StatusBadge status={competition.status === "active" ? "active" : competition.status === "pending" ? "pending" : competition.status === "completed" ? "completed" : "archived"} label={lifecycleLabel(competition.status)} /></div>
+            <div className="mt-2">
+              <StatusBadge
+                status={
+                  competition.status === "active"
+                    ? "active"
+                    : competition.status === "pending"
+                      ? "pending"
+                      : competition.status === "completed"
+                        ? "completed"
+                        : "archived"
+                }
+                label={lifecycleLabel(competition.status)}
+              />
+            </div>
           </div>
           <div className="rounded-lg border bg-muted/30 p-4">
             <div className="text-label text-muted-foreground">Oversight Condition</div>
-            <div className="mt-2"><StatusBadge status={oversightStatus(competition) === "Normal" ? "active" : oversightStatus(competition) === "Under Review" ? "draft" : "pending"} label={oversightStatus(competition)} /></div>
+            <div className="mt-2">
+              <StatusBadge
+                status={
+                  oversightStatus(competition) === "Normal"
+                    ? "active"
+                    : oversightStatus(competition) === "Under Review"
+                      ? "draft"
+                      : "pending"
+                }
+                label={oversightStatus(competition)}
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -224,7 +275,11 @@ export function CompetitionOversightDetail({
                   <div className="mt-1 font-semibold text-foreground">{item.status}</div>
                   <p className="mt-2 text-small text-muted-foreground">{item.summary}</p>
                 </div>
-                <div className="text-small text-muted-foreground">Last updated<br />{item.updated}</div>
+                <div className="text-small text-muted-foreground">
+                  Last updated
+                  <br />
+                  {item.updated}
+                </div>
               </div>
             </div>
           ))}
@@ -236,19 +291,32 @@ export function CompetitionOversightDetail({
           <h2 className="text-h3">Overview</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div className="rounded-lg border p-3">
-              <div className="flex items-center gap-2 text-small text-muted-foreground"><Building2 className="size-4" /> Competition Type</div>
+              <div className="flex items-center gap-2 text-small text-muted-foreground">
+                <Building2 className="size-4" /> Competition Type
+              </div>
               <div className="mt-2 font-medium text-foreground">{competition.format}</div>
             </div>
             <div className="rounded-lg border p-3">
-              <div className="flex items-center gap-2 text-small text-muted-foreground"><Trophy className="size-4" /> Category</div>
-              <div className="mt-2 font-medium text-foreground">{competition.categories[0]?.label ?? "Youth"}</div>
+              <div className="flex items-center gap-2 text-small text-muted-foreground">
+                <Trophy className="size-4" /> Category
+              </div>
+              <div className="mt-2 font-medium text-foreground">
+                {competition.categories[0]?.label ?? "Youth"}
+              </div>
             </div>
             <div className="rounded-lg border p-3">
-              <div className="flex items-center gap-2 text-small text-muted-foreground"><CalendarDays className="size-4" /> Competition Period</div>
-              <div className="mt-2 font-medium text-foreground">{fmtDate(competition.start, "d MMM yyyy")} – {fmtDate(competition.end, "d MMM yyyy")}</div>
+              <div className="flex items-center gap-2 text-small text-muted-foreground">
+                <CalendarDays className="size-4" /> Competition Period
+              </div>
+              <div className="mt-2 font-medium text-foreground">
+                {fmtDate(competition.start, "d MMM yyyy")} –{" "}
+                {fmtDate(competition.end, "d MMM yyyy")}
+              </div>
             </div>
             <div className="rounded-lg border p-3">
-              <div className="flex items-center gap-2 text-small text-muted-foreground"><MapPin className="size-4" /> Primary Location</div>
+              <div className="flex items-center gap-2 text-small text-muted-foreground">
+                <MapPin className="size-4" /> Primary Location
+              </div>
               <div className="mt-2 font-medium text-foreground">{competition.city}</div>
             </div>
           </div>
@@ -259,12 +327,16 @@ export function CompetitionOversightDetail({
           <h2 className="text-h3">Organizer & Association Context</h2>
           <div className="mt-4 space-y-4">
             <div className="rounded-lg border p-3">
-              <div className="flex items-center gap-2 text-small text-muted-foreground"><Landmark className="size-4" /> Organizer</div>
+              <div className="flex items-center gap-2 text-small text-muted-foreground">
+                <Landmark className="size-4" /> Organizer
+              </div>
               <div className="mt-2 font-semibold text-foreground">{competition.organizer}</div>
             </div>
             <div className="rounded-lg border p-3">
               <div className="text-label text-muted-foreground">Association relationship</div>
-              <div className="mt-2 font-medium text-foreground">Authorized competition oversight</div>
+              <div className="mt-2 font-medium text-foreground">
+                Authorized competition oversight
+              </div>
             </div>
             <div className="rounded-lg border p-3">
               <div className="text-label text-muted-foreground">Oversight scope</div>
@@ -278,18 +350,40 @@ export function CompetitionOversightDetail({
         <section className="surface p-5 md:p-6">
           <h2 className="text-h3">Participation</h2>
           <div className="mt-4 space-y-3">
-            <div className="rounded-lg border p-3"><div className="text-label text-muted-foreground">Registered organizations</div><div className="mt-2 text-xl font-semibold">16</div></div>
-            <div className="rounded-lg border p-3"><div className="text-label text-muted-foreground">Active teams</div><div className="mt-2 text-xl font-semibold">24</div></div>
-            <div className="rounded-lg border p-3"><div className="text-label text-muted-foreground">Authorized participants</div><div className="mt-2 text-xl font-semibold">384</div></div>
+            <div className="rounded-lg border p-3">
+              <div className="text-label text-muted-foreground">Registered organizations</div>
+              <div className="mt-2 text-xl font-semibold">16</div>
+            </div>
+            <div className="rounded-lg border p-3">
+              <div className="text-label text-muted-foreground">Active teams</div>
+              <div className="mt-2 text-xl font-semibold">24</div>
+            </div>
+            <div className="rounded-lg border p-3">
+              <div className="text-label text-muted-foreground">Authorized participants</div>
+              <div className="mt-2 text-xl font-semibold">384</div>
+            </div>
           </div>
         </section>
 
         <section className="surface p-5 md:p-6">
           <h2 className="text-h3">Match summary</h2>
           <div className="mt-4 space-y-3">
-            <div className="rounded-lg border p-3"><div className="text-label text-muted-foreground">Scheduled</div><div className="mt-2 text-xl font-semibold">{matches.filter((match) => match.status === "scheduled").length}</div></div>
-            <div className="rounded-lg border p-3"><div className="text-label text-muted-foreground">Completed</div><div className="mt-2 text-xl font-semibold">{matches.filter((match) => match.status === "completed").length}</div></div>
-            <div className="rounded-lg border p-3"><div className="text-label text-muted-foreground">Operational attention</div><div className="mt-2 text-xl font-semibold">1 item</div></div>
+            <div className="rounded-lg border p-3">
+              <div className="text-label text-muted-foreground">Scheduled</div>
+              <div className="mt-2 text-xl font-semibold">
+                {matches.filter((match) => match.status === "scheduled").length}
+              </div>
+            </div>
+            <div className="rounded-lg border p-3">
+              <div className="text-label text-muted-foreground">Completed</div>
+              <div className="mt-2 text-xl font-semibold">
+                {matches.filter((match) => match.status === "completed").length}
+              </div>
+            </div>
+            <div className="rounded-lg border p-3">
+              <div className="text-label text-muted-foreground">Operational attention</div>
+              <div className="mt-2 text-xl font-semibold">1 item</div>
+            </div>
           </div>
         </section>
 
@@ -297,8 +391,12 @@ export function CompetitionOversightDetail({
           <h2 className="text-h3">Check-in context</h2>
           <div className="mt-4 space-y-3">
             <div className="rounded-lg border p-3">
-              <div className="flex items-center gap-2 text-small text-muted-foreground"><ClipboardCheck className="size-4" /> Match check-in</div>
-              <div className="mt-2"><StatusBadge status="active" label="Normal" /></div>
+              <div className="flex items-center gap-2 text-small text-muted-foreground">
+                <ClipboardCheck className="size-4" /> Match check-in
+              </div>
+              <div className="mt-2">
+                <StatusBadge status="active" label="Normal" />
+              </div>
             </div>
             <div className="rounded-lg border p-3">
               <div className="text-label text-muted-foreground">Recent exceptions</div>
@@ -329,9 +427,15 @@ export function CompetitionOversightDetail({
       <section className="surface p-5 md:p-6">
         <h2 className="text-h3">Contextual Actions</h2>
         <div className="mt-4 flex flex-wrap gap-3">
-          <Button variant="outline"><Trophy className="size-4" /> View competition</Button>
-          <Button variant="outline"><Building2 className="size-4" /> View organizer</Button>
-          <Button variant="outline"><AlertTriangle className="size-4" /> Review governance context</Button>
+          <Button variant="outline">
+            <Trophy className="size-4" /> View competition
+          </Button>
+          <Button variant="outline">
+            <Building2 className="size-4" /> View organizer
+          </Button>
+          <Button variant="outline">
+            <AlertTriangle className="size-4" /> Review governance context
+          </Button>
         </div>
       </section>
     </div>

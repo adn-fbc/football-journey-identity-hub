@@ -17,13 +17,33 @@ export interface AssistantContext {
 }
 
 export const ASSISTANT_PROMPTS: Record<RoleId, AssistantPrompt[]> = {
-  player: [{ label: "My next activity", question: "When is my next training?" }, { label: "My identity", question: "What is my Football ID status?" }],
-  parent: [{ label: "Upcoming training schedule", question: "Show the upcoming training schedule for my child." }, { label: "Consent settings", question: "What information can I see?" }],
-  coach: [{ label: "Check squad attendance", question: "Check squad attendance." }, { label: "Next training", question: "When is our next training?" }],
-  org_admin: [{ label: "License expiry warning", question: "Which coach licenses are expiring?" }, { label: "Organization status", question: "Summarize our registry status." }],
-  competition_organizer: [{ label: "Competition schedule", question: "When is the next competition activity?" }, { label: "Team attendance", question: "Check squad attendance." }],
+  player: [
+    { label: "My next activity", question: "When is my next training?" },
+    { label: "My identity", question: "What is my Football ID status?" },
+  ],
+  parent: [
+    {
+      label: "Upcoming training schedule",
+      question: "Show the upcoming training schedule for my child.",
+    },
+    { label: "Consent settings", question: "What information can I see?" },
+  ],
+  coach: [
+    { label: "Check squad attendance", question: "Check squad attendance." },
+    { label: "Next training", question: "When is our next training?" },
+  ],
+  org_admin: [
+    { label: "License expiry warning", question: "Which coach licenses are expiring?" },
+    { label: "Organization status", question: "Summarize our registry status." },
+  ],
+  competition_organizer: [
+    { label: "Competition schedule", question: "When is the next competition activity?" },
+    { label: "Team attendance", question: "Check squad attendance." },
+  ],
   referee: [{ label: "Assigned matches", question: "What is in my match assignment?" }],
-  scout: [{ label: "Approved watchlist", question: "How many consent-approved prospects are visible?" }],
+  scout: [
+    { label: "Approved watchlist", question: "How many consent-approved prospects are visible?" },
+  ],
   association: [{ label: "Registry overview", question: "Summarize the national registry." }],
 };
 

@@ -1,18 +1,31 @@
 import { describe, expect, it } from "vitest";
 import { listMatches } from "@/data/repository";
-import { HIDDEN_LABEL, computeCompetitionAnalytics, computeOrgAnalytics, orgExportRows, suppressSmallGroups, toCsv } from "./analytics-model";
+import {
+  HIDDEN_LABEL,
+  computeCompetitionAnalytics,
+  computeOrgAnalytics,
+  orgExportRows,
+  suppressSmallGroups,
+  toCsv,
+} from "./analytics-model";
 
 describe("small-group rule", () => {
   it("hides a group of 4 players and drops its numbers", () => {
-    expect(suppressSmallGroups([{ label: "U9 Putri", players: 4, rate: 95 }])).toEqual([{ label: "U9 Putri", hidden: true }]);
+    expect(suppressSmallGroups([{ label: "U9 Putri", players: 4, rate: 95 }])).toEqual([
+      { label: "U9 Putri", hidden: true },
+    ]);
   });
 
   it("shows a group of exactly 5 players", () => {
-    expect(suppressSmallGroups([{ label: "U8", players: 5 }])).toEqual([{ label: "U8", players: 5, hidden: false }]);
+    expect(suppressSmallGroups([{ label: "U8", players: 5 }])).toEqual([
+      { label: "U8", players: 5, hidden: false },
+    ]);
   });
 
   it("hides Garuda Putri U9 (4 players) in the attendance table", () => {
-    const team = computeOrgAnalytics("garuda", "30d").teams.find((t) => t.label === "Garuda Putri U9");
+    const team = computeOrgAnalytics("garuda", "30d").teams.find(
+      (t) => t.label === "Garuda Putri U9",
+    );
     expect(team?.hidden).toBe(true);
   });
 });
@@ -41,19 +54,25 @@ describe("organization analytics", () => {
 describe("competition analytics", () => {
   it("counts every completed Makassar Youth Cup match once in the results split", () => {
     const a = computeCompetitionAnalytics("myc-2027");
-    const completed = listMatches({ competitionId: "myc-2027" }).filter((m) => m.status === "completed").length;
+    const completed = listMatches({ competitionId: "myc-2027" }).filter(
+      (m) => m.status === "completed",
+    ).length;
     expect(a.results.reduce((n, r) => n + r.count, 0)).toBe(completed);
   });
 
   it("excludes the cancelled match from the fixture total", () => {
     const all = listMatches({ competitionId: "myc-2027" });
-    expect(computeCompetitionAnalytics("myc-2027").kpis.total).toBe(all.length - all.filter((m) => m.status === "cancelled").length);
+    expect(computeCompetitionAnalytics("myc-2027").kpis.total).toBe(
+      all.length - all.filter((m) => m.status === "cancelled").length,
+    );
   });
 });
 
 describe("CSV export", () => {
   it("writes a header and one line per row", () => {
-    expect(toCsv([{ section: "Summary", metric: "Teams", value: 14 }])).toBe('section,metric,value\r\n"Summary","Teams","14"');
+    expect(toCsv([{ section: "Summary", metric: "Teams", value: 14 }])).toBe(
+      'section,metric,value\r\n"Summary","Teams","14"',
+    );
   });
 
   it("never includes extra fields such as phone numbers", () => {

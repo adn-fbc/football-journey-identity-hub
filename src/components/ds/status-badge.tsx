@@ -23,16 +23,37 @@ const statusVariants = cva(
 );
 
 const LABELS: Record<Status, string> = {
-  active: "Active", verified: "Verified", pending: "Pending", draft: "Draft", completed: "Completed",
-  cancelled: "Cancelled", archived: "Archived", scheduled: "Scheduled", live: "Live",
+  active: "Active",
+  verified: "Verified",
+  pending: "Pending",
+  draft: "Draft",
+  completed: "Completed",
+  cancelled: "Cancelled",
+  archived: "Archived",
+  scheduled: "Scheduled",
+  live: "Live",
 };
 
 const dot: Partial<Record<Status, string>> = {
-  active: "bg-success", verified: "bg-info", pending: "bg-warning", completed: "bg-completed",
-  cancelled: "bg-destructive", archived: "bg-muted-foreground", scheduled: "bg-muted-foreground", live: "bg-live animate-live",
+  active: "bg-success",
+  verified: "bg-info",
+  pending: "bg-warning",
+  completed: "bg-completed",
+  cancelled: "bg-destructive",
+  archived: "bg-muted-foreground",
+  scheduled: "bg-muted-foreground",
+  live: "bg-live animate-live",
 };
 
-export function StatusBadge({ status, label, className }: { status: Status; label?: string | undefined; className?: string | undefined }) {
+export function StatusBadge({
+  status,
+  label,
+  className,
+}: {
+  status: Status;
+  label?: string | undefined;
+  className?: string | undefined;
+}) {
   return (
     <span className={cn(statusVariants({ status }), className)}>
       {dot[status] && <span className={cn("size-1.5 rounded-full", dot[status])} />}

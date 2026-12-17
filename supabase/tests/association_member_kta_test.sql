@@ -80,7 +80,7 @@ select is_empty(
   'revoked reviewer cannot list member records'
 );
 
-set local request.jwt.claim.sub = '20222222-2222-2222-2222-202222222222';
+set local request.jwt.claim.sub = '20222222-2222-2222-2222-222222222222';
 select throws_ok(
   $$insert into public.association_member_records (association_id, account_user_id, member_number, primary_role)
     values ((select id from public.associations where code = 'PSSI-SULSEL'), '20222222-2222-2222-2222-222222222222', 'APSSI-00000002', 'coach')$$,

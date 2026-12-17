@@ -15,7 +15,5 @@ export function canViewCoachCareer(actor: CoachPlatformActor, coachFootballId: s
 }
 
 export function canViewCoachLicence(actor: CoachPlatformActor, licence: CoachLicence) {
-  return (
-    canManageCoachPassport(actor, licence.coachFootballId) || licence.visibility === "public"
-  );
+  return canManageCoachPassport(actor, licence.coachFootballId) || licence.visibility === "public";
 }

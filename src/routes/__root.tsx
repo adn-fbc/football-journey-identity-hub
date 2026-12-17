@@ -85,10 +85,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Football ID — Youth Football Ecosystem" },
-      { name: "description", content: "One persistent Football ID for every young player in Indonesia. The player owns the journey." },
+      {
+        name: "description",
+        content:
+          "One persistent Football ID for every young player in Indonesia. The player owns the journey.",
+      },
       { name: "author", content: "Football ID" },
       { property: "og:title", content: "Football ID — Youth Football Ecosystem" },
-      { property: "og:description", content: "One persistent Football ID for every young player in Indonesia. The player owns the journey." },
+      {
+        property: "og:description",
+        content:
+          "One persistent Football ID for every young player in Indonesia. The player owns the journey.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },

@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getWorkspaceActor } from "@/data/repository";
 import { loadChildProfileRouteData } from "@/routes/children.$playerId";
-import {
-  loadPlayerProfileRouteData,
-  resolvePlayerProfileAccess,
-} from "@/routes/players.$playerId";
+import { loadPlayerProfileRouteData, resolvePlayerProfileAccess } from "@/routes/players.$playerId";
 
 describe("player profile route authorization", () => {
   it("keeps protected player data out of route loader results", () => {
@@ -34,10 +31,16 @@ describe("player profile route authorization", () => {
   });
 
   it("uses the viewer organization rather than the target player's organization", () => {
-    expect(resolvePlayerProfileAccess("p-123", {
-      ...getWorkspaceActor("org_admin"),
-      organizationId: "phinisi",
-    }, true)).toEqual({ ok: false, reason: "scope_unavailable" });
+    expect(
+      resolvePlayerProfileAccess(
+        "p-123",
+        {
+          ...getWorkspaceActor("org_admin"),
+          organizationId: "phinisi",
+        },
+        true,
+      ),
+    ).toEqual({ ok: false, reason: "scope_unavailable" });
   });
 
   it("requires a coach's exact current team assignment", () => {

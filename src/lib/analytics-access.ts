@@ -11,7 +11,8 @@ const MANAGED = { organizationId: "garuda", competitionId: "myc-2027" };
 
 export function getAnalyticsScope(role: RoleId): AnalyticsScope {
   if (role === "org_admin") return { kind: "organization", organizationId: MANAGED.organizationId };
-  if (role === "competition_organizer") return { kind: "competition", competitionId: MANAGED.competitionId };
+  if (role === "competition_organizer")
+    return { kind: "competition", competitionId: MANAGED.competitionId };
   return { kind: "none" };
 }
 

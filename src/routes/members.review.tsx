@@ -3,7 +3,11 @@ import { MembershipReviewQueue } from "@/features/members/membership-review-queu
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/members/review")({
-  head: () => pageHead("Membership review", "Review and process membership requests within your authorized scope."),
+  head: () =>
+    pageHead(
+      "Membership review",
+      "Review and process membership requests within your authorized scope.",
+    ),
   component: MembersReviewPage,
 });
 

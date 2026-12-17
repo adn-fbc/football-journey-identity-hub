@@ -35,12 +35,19 @@ function SchedulePage() {
   const [type, setType] = useState<T>("all");
   const [selectedChildId, setSelectedChildId] = useState("");
   if (!ready) {
-    return <PermissionState title="Schedule access unavailable" description="The active workspace scope has not been resolved." />;
+    return (
+      <PermissionState
+        title="Schedule access unavailable"
+        description="The active workspace scope has not been resolved."
+      />
+    );
   }
   const guardianId = role === "parent" ? getCurrentGuardianId() : undefined;
   const linkedChildren = role === "parent" ? listCurrentGuardianChildren() : [];
   const children = guardianId
-    ? linkedChildren.filter((child) => getGuardianAccessDecision(guardianId, child.id, "schedule").allowed)
+    ? linkedChildren.filter(
+        (child) => getGuardianAccessDecision(guardianId, child.id, "schedule").allowed,
+      )
     : [];
   const selectedChild = children.find((child) => child.id === selectedChildId) ?? children[0];
   const coachTeamIds =
@@ -62,7 +69,7 @@ function SchedulePage() {
           ? item.teamId !== undefined && coachTeamIds?.includes(item.teamId)
           : role === "parent"
             ? item.teamId !== undefined && teamIds?.includes(item.teamId)
-          : !teamIds || !item.teamId || teamIds.includes(item.teamId);
+            : !teamIds || !item.teamId || teamIds.includes(item.teamId);
       return matchesScope && (type === "all" || item.type === type);
     },
   );

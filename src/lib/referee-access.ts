@@ -1,4 +1,8 @@
-import type { DigitalMatchReport, RefereeAssignment, RefereeMatchContext } from "@/data/referee-mock";
+import type {
+  DigitalMatchReport,
+  RefereeAssignment,
+  RefereeMatchContext,
+} from "@/data/referee-mock";
 
 export type RefereePlatformActor =
   | { role: "referee"; refereeFootballId: string }

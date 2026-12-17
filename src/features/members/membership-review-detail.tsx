@@ -25,18 +25,25 @@ export function MembershipReviewDetail() {
     if (role !== "association" || !params.reviewId) return;
     let active = true;
     setLoading(true);
-    getAssociationMemberDetail(params.reviewId).then((row) => {
-      if (!active) return;
-      setMember(row);
-      setErrorMessage("");
-    }).catch((error) => {
-      if (!active) return;
-      setMember(null);
-      setErrorMessage(error instanceof Error ? error.message : "Review member tidak dapat dimuat.");
-    }).finally(() => {
-      if (active) setLoading(false);
-    });
-    return () => { active = false; };
+    getAssociationMemberDetail(params.reviewId)
+      .then((row) => {
+        if (!active) return;
+        setMember(row);
+        setErrorMessage("");
+      })
+      .catch((error) => {
+        if (!active) return;
+        setMember(null);
+        setErrorMessage(
+          error instanceof Error ? error.message : "Review member tidak dapat dimuat.",
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [params.reviewId, role]);
 
   if (role !== "association") {
@@ -45,7 +52,9 @@ export function MembershipReviewDetail() {
         <PageHeader title="Membership review detail" description="Restricted review access" />
         <div className="surface rounded-xl border border-warning/20 bg-warning/5 p-6">
           <ShieldAlert className="mb-3 size-4 text-warning" />
-          <p className="text-sm text-muted-foreground">You do not have authority to review Association memberships.</p>
+          <p className="text-sm text-muted-foreground">
+            You do not have authority to review Association memberships.
+          </p>
         </div>
       </div>
     );
@@ -72,7 +81,9 @@ export function MembershipReviewDetail() {
     return (
       <div className="space-y-6">
         <PageHeader title="Membership review detail" description="Authorized review context" />
-        <div className="surface rounded-xl p-6 text-sm text-muted-foreground">Review member not found in the current Association scope.</div>
+        <div className="surface rounded-xl p-6 text-sm text-muted-foreground">
+          Review member not found in the current Association scope.
+        </div>
       </div>
     );
   }
@@ -118,18 +129,34 @@ export function MembershipReviewDetail() {
 
       <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
         <div className="surface rounded-xl p-5">
-          <p className="text-small font-semibold uppercase tracking-wide text-muted-foreground">Member context</p>
+          <p className="text-small font-semibold uppercase tracking-wide text-muted-foreground">
+            Member context
+          </p>
           <h1 className="mt-2 text-h1">{member.fullName ?? "Nama belum tersedia"}</h1>
           <dl className="mt-5 grid gap-3 sm:grid-cols-2">
-            <div><dt className="text-muted-foreground">Member number</dt><dd className="mt-1 font-semibold">{member.memberNumber}</dd></div>
-            <div><dt className="text-muted-foreground">Primary role</dt><dd className="mt-1 font-semibold">{member.primaryRole}</dd></div>
-            <div><dt className="text-muted-foreground">Status</dt><dd className="mt-1 font-semibold">{member.membershipStatus}</dd></div>
-            <div><dt className="text-muted-foreground">Valid until</dt><dd className="mt-1 font-semibold">{member.validUntil ?? "Belum ditetapkan"}</dd></div>
+            <div>
+              <dt className="text-muted-foreground">Member number</dt>
+              <dd className="mt-1 font-semibold">{member.memberNumber}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Primary role</dt>
+              <dd className="mt-1 font-semibold">{member.primaryRole}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Status</dt>
+              <dd className="mt-1 font-semibold">{member.membershipStatus}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Valid until</dt>
+              <dd className="mt-1 font-semibold">{member.validUntil ?? "Belum ditetapkan"}</dd>
+            </div>
           </dl>
         </div>
 
         <div className="surface rounded-xl p-5">
-          <p className="text-small font-semibold uppercase tracking-wide text-muted-foreground">Decision area</p>
+          <p className="text-small font-semibold uppercase tracking-wide text-muted-foreground">
+            Decision area
+          </p>
           <textarea
             value={note}
             onChange={(event) => setNote(event.target.value)}
@@ -141,7 +168,11 @@ export function MembershipReviewDetail() {
               <Button
                 key={action.decision}
                 className="w-full"
-                variant={action.decision === "rejected" || action.decision === "revoked" ? "destructive" : "default"}
+                variant={
+                  action.decision === "rejected" || action.decision === "revoked"
+                    ? "destructive"
+                    : "default"
+                }
                 disabled={busy}
                 onClick={() => void runDecision(action.decision)}
               >

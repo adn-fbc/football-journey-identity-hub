@@ -52,7 +52,9 @@ export function resolvePlayerProfileAccess(
 export const Route = createFileRoute("/players/$playerId")({
   loader: ({ params }) => loadPlayerProfileRouteData(params.playerId),
   validateSearch: profileSearch,
-  head: () => ({ meta: [{ title: "Player profile · Football ID" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({
+    meta: [{ title: "Player profile · Football ID" }, { name: "robots", content: "noindex" }],
+  }),
   notFoundComponent: () => (
     <EmptyState
       title="Player not found"
@@ -75,12 +77,22 @@ function PlayerProfile() {
   if (!decision.ok) {
     return (
       <PermissionState
-        title={decision.reason === "actor_not_ready" ? "Player access unavailable" : "Player access restricted"}
-        description={decision.reason === "actor_not_ready"
-          ? "The active workspace scope has not been resolved."
-          : "This player is not available in the active workspace scope."}
+        title={
+          decision.reason === "actor_not_ready"
+            ? "Player access unavailable"
+            : "Player access restricted"
+        }
+        description={
+          decision.reason === "actor_not_ready"
+            ? "The active workspace scope has not been resolved."
+            : "This player is not available in the active workspace scope."
+        }
         action={
-          role === "coach" ? <Button asChild variant="outline"><Link to="/teams">Back to My Teams</Link></Button> : undefined
+          role === "coach" ? (
+            <Button asChild variant="outline">
+              <Link to="/teams">Back to My Teams</Link>
+            </Button>
+          ) : undefined
         }
       />
     );
@@ -102,23 +114,27 @@ function PlayerProfile() {
           { value: "journey", label: "Journey" },
           { value: "teams", label: "Teams" },
           { value: "matches", label: "Matches" },
-          ...(permissions.canViewDevelopment ? [{ value: "development", label: "Development" }] : []),
+          ...(permissions.canViewDevelopment
+            ? [{ value: "development", label: "Development" }]
+            : []),
         ]
-    : role === "parent"
-      ? [
-          { value: "overview", label: "Overview" },
-          { value: "journey", label: "Journey" },
-          { value: "teams", label: "Teams" },
-          ...(permissions.canViewMatches ? [{ value: "matches", label: "Matches" }] : []),
-        ]
-      : [
-          { value: "overview", label: "Overview" },
-          { value: "journey", label: "Journey" },
-          { value: "teams", label: "Teams" },
-          ...(permissions.canViewMatches ? [{ value: "matches", label: "Matches" }] : []),
-          ...(permissions.canViewAchievements ? [{ value: "achievements", label: "Achievements" }] : []),
-          ...(permissions.canViewDocuments ? [{ value: "documents", label: "Documents" }] : []),
-        ];
+      : role === "parent"
+        ? [
+            { value: "overview", label: "Overview" },
+            { value: "journey", label: "Journey" },
+            { value: "teams", label: "Teams" },
+            ...(permissions.canViewMatches ? [{ value: "matches", label: "Matches" }] : []),
+          ]
+        : [
+            { value: "overview", label: "Overview" },
+            { value: "journey", label: "Journey" },
+            { value: "teams", label: "Teams" },
+            ...(permissions.canViewMatches ? [{ value: "matches", label: "Matches" }] : []),
+            ...(permissions.canViewAchievements
+              ? [{ value: "achievements", label: "Achievements" }]
+              : []),
+            ...(permissions.canViewDocuments ? [{ value: "documents", label: "Documents" }] : []),
+          ];
   const selectedView = tabs.some((tab) => tab.value === view) ? view! : "overview";
   return (
     <div className="space-y-6">
@@ -174,13 +190,13 @@ function PlayerProfile() {
           ))}
         </PageTabsList>
         <PageTabsContent value="overview">
-             <PlayerOverviewTab
-               player={player}
-               showStats={permissions.canViewPlayerStats}
-               showMatches={permissions.canViewMatches}
-               showSchedule={permissions.canViewSchedule}
-               showAchievements={permissions.canViewAchievements}
-             />
+          <PlayerOverviewTab
+            player={player}
+            showStats={permissions.canViewPlayerStats}
+            showMatches={permissions.canViewMatches}
+            showSchedule={permissions.canViewSchedule}
+            showAchievements={permissions.canViewAchievements}
+          />
         </PageTabsContent>
         <PageTabsContent value="journey">
           <PlayerJourneyTab player={player} />

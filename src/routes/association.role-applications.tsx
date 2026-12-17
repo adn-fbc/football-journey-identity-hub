@@ -3,7 +3,8 @@ import { RoleApplicationReviewPage } from "@/features/onboarding/role-applicatio
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/association/role-applications")({
-  head: () => pageHead("Validasi Pengajuan Role", "Antrean role untuk reviewer asosiasi berwenang."),
+  head: () =>
+    pageHead("Validasi Pengajuan Role", "Antrean role untuk reviewer asosiasi berwenang."),
   component: RoleApplicationReviewRoute,
 });
 

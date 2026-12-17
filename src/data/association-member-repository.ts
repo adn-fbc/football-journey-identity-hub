@@ -1,12 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 
 export type AssociationMemberStatus =
-  | "pending"
-  | "active"
-  | "suspended"
-  | "expired"
-  | "revoked"
-  | "rejected";
+  "pending" | "active" | "suspended" | "expired" | "revoked" | "rejected";
 
 export interface AssociationMemberRow {
   id: string;
@@ -51,11 +46,11 @@ export async function listAssociationMembers(options?: {
   status?: AssociationMemberStatus;
   limit?: number;
 }): Promise<AssociationMemberRow[]> {
-  const result = (await supabase.rpc("list_association_members" as never, {
+  const result = (await supabase.rpc("list_association_members", {
     _search: options?.search?.trim() || null,
     _status_filter: options?.status || null,
     _limit: options?.limit ?? 100,
-  } as never)) as unknown as {
+  })) as unknown as {
     data: RpcMemberRow[] | null;
     error: { message: string } | null;
   };
@@ -78,22 +73,18 @@ export async function listAssociationMembers(options?: {
 }
 
 export type AssociationMemberDecision =
-  | "approved"
-  | "rejected"
-  | "suspended"
-  | "revoked"
-  | "reactivated";
+  "approved" | "rejected" | "suspended" | "revoked" | "reactivated";
 
 export async function decideAssociationMember(
   memberId: string,
   decision: AssociationMemberDecision,
   note?: string,
 ): Promise<string> {
-  const result = (await supabase.rpc("decide_association_member" as never, {
+  const result = (await supabase.rpc("decide_association_member", {
     _member_id: memberId,
     _decision: decision,
     _review_note: note || null,
-  } as never)) as unknown as {
+  })) as unknown as {
     data: string | null;
     error: { message: string } | null;
   };
@@ -103,10 +94,12 @@ export async function decideAssociationMember(
   return result.data;
 }
 
-export async function getAssociationMemberDetail(memberId: string): Promise<AssociationMemberDetail | null> {
-  const result = (await supabase.rpc("get_association_member_detail" as never, {
+export async function getAssociationMemberDetail(
+  memberId: string,
+): Promise<AssociationMemberDetail | null> {
+  const result = (await supabase.rpc("get_association_member_detail", {
     _member_id: memberId,
-  } as never)) as unknown as {
+  })) as unknown as {
     data: RpcMemberDetailRow[] | null;
     error: { message: string } | null;
   };

@@ -45,19 +45,39 @@ export function ModuleRoadmapPage() {
                     className="surface group flex flex-col gap-3 p-5 transition-shadow hover:shadow-elevated"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="grid size-10 place-items-center rounded-xl bg-ink text-signal"><mod.icon className="size-5" /></span>
+                      <span className="grid size-10 place-items-center rounded-xl bg-ink text-signal">
+                        <mod.icon className="size-5" />
+                      </span>
                       <div className="flex gap-1.5">
-                        {mod.status === "preview" && <span className="rounded-full bg-ink px-2 py-0.5 text-label text-signal">Prototype</span>}
-                        {forYou && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-label text-primary">For your role</span>}
+                        {mod.status === "preview" && (
+                          <span className="rounded-full bg-ink px-2 py-0.5 text-label text-signal">
+                            Prototype
+                          </span>
+                        )}
+                        {forYou && (
+                          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-label text-primary">
+                            For your role
+                          </span>
+                        )}
                       </div>
                     </div>
                     <div>
                       <h3 className="text-h3">{mod.title}</h3>
-                      <p className="mt-1 line-clamp-3 text-small text-muted-foreground">{bp.summary}</p>
+                      <p className="mt-1 line-clamp-3 text-small text-muted-foreground">
+                        {bp.summary}
+                      </p>
                     </div>
                     <div className="mt-auto flex flex-wrap gap-1.5">
                       {bp.roleJobs.map((rj) => (
-                        <span key={rj.role} className={cn("rounded-md border px-1.5 py-0.5 text-small", rj.role === role ? "border-primary/30 text-primary" : "text-muted-foreground")}>
+                        <span
+                          key={rj.role}
+                          className={cn(
+                            "rounded-md border px-1.5 py-0.5 text-small",
+                            rj.role === role
+                              ? "border-primary/30 text-primary"
+                              : "text-muted-foreground",
+                          )}
+                        >
                           {getRole(rj.role).short}
                         </span>
                       ))}

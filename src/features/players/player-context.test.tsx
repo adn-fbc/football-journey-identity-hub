@@ -123,7 +123,9 @@ describe("PrimaryContextSection", () => {
     );
     await screen.findByText(/No organization affiliations are available in this view/);
     expect(screen.queryByRole("combobox", { name: "Primary organization" })).toBeNull();
-    expect(screen.getByText(/No organization affiliations are available in this view/)).toBeTruthy();
+    expect(
+      screen.getByText(/No organization affiliations are available in this view/),
+    ).toBeTruthy();
 
     noGrant.unmount();
     render(

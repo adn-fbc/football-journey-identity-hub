@@ -362,7 +362,7 @@ export function OrganizationRegistrationPage() {
               {assignment.organization_name} ·{" "}
               {assignment.status === "approved"
                 ? "Disetujui, silakan terima penunjukan admin utama."
-                : statusLabels[assignment.status] ?? assignment.status}
+                : (statusLabels[assignment.status] ?? assignment.status)}
             </p>
             {assignment.review_note && (
               <p className="mt-1 text-small text-muted-foreground">
@@ -400,10 +400,7 @@ export function OrganizationRegistrationPage() {
                   </p>
                 </div>
                 <Button asChild size="sm">
-                  <Link
-                    to="/organization-workspace/$orgId"
-                    params={{ orgId: workspace.id }}
-                  >
+                  <Link to="/organization-workspace/$orgId" params={{ orgId: workspace.id }}>
                     Buka workspace
                   </Link>
                 </Button>
@@ -423,368 +420,363 @@ export function OrganizationRegistrationPage() {
           <section className="space-y-3 border-y py-6">
             <h2 className="text-h3">Pendaftaran baru belum tersedia</h2>
             <p className="text-small text-muted-foreground">
-              Selesaikan atau tunggu keputusan pada pendaftaran dan penunjukan admin yang sedang aktif.
+              Selesaikan atau tunggu keputusan pada pendaftaran dan penunjukan admin yang sedang
+              aktif.
             </p>
           </section>
         ) : (
-        <form className="space-y-7" onSubmit={(event) => void createDraft(event)}>
-          <fieldset className="space-y-4">
-            <legend className="text-h3">Pemohon dan organisasi</legend>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="submission-mode">Cara pengajuan</Label>
-                <select
-                  id="submission-mode"
-                  value={submissionMode}
-                  onChange={(event) =>
-                    setSubmissionMode(event.currentTarget.value as RegistrationSubmissionMode)
-                  }
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-                >
-                  <option value="self">Saya mewakili organisasi</option>
-                  {availableRoles.includes("association") && (
-                    <option value="association_assisted">Admin asosiasi/federasi mendaftarkan</option>
-                  )}
-                </select>
-              </div>
-              {submissionMode === "association_assisted" && (
+          <form className="space-y-7" onSubmit={(event) => void createDraft(event)}>
+            <fieldset className="space-y-4">
+              <legend className="text-h3">Pemohon dan organisasi</legend>
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label htmlFor="nominee-email">Email akun calon admin utama</Label>
-                  <Input
-                    id="nominee-email"
-                    type="email"
-                    autoComplete="email"
-                    required
-                    value={nomineeEmail}
-                    onChange={(event) => setNomineeEmail(event.currentTarget.value)}
-                  />
+                  <Label htmlFor="submission-mode">Cara pengajuan</Label>
+                  <select
+                    id="submission-mode"
+                    value={submissionMode}
+                    onChange={(event) =>
+                      setSubmissionMode(event.currentTarget.value as RegistrationSubmissionMode)
+                    }
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  >
+                    <option value="self">Saya mewakili organisasi</option>
+                    {availableRoles.includes("association") && (
+                      <option value="association_assisted">
+                        Admin asosiasi/federasi mendaftarkan
+                      </option>
+                    )}
+                  </select>
                 </div>
-              )}
-              <div className="space-y-1.5">
-                <Label htmlFor="applicant-full-name">Nama pemohon sesuai surat mandat</Label>
-                <Input
-                  id="applicant-full-name"
-                  required
-                  minLength={2}
-                  maxLength={120}
-                  value={applicantFullName}
-                  onChange={(event) => setApplicantFullName(event.currentTarget.value)}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="organization-name">Nama resmi organisasi</Label>
-                <Input
-                  id="organization-name"
-                  required
-                  minLength={2}
-                  maxLength={160}
-                  value={organizationName}
-                  onChange={(event) => setOrganizationName(event.currentTarget.value)}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="short-name">Nama singkat</Label>
-                <Input
-                  id="short-name"
-                  required
-                  minLength={2}
-                  maxLength={60}
-                  value={shortName}
-                  onChange={(event) => setShortName(event.currentTarget.value)}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="organization-type">Jenis organisasi</Label>
-                <select
-                  id="organization-type"
-                  value={organizationType}
-                  onChange={(event) =>
-                    setOrganizationType(event.currentTarget.value as OrganizationKind)
-                  }
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-                >
-                  <option value="SSB">SSB</option>
-                  <option value="Club">Club</option>
-                  <option value="Academy">Akademi</option>
-                </select>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="legal-form">Bentuk organisasi</Label>
-                <select
-                  id="legal-form"
-                  value={legalForm}
-                  onChange={(event) =>
-                    setLegalForm(event.currentTarget.value as OrganizationLegalForm)
-                  }
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-                >
-                  <option value="community">Komunitas / tidak berbadan hukum</option>
-                  <option value="legal_entity">Berbadan hukum</option>
-                </select>
-              </div>
-              {legalForm === "legal_entity" && (
-                <>
+                {submissionMode === "association_assisted" && (
                   <div className="space-y-1.5">
-                    <Label htmlFor="legal-name">Nama badan hukum</Label>
+                    <Label htmlFor="nominee-email">Email akun calon admin utama</Label>
                     <Input
-                      id="legal-name"
+                      id="nominee-email"
+                      type="email"
+                      autoComplete="email"
                       required
-                      minLength={2}
-                      maxLength={180}
-                      value={legalName}
-                      onChange={(event) => setLegalName(event.currentTarget.value)}
+                      value={nomineeEmail}
+                      onChange={(event) => setNomineeEmail(event.currentTarget.value)}
                     />
                   </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="legal-registration-number">Nomor legalitas</Label>
-                    <Input
-                      id="legal-registration-number"
-                      required
-                      minLength={2}
-                      maxLength={100}
-                      value={legalRegistrationNumber}
-                      onChange={(event) => setLegalRegistrationNumber(event.currentTarget.value)}
-                    />
-                  </div>
-                </>
-              )}
-              <div className="space-y-1.5">
-                <Label htmlFor="province">Provinsi</Label>
-                {provinceLoadError ? (
-                  <Input
-                    id="province"
-                    required
-                    minLength={2}
-                    maxLength={100}
-                    value={province}
-                    onChange={(event) => setProvince(event.currentTarget.value)}
-                  />
-                ) : (
-                  <select
-                    id="province"
-                    required
-                    value={provinceId}
-                    disabled={provincesLoading}
-                    onChange={(event) => {
-                      const selectedId = event.currentTarget.value;
-                      setProvinceId(selectedId);
-                      setProvince(provinces.find(({ id }) => id === selectedId)?.name ?? "");
-                      setCity("");
-                    }}
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    <option value="">
-                      {provincesLoading ? "Memuat provinsi..." : "Pilih provinsi"}
-                    </option>
-                    {provinces.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.name}
-                      </option>
-                    ))}
-                  </select>
                 )}
-                {provinceLoadError && (
-                  <p role="status" className="text-xs text-muted-foreground">
-                    Daftar provinsi tidak tersedia. Silakan isi secara manual.
-                  </p>
-                )}
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="city">Kota/Kabupaten</Label>
-                {provinceLoadError || regencyLoadError ? (
-                  <Input
-                    id="city"
-                    required
-                    minLength={2}
-                    maxLength={100}
-                    value={city}
-                    onChange={(event) => setCity(event.currentTarget.value)}
-                  />
-                ) : (
-                  <select
-                    id="city"
-                    required
-                    value={city}
-                    disabled={!provinceId || regenciesLoading}
-                    onChange={(event) => setCity(event.currentTarget.value)}
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    <option value="">
-                      {!provinceId
-                        ? "Pilih provinsi terlebih dahulu"
-                        : regenciesLoading
-                          ? "Memuat kota/kabupaten..."
-                          : "Pilih kota/kabupaten"}
-                    </option>
-                    {regencies.map((item) => (
-                      <option key={item.id} value={item.name}>
-                        {item.name}
-                      </option>
-                    ))}
-                  </select>
-                )}
-                {regencyLoadError && (
-                  <p role="status" className="text-xs text-muted-foreground">
-                    Daftar kota/kabupaten tidak tersedia. Silakan isi secara manual.
-                  </p>
-                )}
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="founded-year">Tahun mulai kegiatan</Label>
-                <Input
-                  id="founded-year"
-                  type="number"
-                  required
-                  min={1900}
-                  max={__BUILD_YEAR__}
-                  value={foundedYear}
-                  onChange={(event) => setFoundedYear(event.currentTarget.value)}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="home-venue">Lokasi latihan utama</Label>
-                <Input
-                  id="home-venue"
-                  maxLength={180}
-                  value={homeVenue}
-                  onChange={(event) => setHomeVenue(event.currentTarget.value)}
-                />
-              </div>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="description">Keterangan organisasi</Label>
-              <textarea
-                id="description"
-                maxLength={1000}
-                value={description}
-                onChange={(event) => setDescription(event.currentTarget.value)}
-                className="min-h-24 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-              />
-            </div>
-          </fieldset>
-
-          <fieldset className="space-y-4 border-t pt-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <legend className="text-h3">Struktur kepengurusan</legend>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() =>
-                  setBoardMembers((members) => [...members, { ...initialBoardMember }])
-                }
-                disabled={boardMembers.length >= 30}
-              >
-                <Plus aria-hidden="true" /> Tambah pengurus
-              </Button>
-            </div>
-            {boardMembers.map((member, index) => (
-              <div
-                key={index}
-                className="grid gap-3 border-b pb-4 sm:grid-cols-[1fr_1fr_120px_120px_auto]"
-              >
                 <div className="space-y-1.5">
-                  <Label htmlFor={`board-name-${index}`}>Nama lengkap</Label>
+                  <Label htmlFor="applicant-full-name">Nama pemohon sesuai surat mandat</Label>
                   <Input
-                    id={`board-name-${index}`}
+                    id="applicant-full-name"
                     required
                     minLength={2}
                     maxLength={120}
-                    value={member.fullName}
-                    onChange={(event) => {
-                      const fullName = event.currentTarget.value;
-                      setBoardMembers((members) =>
-                        members.map((item, itemIndex) =>
-                          itemIndex === index
-                            ? { ...item, fullName }
-                            : item,
-                        ),
-                      );
-                    }}
+                    value={applicantFullName}
+                    onChange={(event) => setApplicantFullName(event.currentTarget.value)}
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor={`board-position-${index}`}>Jabatan</Label>
+                  <Label htmlFor="organization-name">Nama resmi organisasi</Label>
                   <Input
-                    id={`board-position-${index}`}
+                    id="organization-name"
                     required
                     minLength={2}
-                    maxLength={80}
-                    value={member.position}
-                    onChange={(event) => {
-                      const position = event.currentTarget.value;
-                      setBoardMembers((members) =>
-                        members.map((item, itemIndex) =>
-                          itemIndex === index
-                            ? { ...item, position }
-                            : item,
-                        ),
-                      );
-                    }}
+                    maxLength={160}
+                    value={organizationName}
+                    onChange={(event) => setOrganizationName(event.currentTarget.value)}
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor={`board-start-${index}`}>Mulai</Label>
+                  <Label htmlFor="short-name">Nama singkat</Label>
                   <Input
-                    id={`board-start-${index}`}
-                    type="number"
+                    id="short-name"
                     required
-                    value={member.termStart}
-                    onChange={(event) => {
-                      const termStart = Number(event.currentTarget.value);
-                      setBoardMembers((members) =>
-                        members.map((item, itemIndex) =>
-                          itemIndex === index
-                            ? { ...item, termStart }
-                            : item,
-                        ),
-                      );
-                    }}
+                    minLength={2}
+                    maxLength={60}
+                    value={shortName}
+                    onChange={(event) => setShortName(event.currentTarget.value)}
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor={`board-end-${index}`}>Berakhir</Label>
-                  <Input
-                    id={`board-end-${index}`}
-                    type="number"
-                    required
-                    value={member.termEnd}
-                    onChange={(event) => {
-                      const termEnd = Number(event.currentTarget.value);
-                      setBoardMembers((members) =>
-                        members.map((item, itemIndex) =>
-                          itemIndex === index
-                            ? { ...item, termEnd }
-                            : item,
-                        ),
-                      );
-                    }}
-                  />
-                </div>
-                <div className="flex items-end">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Hapus pengurus ${index + 1}`}
-                    disabled={boardMembers.length === 1}
-                    onClick={() =>
-                      setBoardMembers((members) =>
-                        members.filter((_, itemIndex) => itemIndex !== index),
-                      )
+                  <Label htmlFor="organization-type">Jenis organisasi</Label>
+                  <select
+                    id="organization-type"
+                    value={organizationType}
+                    onChange={(event) =>
+                      setOrganizationType(event.currentTarget.value as OrganizationKind)
                     }
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
                   >
-                    <Trash2 aria-hidden="true" />
-                  </Button>
+                    <option value="SSB">SSB</option>
+                    <option value="Club">Club</option>
+                    <option value="Academy">Akademi</option>
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="legal-form">Bentuk organisasi</Label>
+                  <select
+                    id="legal-form"
+                    value={legalForm}
+                    onChange={(event) =>
+                      setLegalForm(event.currentTarget.value as OrganizationLegalForm)
+                    }
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  >
+                    <option value="community">Komunitas / tidak berbadan hukum</option>
+                    <option value="legal_entity">Berbadan hukum</option>
+                  </select>
+                </div>
+                {legalForm === "legal_entity" && (
+                  <>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="legal-name">Nama badan hukum</Label>
+                      <Input
+                        id="legal-name"
+                        required
+                        minLength={2}
+                        maxLength={180}
+                        value={legalName}
+                        onChange={(event) => setLegalName(event.currentTarget.value)}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="legal-registration-number">Nomor legalitas</Label>
+                      <Input
+                        id="legal-registration-number"
+                        required
+                        minLength={2}
+                        maxLength={100}
+                        value={legalRegistrationNumber}
+                        onChange={(event) => setLegalRegistrationNumber(event.currentTarget.value)}
+                      />
+                    </div>
+                  </>
+                )}
+                <div className="space-y-1.5">
+                  <Label htmlFor="province">Provinsi</Label>
+                  {provinceLoadError ? (
+                    <Input
+                      id="province"
+                      required
+                      minLength={2}
+                      maxLength={100}
+                      value={province}
+                      onChange={(event) => setProvince(event.currentTarget.value)}
+                    />
+                  ) : (
+                    <select
+                      id="province"
+                      required
+                      value={provinceId}
+                      disabled={provincesLoading}
+                      onChange={(event) => {
+                        const selectedId = event.currentTarget.value;
+                        setProvinceId(selectedId);
+                        setProvince(provinces.find(({ id }) => id === selectedId)?.name ?? "");
+                        setCity("");
+                      }}
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <option value="">
+                        {provincesLoading ? "Memuat provinsi..." : "Pilih provinsi"}
+                      </option>
+                      {provinces.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  {provinceLoadError && (
+                    <p role="status" className="text-xs text-muted-foreground">
+                      Daftar provinsi tidak tersedia. Silakan isi secara manual.
+                    </p>
+                  )}
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="city">Kota/Kabupaten</Label>
+                  {provinceLoadError || regencyLoadError ? (
+                    <Input
+                      id="city"
+                      required
+                      minLength={2}
+                      maxLength={100}
+                      value={city}
+                      onChange={(event) => setCity(event.currentTarget.value)}
+                    />
+                  ) : (
+                    <select
+                      id="city"
+                      required
+                      value={city}
+                      disabled={!provinceId || regenciesLoading}
+                      onChange={(event) => setCity(event.currentTarget.value)}
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <option value="">
+                        {!provinceId
+                          ? "Pilih provinsi terlebih dahulu"
+                          : regenciesLoading
+                            ? "Memuat kota/kabupaten..."
+                            : "Pilih kota/kabupaten"}
+                      </option>
+                      {regencies.map((item) => (
+                        <option key={item.id} value={item.name}>
+                          {item.name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  {regencyLoadError && (
+                    <p role="status" className="text-xs text-muted-foreground">
+                      Daftar kota/kabupaten tidak tersedia. Silakan isi secara manual.
+                    </p>
+                  )}
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="founded-year">Tahun mulai kegiatan</Label>
+                  <Input
+                    id="founded-year"
+                    type="number"
+                    required
+                    min={1900}
+                    max={__BUILD_YEAR__}
+                    value={foundedYear}
+                    onChange={(event) => setFoundedYear(event.currentTarget.value)}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="home-venue">Lokasi latihan utama</Label>
+                  <Input
+                    id="home-venue"
+                    maxLength={180}
+                    value={homeVenue}
+                    onChange={(event) => setHomeVenue(event.currentTarget.value)}
+                  />
                 </div>
               </div>
-            ))}
-          </fieldset>
+              <div className="space-y-1.5">
+                <Label htmlFor="description">Keterangan organisasi</Label>
+                <textarea
+                  id="description"
+                  maxLength={1000}
+                  value={description}
+                  onChange={(event) => setDescription(event.currentTarget.value)}
+                  className="min-h-24 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                />
+              </div>
+            </fieldset>
 
-          <Button type="submit" disabled={busyAction}>
-            <FileCheck2 aria-hidden="true" /> Simpan draft pengajuan
-          </Button>
-        </form>
+            <fieldset className="space-y-4 border-t pt-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <legend className="text-h3">Struktur kepengurusan</legend>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    setBoardMembers((members) => [...members, { ...initialBoardMember }])
+                  }
+                  disabled={boardMembers.length >= 30}
+                >
+                  <Plus aria-hidden="true" /> Tambah pengurus
+                </Button>
+              </div>
+              {boardMembers.map((member, index) => (
+                <div
+                  key={index}
+                  className="grid gap-3 border-b pb-4 sm:grid-cols-[1fr_1fr_120px_120px_auto]"
+                >
+                  <div className="space-y-1.5">
+                    <Label htmlFor={`board-name-${index}`}>Nama lengkap</Label>
+                    <Input
+                      id={`board-name-${index}`}
+                      required
+                      minLength={2}
+                      maxLength={120}
+                      value={member.fullName}
+                      onChange={(event) => {
+                        const fullName = event.currentTarget.value;
+                        setBoardMembers((members) =>
+                          members.map((item, itemIndex) =>
+                            itemIndex === index ? { ...item, fullName } : item,
+                          ),
+                        );
+                      }}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor={`board-position-${index}`}>Jabatan</Label>
+                    <Input
+                      id={`board-position-${index}`}
+                      required
+                      minLength={2}
+                      maxLength={80}
+                      value={member.position}
+                      onChange={(event) => {
+                        const position = event.currentTarget.value;
+                        setBoardMembers((members) =>
+                          members.map((item, itemIndex) =>
+                            itemIndex === index ? { ...item, position } : item,
+                          ),
+                        );
+                      }}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor={`board-start-${index}`}>Mulai</Label>
+                    <Input
+                      id={`board-start-${index}`}
+                      type="number"
+                      required
+                      value={member.termStart}
+                      onChange={(event) => {
+                        const termStart = Number(event.currentTarget.value);
+                        setBoardMembers((members) =>
+                          members.map((item, itemIndex) =>
+                            itemIndex === index ? { ...item, termStart } : item,
+                          ),
+                        );
+                      }}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor={`board-end-${index}`}>Berakhir</Label>
+                    <Input
+                      id={`board-end-${index}`}
+                      type="number"
+                      required
+                      value={member.termEnd}
+                      onChange={(event) => {
+                        const termEnd = Number(event.currentTarget.value);
+                        setBoardMembers((members) =>
+                          members.map((item, itemIndex) =>
+                            itemIndex === index ? { ...item, termEnd } : item,
+                          ),
+                        );
+                      }}
+                    />
+                  </div>
+                  <div className="flex items-end">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Hapus pengurus ${index + 1}`}
+                      disabled={boardMembers.length === 1}
+                      onClick={() =>
+                        setBoardMembers((members) =>
+                          members.filter((_, itemIndex) => itemIndex !== index),
+                        )
+                      }
+                    >
+                      <Trash2 aria-hidden="true" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </fieldset>
+
+            <Button type="submit" disabled={busyAction}>
+              <FileCheck2 aria-hidden="true" /> Simpan draft pengajuan
+            </Button>
+          </form>
         )
       ) : (
         <section className="space-y-6" aria-labelledby="documents-title">
@@ -894,7 +886,7 @@ export function OrganizationRegistrationPage() {
                         : application.adminAssignmentStatus === "released"
                           ? "Penunjukan admin tidak aktif"
                           : "Disetujui · menunggu aktivasi admin"
-                    : statusLabels[application.status] ?? application.status}
+                    : (statusLabels[application.status] ?? application.status)}
                 </span>
               </li>
             ))}

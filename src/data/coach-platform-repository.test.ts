@@ -11,7 +11,11 @@ describe("coach platform repository", () => {
     const otherCoach = { role: "coach" as const, coachFootballId: "coach-other-001" };
 
     expect(listCoachLicences(owner, "coach-budi-001")).toHaveLength(2);
-    expect(listCoachLicences(otherCoach, "coach-budi-001").every((licence) => licence.visibility === "public")).toBe(true);
+    expect(
+      listCoachLicences(otherCoach, "coach-budi-001").every(
+        (licence) => licence.visibility === "public",
+      ),
+    ).toBe(true);
     expect(listCoachingHistory(otherCoach, "coach-budi-001")).toEqual([]);
   });
 

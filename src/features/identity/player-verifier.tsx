@@ -57,7 +57,11 @@ export function PlayerVerifier() {
   );
 }
 
-function PlayerVerificationSummary({ result }: { result: Extract<PlayerEligibilityResult, { found: true }> }) {
+function PlayerVerificationSummary({
+  result,
+}: {
+  result: Extract<PlayerEligibilityResult, { found: true }>;
+}) {
   const { player, checks, eligible } = result;
   const relationshipLabel = {
     active: "Aktif",
@@ -103,16 +107,36 @@ function PlayerVerificationSummary({ result }: { result: Extract<PlayerEligibili
         </div>
 
         <ul className="grid gap-3 sm:grid-cols-3">
-          <VerificationCheck label="Akta Kelahiran / KK" detail="Identitas terverifikasi" passed={checks.identityVerified} />
-          <VerificationCheck label="Persetujuan wali" detail="Izin bermain" passed={checks.guardianConsent} />
-          <VerificationCheck label="Status disiplin" detail="Bersih · layak" passed={checks.disciplinaryClear} />
+          <VerificationCheck
+            label="Akta Kelahiran / KK"
+            detail="Identitas terverifikasi"
+            passed={checks.identityVerified}
+          />
+          <VerificationCheck
+            label="Persetujuan wali"
+            detail="Izin bermain"
+            passed={checks.guardianConsent}
+          />
+          <VerificationCheck
+            label="Status disiplin"
+            detail="Bersih · layak"
+            passed={checks.disciplinaryClear}
+          />
         </ul>
       </div>
     </div>
   );
 }
 
-function VerificationCheck({ label, detail, passed }: { label: string; detail: string; passed: boolean }) {
+function VerificationCheck({
+  label,
+  detail,
+  passed,
+}: {
+  label: string;
+  detail: string;
+  passed: boolean;
+}) {
   return (
     <li className="flex min-w-0 items-start gap-2 rounded-md border p-3">
       {passed ? (
@@ -122,7 +146,9 @@ function VerificationCheck({ label, detail, passed }: { label: string; detail: s
       )}
       <div className="min-w-0">
         <p className="text-small font-semibold text-foreground">{label}</p>
-        <p className="mt-0.5 text-xs text-muted-foreground">{passed ? detail : "Belum terverifikasi"}</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          {passed ? detail : "Belum terverifikasi"}
+        </p>
       </div>
     </li>
   );

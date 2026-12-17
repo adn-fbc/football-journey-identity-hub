@@ -61,9 +61,13 @@ const ALL_MODULE_BLUEPRINTS: ModuleBlueprint[] = [
     id: "training",
     wave: 1,
     summary: "Session planning, a shared drill library and team training calendars for coaches.",
-    problem: "Coaches plan sessions in notebooks, so assistants, admins and guardians cannot see what is trained and nothing carries over between seasons.",
+    problem:
+      "Coaches plan sessions in notebooks, so assistants, admins and guardians cannot see what is trained and nothing carries over between seasons.",
     roleJobs: [
-      { role: "coach", job: "Plan a session from drills, assign it to a team and reuse it next week." },
+      {
+        role: "coach",
+        job: "Plan a session from drills, assign it to a team and reuse it next week.",
+      },
       { role: "org_admin", job: "Keep a consistent club curriculum across age categories." },
     ],
     scope: {
@@ -73,28 +77,67 @@ const ALL_MODULE_BLUEPRINTS: ModuleBlueprint[] = [
         "Assign sessions to team schedules",
         "Share plans with assistant coaches",
       ],
-      next: ["Season and term curriculum templates", "Post-session coach notes", "Session load overview per team"],
+      next: [
+        "Season and term curriculum templates",
+        "Post-session coach notes",
+        "Session load overview per team",
+      ],
       later: ["Video and diagram attachments", "Shared drill library across organizations"],
     },
     entities: [
-      { name: "TrainingSession", description: "A scheduled session for a team, linked to a schedule item." },
+      {
+        name: "TrainingSession",
+        description: "A scheduled session for a team, linked to a schedule item.",
+      },
       { name: "SessionPlan", description: "The reusable plan: objectives, blocks and drills." },
       { name: "Drill", description: "A library item with focus area, age range and instructions." },
       { name: "Curriculum", description: "An ordered set of plans for an age category and term." },
     ],
     consumes: ["Teams and coach assignments", "Schedule items", "Organization structure"],
-    journeyEvents: ["Training session participation summaries as training_session events (via Attendance)"],
-    privacy: ["Session plans belong to the organization and are visible to its staff only.", "No player-level data is stored in plans."],
+    journeyEvents: [
+      "Training session participation summaries as training_session events (via Attendance)",
+    ],
+    privacy: [
+      "Session plans belong to the organization and are visible to its staff only.",
+      "No player-level data is stored in plans.",
+    ],
     dependsOn: ["attendance"],
-    foundations: ["Training schedule view in the organization workspace", "Schedule rows and calendar"],
-    metrics: ["Sessions planned before they happen", "Plans reused at least once", "Active coaches planning weekly"],
+    foundations: [
+      "Training schedule view in the organization workspace",
+      "Schedule rows and calendar",
+    ],
+    metrics: [
+      "Sessions planned before they happen",
+      "Plans reused at least once",
+      "Active coaches planning weekly",
+    ],
     outOfScope: ["Physical load monitoring with wearables", "Paid drill marketplace"],
     acceptance: [
-      { given: "a coach with access to the club drill library", when: "they create a session plan with an objective, duration and at least one drill", then: "the plan is saved and the total duration equals the sum of its blocks" },
-      { given: "a saved session plan", when: "the coach assigns it to Garuda U10 on a date", then: "a training item appears in the team schedule and on guardians' schedules for that team" },
-      { given: "a plan used last week", when: "the coach duplicates it for next week", then: "a new independent plan is created and editing it does not change the original" },
-      { given: "an assistant coach of the same team", when: "they open a shared plan", then: "they can view it, and can edit only if the head coach granted edit rights" },
-      { given: "a guardian or player", when: "they open a team's training session", then: "they see the time, place and objective but not internal coach notes" },
+      {
+        given: "a coach with access to the club drill library",
+        when: "they create a session plan with an objective, duration and at least one drill",
+        then: "the plan is saved and the total duration equals the sum of its blocks",
+      },
+      {
+        given: "a saved session plan",
+        when: "the coach assigns it to Garuda U10 on a date",
+        then: "a training item appears in the team schedule and on guardians' schedules for that team",
+      },
+      {
+        given: "a plan used last week",
+        when: "the coach duplicates it for next week",
+        then: "a new independent plan is created and editing it does not change the original",
+      },
+      {
+        given: "an assistant coach of the same team",
+        when: "they open a shared plan",
+        then: "they can view it, and can edit only if the head coach granted edit rights",
+      },
+      {
+        given: "a guardian or player",
+        when: "they open a team's training session",
+        then: "they see the time, place and objective but not internal coach notes",
+      },
     ],
     checklist: [
       "Link TrainingSession to an existing schedule item instead of duplicating date and venue fields",
@@ -107,10 +150,15 @@ const ALL_MODULE_BLUEPRINTS: ModuleBlueprint[] = [
   {
     id: "development",
     wave: 1,
-    summary: "Competency-based development tracking: coach observations, periodic assessments, player goals and season reviews.",
-    problem: "Feedback to young players is informal and lost when they change club; families never see structured progress.",
+    summary:
+      "Competency-based development tracking: coach observations, periodic assessments, player goals and season reviews.",
+    problem:
+      "Feedback to young players is informal and lost when they change club; families never see structured progress.",
     roleJobs: [
-      { role: "coach", job: "Record quick observations and complete a periodic assessment against the competency framework." },
+      {
+        role: "coach",
+        job: "Record quick observations and complete a periodic assessment against the competency framework.",
+      },
       { role: "player", job: "Set personal goals and see feedback in plain language." },
       { role: "parent", job: "Read season reviews and support goals at home." },
       { role: "org_admin", job: "Ensure every player receives a review each term." },
@@ -122,32 +170,85 @@ const ALL_MODULE_BLUEPRINTS: ModuleBlueprint[] = [
         "Player goals with progress status",
         "Season review shared with the player and guardians",
       ],
-      next: ["Development plan per player", "Self-assessment for older players", "Review reminders for coaches"],
-      later: ["Portable development history across organizations with consent", "Comparison to age-category benchmarks"],
+      next: [
+        "Development plan per player",
+        "Self-assessment for older players",
+        "Review reminders for coaches",
+      ],
+      later: [
+        "Portable development history across organizations with consent",
+        "Comparison to age-category benchmarks",
+      ],
     },
     entities: [
-      { name: "CoachObservation", description: "A short, dated note on a player linked to an activity." },
-      { name: "DevelopmentAssessment", description: "A formal rating against competencies for a period." },
-      { name: "PlayerGoal", description: "A goal owned by the player with status and target date." },
-      { name: "SeasonReview", description: "A published summary visible to the player and guardians." },
+      {
+        name: "CoachObservation",
+        description: "A short, dated note on a player linked to an activity.",
+      },
+      {
+        name: "DevelopmentAssessment",
+        description: "A formal rating against competencies for a period.",
+      },
+      {
+        name: "PlayerGoal",
+        description: "A goal owned by the player with status and target date.",
+      },
+      {
+        name: "SeasonReview",
+        description: "A published summary visible to the player and guardians.",
+      },
     ],
-    consumes: ["Football ID and player profile", "Attendance and training records", "Match participation"],
-    journeyEvents: ["Published season reviews as development_assessment events", "Achieved goals as achievement events"],
+    consumes: [
+      "Football ID and player profile",
+      "Attendance and training records",
+      "Match participation",
+    ],
+    journeyEvents: [
+      "Published season reviews as development_assessment events",
+      "Achieved goals as achievement events",
+    ],
     privacy: [
       "Assessments are visible only to the player, linked guardians and the assessing organization.",
       "Observations inform assessments but are never published raw.",
       "Development data never becomes a public ranking.",
     ],
     dependsOn: ["attendance"],
-    foundations: ["Player profile tabs", "Football Journey timeline (development_assessment and coach_observation sources)"],
-    metrics: ["Players with a review each term", "Guardians who open published reviews", "Goals with progress updates"],
+    foundations: [
+      "Player profile tabs",
+      "Football Journey timeline (development_assessment and coach_observation sources)",
+    ],
+    metrics: [
+      "Players with a review each term",
+      "Guardians who open published reviews",
+      "Goals with progress updates",
+    ],
     outOfScope: ["Automated talent scores", "Sharing development data with scouts without consent"],
     acceptance: [
-      { given: "a coach assigned to a player's team", when: "they record an observation linked to a session or match", then: "the observation is saved against that activity and is not visible to the player or guardians" },
-      { given: "an assessment period is open", when: "the coach rates a player against every competency in the framework and submits", then: "the assessment is stored as a draft until the coach publishes it" },
-      { given: "a player who sets a goal with a target date", when: "the goal's status changes", then: "the change is shown on the player's profile and to linked guardians" },
-      { given: "a coach publishes a season review", when: "a linked guardian opens the child's profile", then: "the review is readable in plain language and appears on the Football Journey timeline" },
-      { given: "a user from another organization or a scout", when: "they open the player's development tab", then: "no assessments, observations or reviews are shown" },
+      {
+        given: "a coach assigned to a player's team",
+        when: "they record an observation linked to a session or match",
+        then: "the observation is saved against that activity and is not visible to the player or guardians",
+      },
+      {
+        given: "an assessment period is open",
+        when: "the coach rates a player against every competency in the framework and submits",
+        then: "the assessment is stored as a draft until the coach publishes it",
+      },
+      {
+        given: "a player who sets a goal with a target date",
+        when: "the goal's status changes",
+        then: "the change is shown on the player's profile and to linked guardians",
+      },
+      {
+        given: "a coach publishes a season review",
+        when: "a linked guardian opens the child's profile",
+        then: "the review is readable in plain language and appears on the Football Journey timeline",
+      },
+      {
+        given: "a user from another organization or a scout",
+        when: "they open the player's development tab",
+        then: "no assessments, observations or reviews are shown",
+      },
     ],
     checklist: [
       "Follow the deeper player-development documents listed below; they are the source of truth for this module",
@@ -169,7 +270,8 @@ const ALL_MODULE_BLUEPRINTS: ModuleBlueprint[] = [
     id: "finance",
     wave: 1,
     summary: "Membership fees, invoices and payment status for organizations and guardians.",
-    problem: "Fee collection is manual and tracked in spreadsheets; guardians lack clear invoices and admins cannot see who has paid.",
+    problem:
+      "Fee collection is manual and tracked in spreadsheets; guardians lack clear invoices and admins cannot see who has paid.",
     roleJobs: [
       { role: "org_admin", job: "Set fee plans, issue invoices and see outstanding balances." },
       { role: "parent", job: "See what is owed for each child, pay and download receipts." },
@@ -181,15 +283,26 @@ const ALL_MODULE_BLUEPRINTS: ModuleBlueprint[] = [
         "Manual payment recording with proof upload",
         "Outstanding balance overview",
       ],
-      next: ["Digital payment (QRIS and virtual account) through a licensed provider", "Automatic reminders", "Receipts as PDF"],
+      next: [
+        "Digital payment (QRIS and virtual account) through a licensed provider",
+        "Automatic reminders",
+        "Receipts as PDF",
+      ],
       later: ["Competition entry fees", "Financial reports for associations"],
     },
     entities: [
       { name: "FeePlan", description: "Price, period and the teams or categories it applies to." },
-      { name: "Invoice", description: "Amount owed for a player and period, with due date and status." },
+      {
+        name: "Invoice",
+        description: "Amount owed for a player and period, with due date and status.",
+      },
       { name: "Payment", description: "A recorded payment against one or more invoices." },
     ],
-    consumes: ["Organization and team membership", "Guardian relationships", "Competition registrations"],
+    consumes: [
+      "Organization and team membership",
+      "Guardian relationships",
+      "Competition registrations",
+    ],
     journeyEvents: [],
     privacy: [
       "Payment status never appears on a player's Football ID or public profile.",
@@ -198,14 +311,38 @@ const ALL_MODULE_BLUEPRINTS: ModuleBlueprint[] = [
     ],
     dependsOn: [],
     foundations: ["Child payments shown in the guardian view (mock)"],
-    metrics: ["Invoices paid by the due date", "Time admins spend on fee follow-up", "Guardians paying digitally"],
+    metrics: [
+      "Invoices paid by the due date",
+      "Time admins spend on fee follow-up",
+      "Guardians paying digitally",
+    ],
     outOfScope: ["Holding funds on the platform", "Loans or credit"],
     acceptance: [
-      { given: "an admin creates a monthly fee plan for Garuda U10", when: "invoices are generated for the month", then: "each active member of the team gets exactly one invoice with the plan's amount and due date" },
-      { given: "a guardian with two linked children", when: "they open payments", then: "they see each child's invoices separately with the amount in Rupiah and the status" },
-      { given: "an admin records a manual payment with proof", when: "the payment covers the invoice amount", then: "the invoice becomes paid and the outstanding balance drops by that amount" },
-      { given: "a child with an overdue invoice", when: "anyone views the child's Football ID, journey or match pages", then: "no payment status is shown and the child can still be checked in and selected" },
-      { given: "a coach", when: "they open the team or a player", then: "no fee or payment data is visible" },
+      {
+        given: "an admin creates a monthly fee plan for Garuda U10",
+        when: "invoices are generated for the month",
+        then: "each active member of the team gets exactly one invoice with the plan's amount and due date",
+      },
+      {
+        given: "a guardian with two linked children",
+        when: "they open payments",
+        then: "they see each child's invoices separately with the amount in Rupiah and the status",
+      },
+      {
+        given: "an admin records a manual payment with proof",
+        when: "the payment covers the invoice amount",
+        then: "the invoice becomes paid and the outstanding balance drops by that amount",
+      },
+      {
+        given: "a child with an overdue invoice",
+        when: "anyone views the child's Football ID, journey or match pages",
+        then: "no payment status is shown and the child can still be checked in and selected",
+      },
+      {
+        given: "a coach",
+        when: "they open the team or a player",
+        then: "no fee or payment data is visible",
+      },
     ],
     checklist: [
       "Store amounts as integer Rupiah; format with the existing format helpers",
@@ -221,31 +358,70 @@ const ALL_MODULE_BLUEPRINTS: ModuleBlueprint[] = [
   {
     id: "coach",
     wave: 2,
-    summary: "A coaching career on the coach's own Football ID: licences, courses and coaching history across organizations.",
-    problem: "Coaching qualifications and experience are scattered across paper certificates and cannot be verified by clubs.",
-    roleJobs: [{ role: "coach", job: "Show verified licences and coaching history when joining a new club." }],
+    summary:
+      "A coaching career on the coach's own Football ID: licences, courses and coaching history across organizations.",
+    problem:
+      "Coaching qualifications and experience are scattered across paper certificates and cannot be verified by clubs.",
+    roleJobs: [
+      {
+        role: "coach",
+        job: "Show verified licences and coaching history when joining a new club.",
+      },
+    ],
     scope: {
-      mvp: ["Licence records (e.g. PSSI/AFC levels) with expiry", "Coaching history from team assignments", "Verification by the issuing body"],
+      mvp: [
+        "Licence records (e.g. PSSI/AFC levels) with expiry",
+        "Coaching history from team assignments",
+        "Verification by the issuing body",
+      ],
       next: ["Course catalogue and enrolment", "Licence expiry reminders"],
       later: ["Coach development credits (CPD)", "Coach availability for opportunities"],
     },
     entities: [
-      { name: "CoachLicence", description: "Level, issuer, issue and expiry date, verification status." },
-      { name: "CoachingAssignment", description: "A dated assignment to a team, derived from Teams." },
+      {
+        name: "CoachLicence",
+        description: "Level, issuer, issue and expiry date, verification status.",
+      },
+      {
+        name: "CoachingAssignment",
+        description: "A dated assignment to a team, derived from Teams.",
+      },
       { name: "CourseEnrolment", description: "A course the coach is taking or has completed." },
     ],
     consumes: ["Coach Football ID", "Team coach assignments", "Organization records"],
     journeyEvents: ["Coach licence verified (on the coach's own journey)"],
-    privacy: ["The coach controls which licences and history are public.", "Safeguarding checks are visible only to authorized administrators."],
+    privacy: [
+      "The coach controls which licences and history are public.",
+      "Safeguarding checks are visible only to authorized administrators.",
+    ],
     dependsOn: ["training"],
     foundations: ["Coach role and assigned-team access rules", "Coach overview"],
-    metrics: ["Coaches with at least one verified licence", "Clubs viewing coach history when hiring"],
+    metrics: [
+      "Coaches with at least one verified licence",
+      "Clubs viewing coach history when hiring",
+    ],
     outOfScope: ["Coach employment contracts", "Salary handling"],
     acceptance: [
-      { given: "a coach adds a licence with level, issuer and expiry", when: "the issuing body verifies it", then: "the licence shows as verified on the coach's own Football ID" },
-      { given: "a coach assigned to teams over several seasons", when: "they open their coaching history", then: "every assignment is listed with organization, team and dates, derived from Teams" },
-      { given: "a licence that expired", when: "a club views the coach's profile", then: "the licence is marked expired and is no longer counted as valid" },
-      { given: "a coach hides a licence from the public profile", when: "another organization views the profile", then: "that licence is not shown" },
+      {
+        given: "a coach adds a licence with level, issuer and expiry",
+        when: "the issuing body verifies it",
+        then: "the licence shows as verified on the coach's own Football ID",
+      },
+      {
+        given: "a coach assigned to teams over several seasons",
+        when: "they open their coaching history",
+        then: "every assignment is listed with organization, team and dates, derived from Teams",
+      },
+      {
+        given: "a licence that expired",
+        when: "a club views the coach's profile",
+        then: "the licence is marked expired and is no longer counted as valid",
+      },
+      {
+        given: "a coach hides a licence from the public profile",
+        when: "another organization views the profile",
+        then: "that licence is not shown",
+      },
     ],
     checklist: [
       "Add coach licences and history to the coach's existing Football ID page",
@@ -258,35 +434,76 @@ const ALL_MODULE_BLUEPRINTS: ModuleBlueprint[] = [
   {
     id: "referee",
     wave: 2,
-    summary: "Match assignments, digital match reports and referee development for referees and organizers.",
-    problem: "Referee appointments are arranged by phone and match reports are on paper, which delays results and disciplinary decisions.",
+    summary:
+      "Match assignments, digital match reports and referee development for referees and organizers.",
+    problem:
+      "Referee appointments are arranged by phone and match reports are on paper, which delays results and disciplinary decisions.",
     roleJobs: [
-      { role: "referee", job: "Accept assignments and submit the official match report from the pitch." },
-      { role: "competition_organizer", job: "Appoint referees to fixtures and confirm results from reports." },
+      {
+        role: "referee",
+        job: "Accept assignments and submit the official match report from the pitch.",
+      },
+      {
+        role: "competition_organizer",
+        job: "Appoint referees to fixtures and confirm results from reports.",
+      },
     ],
     scope: {
-      mvp: ["Referee pool per competition", "Assign and accept match appointments", "Digital match report (score, cards, incidents)"],
+      mvp: [
+        "Referee pool per competition",
+        "Assign and accept match appointments",
+        "Digital match report (score, cards, incidents)",
+      ],
       next: ["Availability calendar", "Organizer confirmation of reports into results"],
       later: ["Referee assessments", "Licence and fitness test records"],
     },
     entities: [
-      { name: "RefereeAppointment", description: "A referee assigned to a match in a role (main, assistant)." },
-      { name: "MatchReport", description: "The official record of a match submitted by the referee." },
+      {
+        name: "RefereeAppointment",
+        description: "A referee assigned to a match in a role (main, assistant).",
+      },
+      {
+        name: "MatchReport",
+        description: "The official record of a match submitted by the referee.",
+      },
       { name: "RefereeAssessment", description: "A performance review by an assessor." },
     ],
     consumes: ["Matches and competitions", "Team sheets", "Referee Football ID"],
     journeyEvents: ["Confirmed match reports feed match events on players' journeys"],
-    privacy: ["Disciplinary details are visible to organizers and the teams involved only.", "Assessments are private to the referee and assessors."],
+    privacy: [
+      "Disciplinary details are visible to organizers and the teams involved only.",
+      "Assessments are private to the referee and assessors.",
+    ],
     dependsOn: [],
     foundations: ["Referee role", "Match detail with event timeline"],
     metrics: ["Matches with a digital report", "Time from final whistle to confirmed result"],
     outOfScope: ["Referee payments", "Live video review"],
     acceptance: [
-      { given: "an organizer with a referee pool for a competition", when: "they appoint a main referee and two assistants to a match", then: "each referee receives an appointment they can accept or decline" },
-      { given: "a referee declines an appointment", when: "the organizer opens the fixture", then: "the slot shows as open again" },
-      { given: "the appointed main referee after the final whistle", when: "they submit the match report with score, cards and incidents", then: "the report is stored as submitted and the match shows 'result pending confirmation'" },
-      { given: "a submitted report", when: "the organizer confirms it", then: "the match result and events update, and standings recalculate" },
-      { given: "a parent or a team not involved in the match", when: "they open the match", then: "disciplinary details from the report are not shown" },
+      {
+        given: "an organizer with a referee pool for a competition",
+        when: "they appoint a main referee and two assistants to a match",
+        then: "each referee receives an appointment they can accept or decline",
+      },
+      {
+        given: "a referee declines an appointment",
+        when: "the organizer opens the fixture",
+        then: "the slot shows as open again",
+      },
+      {
+        given: "the appointed main referee after the final whistle",
+        when: "they submit the match report with score, cards and incidents",
+        then: "the report is stored as submitted and the match shows 'result pending confirmation'",
+      },
+      {
+        given: "a submitted report",
+        when: "the organizer confirms it",
+        then: "the match result and events update, and standings recalculate",
+      },
+      {
+        given: "a parent or a team not involved in the match",
+        when: "they open the match",
+        then: "disciplinary details from the report are not shown",
+      },
     ],
     checklist: [
       "Add referee pool management to competition pages for organizers",
@@ -299,20 +516,35 @@ const ALL_MODULE_BLUEPRINTS: ModuleBlueprint[] = [
   {
     id: "opportunities",
     wave: 2,
-    summary: "Trials, selection camps and scholarships that players can apply to with their Football ID.",
-    problem: "Opportunities are shared in chat groups and reach only well-connected families; applications are repeated paperwork.",
+    summary:
+      "Trials, selection camps and scholarships that players can apply to with their Football ID.",
+    problem:
+      "Opportunities are shared in chat groups and reach only well-connected families; applications are repeated paperwork.",
     roleJobs: [
-      { role: "player", job: "Find opportunities for my age and position and apply with my Football ID." },
+      {
+        role: "player",
+        job: "Find opportunities for my age and position and apply with my Football ID.",
+      },
       { role: "parent", job: "Approve a child's application and see its status." },
     ],
     scope: {
-      mvp: ["Opportunity listings by organizations", "Eligibility by age category, gender and region", "Apply with Football ID; guardian approval for minors"],
+      mvp: [
+        "Opportunity listings by organizations",
+        "Eligibility by age category, gender and region",
+        "Apply with Football ID; guardian approval for minors",
+      ],
       next: ["Application status tracking", "Shortlist and invitations"],
       later: ["Scholarship programs with sponsors", "Recommendations based on the journey"],
     },
     entities: [
-      { name: "Opportunity", description: "A trial, camp or scholarship with dates, eligibility and capacity." },
-      { name: "Application", description: "A player's application, with guardian approval and status." },
+      {
+        name: "Opportunity",
+        description: "A trial, camp or scholarship with dates, eligibility and capacity.",
+      },
+      {
+        name: "Application",
+        description: "A player's application, with guardian approval and status.",
+      },
     ],
     consumes: ["Football ID and journey", "Guardian consent", "Organization records"],
     journeyEvents: ["Selection for a camp or academy as an achievement event"],
@@ -323,14 +555,38 @@ const ALL_MODULE_BLUEPRINTS: ModuleBlueprint[] = [
     ],
     dependsOn: [],
     foundations: ["Guardian consent grants", "Football ID passport"],
-    metrics: ["Applications per opportunity", "Applicants from outside the host organization", "Guardian approval time"],
+    metrics: [
+      "Applications per opportunity",
+      "Applicants from outside the host organization",
+      "Guardian approval time",
+    ],
     outOfScope: ["Paid placement fees", "Agent representation"],
     acceptance: [
-      { given: "an organization publishes a U12 trial for players born 2014-2015 in South Sulawesi", when: "a player outside that range browses", then: "the trial is shown as not eligible with the reason" },
-      { given: "an eligible minor applies with their Football ID", when: "the application is submitted", then: "it stays 'awaiting guardian approval' and the host organization cannot see it yet" },
-      { given: "a guardian approves the application", when: "the host organization opens applicants", then: "they see only the profile sections the family chose to share" },
-      { given: "an application is rejected", when: "another organization views the player", then: "the rejection is not visible anywhere" },
-      { given: "an opportunity reaches its capacity", when: "another player tries to apply", then: "applying is closed and the listing shows it is full" },
+      {
+        given: "an organization publishes a U12 trial for players born 2014-2015 in South Sulawesi",
+        when: "a player outside that range browses",
+        then: "the trial is shown as not eligible with the reason",
+      },
+      {
+        given: "an eligible minor applies with their Football ID",
+        when: "the application is submitted",
+        then: "it stays 'awaiting guardian approval' and the host organization cannot see it yet",
+      },
+      {
+        given: "a guardian approves the application",
+        when: "the host organization opens applicants",
+        then: "they see only the profile sections the family chose to share",
+      },
+      {
+        given: "an application is rejected",
+        when: "another organization views the player",
+        then: "the rejection is not visible anywhere",
+      },
+      {
+        given: "an opportunity reaches its capacity",
+        when: "another player tries to apply",
+        then: "applying is closed and the listing shows it is full",
+      },
     ],
     checklist: [
       "Build opportunity listing and detail pages with eligibility checks as a tested pure function",
@@ -344,21 +600,38 @@ const ALL_MODULE_BLUEPRINTS: ModuleBlueprint[] = [
     id: "scouting",
     wave: 2,
     summary: "Consent-based talent discovery for verified scouts, with guardian-approved contact.",
-    problem: "Scouting of minors happens informally with no consent, verification or protection for families.",
+    problem:
+      "Scouting of minors happens informally with no consent, verification or protection for families.",
     roleJobs: [
-      { role: "scout", job: "Discover players who opted in and request contact through the platform." },
-      { role: "parent", job: "Decide whether a child is discoverable and approve each contact request." },
+      {
+        role: "scout",
+        job: "Discover players who opted in and request contact through the platform.",
+      },
+      {
+        role: "parent",
+        job: "Decide whether a child is discoverable and approve each contact request.",
+      },
       { role: "org_admin", job: "See and approve scout interest in the club's players." },
     ],
     scope: {
-      mvp: ["Verified scout accounts", "Player discoverability opt-in (guardian consent for minors)", "Contact requests routed through guardian and club"],
+      mvp: [
+        "Verified scout accounts",
+        "Player discoverability opt-in (guardian consent for minors)",
+        "Contact requests routed through guardian and club",
+      ],
       next: ["Scout watchlists", "Match attendance requests"],
       later: ["Scouting reports shared with consent", "Cross-region discovery"],
     },
     entities: [
       { name: "ScoutVerification", description: "Verified identity and affiliation of a scout." },
-      { name: "DiscoverabilitySetting", description: "What a player exposes to scouts, set by player or guardian." },
-      { name: "ContactRequest", description: "A scout's request to contact a player, with approvals." },
+      {
+        name: "DiscoverabilitySetting",
+        description: "What a player exposes to scouts, set by player or guardian.",
+      },
+      {
+        name: "ContactRequest",
+        description: "A scout's request to contact a player, with approvals.",
+      },
     ],
     consumes: ["Football ID", "Verified achievements and match history", "Guardian consent grants"],
     journeyEvents: [],
@@ -372,11 +645,31 @@ const ALL_MODULE_BLUEPRINTS: ModuleBlueprint[] = [
     metrics: ["Contact requests approved", "Guardian complaints (target zero)"],
     outOfScope: ["Transfer negotiation", "Public talent rankings"],
     acceptance: [
-      { given: "a player under 18 with no guardian opt-in", when: "a verified scout searches", then: "the player never appears in results" },
-      { given: "an unverified scout account", when: "it tries to search or view profiles", then: "access is denied until verification is complete" },
-      { given: "a guardian turns on discoverability for selected profile sections", when: "a verified scout views the child", then: "only those sections are shown and no contact details are visible" },
-      { given: "a scout sends a contact request", when: "the guardian and club review it", then: "contact is only opened after both approve, and either can decline" },
-      { given: "a scout views a child's profile", when: "the guardian opens consent settings", then: "the view is listed with the scout's name, affiliation and date" },
+      {
+        given: "a player under 18 with no guardian opt-in",
+        when: "a verified scout searches",
+        then: "the player never appears in results",
+      },
+      {
+        given: "an unverified scout account",
+        when: "it tries to search or view profiles",
+        then: "access is denied until verification is complete",
+      },
+      {
+        given: "a guardian turns on discoverability for selected profile sections",
+        when: "a verified scout views the child",
+        then: "only those sections are shown and no contact details are visible",
+      },
+      {
+        given: "a scout sends a contact request",
+        when: "the guardian and club review it",
+        then: "contact is only opened after both approve, and either can decline",
+      },
+      {
+        given: "a scout views a child's profile",
+        when: "the guardian opens consent settings",
+        then: "the view is listed with the scout's name, affiliation and date",
+      },
     ],
     checklist: [
       "Build scout verification before any discovery feature",
@@ -392,19 +685,33 @@ const ALL_MODULE_BLUEPRINTS: ModuleBlueprint[] = [
   {
     id: "analytics",
     wave: 3,
-    summary: "Insights for organizations and organizers across attendance, development, competitions and membership.",
-    problem: "Clubs and organizers have data in the platform but no way to answer simple questions about growth, retention and results.",
+    summary:
+      "Insights for organizations and organizers across attendance, development, competitions and membership.",
+    problem:
+      "Clubs and organizers have data in the platform but no way to answer simple questions about growth, retention and results.",
     roleJobs: [
-      { role: "org_admin", job: "Track retention, attendance and development coverage across teams." },
-      { role: "competition_organizer", job: "See participation, results and fair-play trends across a competition." },
+      {
+        role: "org_admin",
+        job: "Track retention, attendance and development coverage across teams.",
+      },
+      {
+        role: "competition_organizer",
+        job: "See participation, results and fair-play trends across a competition.",
+      },
     ],
     scope: {
-      mvp: ["Organization dashboard: members, retention, attendance", "Competition dashboard: participation and results"],
+      mvp: [
+        "Organization dashboard: members, retention, attendance",
+        "Competition dashboard: participation and results",
+      ],
       next: ["Player pathway analytics (category to category)", "Exportable reports (CSV, PDF)"],
       later: ["Benchmarks across organizations (anonymized)", "Custom report builder"],
     },
     entities: [
-      { name: "MetricSnapshot", description: "Pre-computed metrics per organization or competition and period." },
+      {
+        name: "MetricSnapshot",
+        description: "Pre-computed metrics per organization or competition and period.",
+      },
       { name: "ReportDefinition", description: "A saved report with filters and columns." },
     ],
     consumes: ["All source domains (read-only)"],
@@ -415,14 +722,33 @@ const ALL_MODULE_BLUEPRINTS: ModuleBlueprint[] = [
       "Small groups (fewer than 5 players) are not shown individually in aggregates.",
     ],
     dependsOn: ["attendance", "development"],
-    foundations: ["Organization and competition dashboards with stat cards", "Standings calculation"],
+    foundations: [
+      "Organization and competition dashboards with stat cards",
+      "Standings calculation",
+    ],
     metrics: ["Admins opening analytics monthly", "Reports exported"],
     outOfScope: ["Selling data to third parties", "Individual player rankings"],
     acceptance: [
-      { given: "an organization admin", when: "they open analytics for the last season", then: "member count, retention and attendance rate match the source records" },
-      { given: "a competition organizer", when: "they open competition analytics", then: "participation by category and results match the competition's matches" },
-      { given: "a filter that leaves fewer than 5 players in a group", when: "the dashboard renders", then: "that group is hidden or merged and no individual values are shown" },
-      { given: "an admin exports a report", when: "the export completes", then: "the file contains the same numbers as the screen and no player contact details" },
+      {
+        given: "an organization admin",
+        when: "they open analytics for the last season",
+        then: "member count, retention and attendance rate match the source records",
+      },
+      {
+        given: "a competition organizer",
+        when: "they open competition analytics",
+        then: "participation by category and results match the competition's matches",
+      },
+      {
+        given: "a filter that leaves fewer than 5 players in a group",
+        when: "the dashboard renders",
+        then: "that group is hidden or merged and no individual values are shown",
+      },
+      {
+        given: "an admin exports a report",
+        when: "the export completes",
+        then: "the file contains the same numbers as the screen and no player contact details",
+      },
     ],
     checklist: [
       "Compute metrics in pure, tested functions from repository data; never write back to source records",
@@ -435,34 +761,78 @@ const ALL_MODULE_BLUEPRINTS: ModuleBlueprint[] = [
   {
     id: "association",
     wave: 3,
-    summary: "Regional governance for city and provincial associations: club registry, sanctioning and licensing.",
-    problem: "Associations keep club and competition records separately from clubs, so registration and sanctioning are slow and hard to verify.",
+    summary:
+      "Regional governance for city and provincial associations: club registry, sanctioning and licensing.",
+    problem:
+      "Associations keep club and competition records separately from clubs, so registration and sanctioning are slow and hard to verify.",
     roleJobs: [
-      { role: "org_admin", job: "Register the organization with the association and keep its status valid." },
-      { role: "competition_organizer", job: "Request sanctioning for a competition and receive approval." },
+      {
+        role: "org_admin",
+        job: "Register the organization with the association and keep its status valid.",
+      },
+      {
+        role: "competition_organizer",
+        job: "Request sanctioning for a competition and receive approval.",
+      },
     ],
     scope: {
-      mvp: ["Organization registration and renewal with the association", "Competition sanctioning requests", "Status visible on organization and competition pages"],
+      mvp: [
+        "Organization registration and renewal with the association",
+        "Competition sanctioning requests",
+        "Status visible on organization and competition pages",
+      ],
       next: ["Organization licensing criteria checklist", "Association announcements"],
       later: ["Regional disciplinary records", "Association fee collection (via Finance)"],
     },
     entities: [
-      { name: "OrganizationRegistration", description: "An organization's registration with an association, with validity." },
+      {
+        name: "OrganizationRegistration",
+        description: "An organization's registration with an association, with validity.",
+      },
       { name: "SanctionRequest", description: "A competition's request for official approval." },
       { name: "LicenceCriterion", description: "A requirement an organization must meet." },
     ],
-    consumes: ["Organizations and competitions", "Membership and Digital KTA", "Association workspace"],
-    journeyEvents: ["Participation in sanctioned competitions marked as verified on players' journeys"],
-    privacy: ["Associations see organization-level data; player data only as needed for registration.", "Every approval is recorded with who approved and when."],
+    consumes: [
+      "Organizations and competitions",
+      "Membership and Digital KTA",
+      "Association workspace",
+    ],
+    journeyEvents: [
+      "Participation in sanctioned competitions marked as verified on players' journeys",
+    ],
+    privacy: [
+      "Associations see organization-level data; player data only as needed for registration.",
+      "Every approval is recorded with who approved and when.",
+    ],
     dependsOn: ["analytics"],
-    foundations: ["Association role workspace", "Member directory, membership review and Digital KTA", "Competition oversight"],
+    foundations: [
+      "Association role workspace",
+      "Member directory, membership review and Digital KTA",
+      "Competition oversight",
+    ],
     metrics: ["Organizations registered", "Median time to sanction a competition"],
     outOfScope: ["Replacing national federation systems", "Legal entity registration"],
     acceptance: [
-      { given: "an organization admin submits a registration with the provincial association", when: "the association approves it", then: "the organization page shows 'Registered' with the validity end date" },
-      { given: "a registration whose validity has ended", when: "anyone views the organization", then: "the status shows as expired and the admin sees a renewal prompt" },
-      { given: "an organizer requests sanctioning for Makassar Youth Cup 2027", when: "the association approves it", then: "the competition shows 'Sanctioned' and the approval records who approved and when" },
-      { given: "an association official", when: "they review an organization", then: "they see organization-level data and only the player data needed for registration" },
+      {
+        given: "an organization admin submits a registration with the provincial association",
+        when: "the association approves it",
+        then: "the organization page shows 'Registered' with the validity end date",
+      },
+      {
+        given: "a registration whose validity has ended",
+        when: "anyone views the organization",
+        then: "the status shows as expired and the admin sees a renewal prompt",
+      },
+      {
+        given: "an organizer requests sanctioning for Makassar Youth Cup 2027",
+        when: "the association approves it",
+        then: "the competition shows 'Sanctioned' and the approval records who approved and when",
+      },
+      {
+        given: "an association official",
+        when: "they review an organization",
+        then: "they see organization-level data and only the player data needed for registration",
+      },
     ],
     checklist: [
       "Build on the existing association workspace, member directory, membership review and Digital KTA",
@@ -475,31 +845,66 @@ const ALL_MODULE_BLUEPRINTS: ModuleBlueprint[] = [
   {
     id: "federation",
     wave: 3,
-    summary: "A national player registry with transfers, eligibility checks and federation-wide reporting.",
-    problem: "Eligibility and transfers between clubs are checked manually, which allows age fraud and duplicate registrations.",
-    roleJobs: [{ role: "competition_organizer", job: "Check player eligibility against the national registry before a match." }],
+    summary:
+      "A national player registry with transfers, eligibility checks and federation-wide reporting.",
+    problem:
+      "Eligibility and transfers between clubs are checked manually, which allows age fraud and duplicate registrations.",
+    roleJobs: [
+      {
+        role: "competition_organizer",
+        job: "Check player eligibility against the national registry before a match.",
+      },
+    ],
     scope: {
-      mvp: ["Registry sync of verified Football IDs", "Eligibility check (age category, registration, suspension)"],
+      mvp: [
+        "Registry sync of verified Football IDs",
+        "Eligibility check (age category, registration, suspension)",
+      ],
       next: ["Transfer requests between organizations", "Duplicate identity detection"],
       later: ["Integration with national federation systems", "Federation-wide reporting"],
     },
     entities: [
       { name: "RegistryEntry", description: "A verified player's national registration record." },
       { name: "Transfer", description: "A move between organizations with approvals and dates." },
-      { name: "EligibilityCheck", description: "A logged check of a player for a competition category." },
+      {
+        name: "EligibilityCheck",
+        description: "A logged check of a player for a competition category.",
+      },
     ],
     consumes: ["Football ID verification", "Affiliations", "Association registrations"],
-    journeyEvents: ["Approved transfers as join and leave events", "Registry verification as a verification event"],
-    privacy: ["Identity documents are visible only to verifying officials.", "Transfers require the player's (or guardian's) confirmation."],
+    journeyEvents: [
+      "Approved transfers as join and leave events",
+      "Registry verification as a verification event",
+    ],
+    privacy: [
+      "Identity documents are visible only to verifying officials.",
+      "Transfers require the player's (or guardian's) confirmation.",
+    ],
     dependsOn: ["association"],
     foundations: ["Football ID verification status", "Affiliation history on the journey"],
     metrics: ["Eligibility disputes per competition", "Duplicate identities detected"],
     outOfScope: ["Professional contract registration", "International transfers"],
     acceptance: [
-      { given: "a player with a verified Football ID", when: "the registry sync runs", then: "exactly one registry entry exists for that player" },
-      { given: "an organizer checks a team sheet before a U10 match", when: "a player is too old, unregistered or suspended", then: "the player is flagged with the reason and the check is logged" },
-      { given: "a transfer request between two organizations", when: "the player (or guardian) has not confirmed", then: "the transfer cannot be approved" },
-      { given: "an approved transfer", when: "anyone views the player's journey", then: "it shows a leave event for the old organization and a join event for the new one with the same date" },
+      {
+        given: "a player with a verified Football ID",
+        when: "the registry sync runs",
+        then: "exactly one registry entry exists for that player",
+      },
+      {
+        given: "an organizer checks a team sheet before a U10 match",
+        when: "a player is too old, unregistered or suspended",
+        then: "the player is flagged with the reason and the check is logged",
+      },
+      {
+        given: "a transfer request between two organizations",
+        when: "the player (or guardian) has not confirmed",
+        then: "the transfer cannot be approved",
+      },
+      {
+        given: "an approved transfer",
+        when: "anyone views the player's journey",
+        then: "it shows a leave event for the old organization and a join event for the new one with the same date",
+      },
     ],
     checklist: [
       "Build the registry entry for verified Football IDs only",
@@ -512,16 +917,25 @@ const ALL_MODULE_BLUEPRINTS: ModuleBlueprint[] = [
   {
     id: "ai",
     wave: 3,
-    summary: "An assistant that answers questions about your own football data and drafts summaries, within your permissions.",
-    problem: "Useful information is spread across modules; busy coaches and guardians need quick answers and summaries.",
+    summary:
+      "An assistant that answers questions about your own football data and drafts summaries, within your permissions.",
+    problem:
+      "Useful information is spread across modules; busy coaches and guardians need quick answers and summaries.",
     roleJobs: [
       { role: "coach", job: "Ask who missed training this month or draft session ideas." },
       { role: "parent", job: "Get a plain-language summary of a child's month." },
       { role: "org_admin", job: "Ask for quick operational summaries before meetings." },
     ],
     scope: {
-      mvp: ["Questions answered from data the user can already see", "Summaries of a player's month for guardians", "Every answer shows its sources"],
-      next: ["Draft session plans from the drill library", "Lineup suggestions based on availability"],
+      mvp: [
+        "Questions answered from data the user can already see",
+        "Summaries of a player's month for guardians",
+        "Every answer shows its sources",
+      ],
+      next: [
+        "Draft session plans from the drill library",
+        "Lineup suggestions based on availability",
+      ],
       later: ["Bahasa Indonesia voice input", "Proactive weekly digests"],
     },
     entities: [
@@ -540,10 +954,26 @@ const ALL_MODULE_BLUEPRINTS: ModuleBlueprint[] = [
     metrics: ["Answers rated helpful", "Answers with correct sources"],
     outOfScope: ["Automated selection or talent decisions", "Medical advice"],
     acceptance: [
-      { given: "a coach asks 'who missed training this month?'", when: "the assistant answers", then: "the answer lists only players from teams the coach is assigned to and links to the source records" },
-      { given: "a guardian asks for a summary of a child's month", when: "the assistant answers", then: "it covers only that guardian's linked children and is written in plain language" },
-      { given: "a user asks about data they cannot see", when: "the assistant answers", then: "it says it cannot access that information and reveals nothing" },
-      { given: "the assistant suggests a lineup or session", when: "the user does nothing", then: "no official record is changed" },
+      {
+        given: "a coach asks 'who missed training this month?'",
+        when: "the assistant answers",
+        then: "the answer lists only players from teams the coach is assigned to and links to the source records",
+      },
+      {
+        given: "a guardian asks for a summary of a child's month",
+        when: "the assistant answers",
+        then: "it covers only that guardian's linked children and is written in plain language",
+      },
+      {
+        given: "a user asks about data they cannot see",
+        when: "the assistant answers",
+        then: "it says it cannot access that information and reveals nothing",
+      },
+      {
+        given: "the assistant suggests a lineup or session",
+        when: "the user does nothing",
+        then: "no official record is changed",
+      },
     ],
     checklist: [
       "Route every assistant data read through the same access rules the pages use",
@@ -555,6 +985,10 @@ const ALL_MODULE_BLUEPRINTS: ModuleBlueprint[] = [
   },
 ];
 
-export const MODULE_BLUEPRINTS = ALL_MODULE_BLUEPRINTS.filter((blueprint) => getModule(blueprint.id)?.status !== "live");
-export const getBlueprint = (id: string) => MODULE_BLUEPRINTS.find((blueprint) => blueprint.id === id);
-export const blueprintsByWave = (wave: RolloutWave) => MODULE_BLUEPRINTS.filter((blueprint) => blueprint.wave === wave);
+export const MODULE_BLUEPRINTS = ALL_MODULE_BLUEPRINTS.filter(
+  (blueprint) => getModule(blueprint.id)?.status !== "live",
+);
+export const getBlueprint = (id: string) =>
+  MODULE_BLUEPRINTS.find((blueprint) => blueprint.id === id);
+export const blueprintsByWave = (wave: RolloutWave) =>
+  MODULE_BLUEPRINTS.filter((blueprint) => blueprint.wave === wave);

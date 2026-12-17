@@ -18,7 +18,12 @@ export const Route = createFileRoute("/children/")({
 function ChildrenPage() {
   const { role, ready } = useRole();
   if (!ready || role !== "parent") {
-    return <PermissionState title="Parent workspace only" description="Resolve the Parent / Guardian workspace before requesting child data." />;
+    return (
+      <PermissionState
+        title="Parent workspace only"
+        description="Resolve the Parent / Guardian workspace before requesting child data."
+      />
+    );
   }
   const children = listCurrentGuardianChildren();
   return (
@@ -27,11 +32,27 @@ function ChildrenPage() {
         eyebrow="Guardian"
         title="My Children"
         description="Child information is limited by separate relationship and category grants."
-        actions={<Button variant="outline" onClick={() => toast("Add child — start a new Football ID (prototype)")}><UserPlus /> Add child</Button>}
+        actions={
+          <Button
+            variant="outline"
+            onClick={() => toast("Add child — start a new Football ID (prototype)")}
+          >
+            <UserPlus /> Add child
+          </Button>
+        }
       />
       {children.length ? (
-        <div className="grid gap-4 md:grid-cols-2">{children.map((child) => <ChildCard key={child.id} child={child} />)}</div>
-      ) : <EmptyState title="No children linked yet" description="Children linked to your guardian relationship will appear here." />}
+        <div className="grid gap-4 md:grid-cols-2">
+          {children.map((child) => (
+            <ChildCard key={child.id} child={child} />
+          ))}
+        </div>
+      ) : (
+        <EmptyState
+          title="No children linked yet"
+          description="Children linked to your guardian relationship will appear here."
+        />
+      )}
     </div>
   );
 }

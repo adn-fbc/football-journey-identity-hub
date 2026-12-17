@@ -8,7 +8,10 @@ import { StatCard } from "@/components/ds/stat-card";
 import { StatusBadge } from "@/components/ds/status-badge";
 import { getReferenceDate } from "@/data/repository";
 import { PlayerVerifierSection } from "@/features/identity/player-verifier";
-import { getOfficialProfileSnapshot, type OfficialRole } from "@/features/identity/official-profile-model";
+import {
+  getOfficialProfileSnapshot,
+  type OfficialRole,
+} from "@/features/identity/official-profile-model";
 import { fmtDate } from "@/lib/format";
 
 const roleLabels: Record<OfficialRole, string> = {
@@ -36,15 +39,13 @@ export function OfficialProfile({ role }: { role: OfficialRole }) {
         eyebrow="Official credential passport"
         title={profile.name}
         description={profile.title}
-        actions={
-          <StatusBadge
-            status={profile.licenseStatus}
-            label={roleLabels[role]}
-          />
-        }
+        actions={<StatusBadge status={profile.licenseStatus} label={roleLabels[role]} />}
       />
 
-      <Section title="Identitas resmi" description="Kredensial melekat pada identitas individu, bukan dimiliki organisasi.">
+      <Section
+        title="Identitas resmi"
+        description="Kredensial melekat pada identitas individu, bukan dimiliki organisasi."
+      >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <PersonAvatar name={profile.name} size="xl" ring />
           <div className="min-w-0 flex-1 space-y-2">
@@ -56,7 +57,9 @@ export function OfficialProfile({ role }: { role: OfficialRole }) {
               </span>
             </div>
             <FootballIdTag id={profile.footballId} />
-            <p className="text-small text-muted-foreground">Terafiliasi dengan {profile.organization}</p>
+            <p className="text-small text-muted-foreground">
+              Terafiliasi dengan {profile.organization}
+            </p>
           </div>
         </div>
       </Section>
@@ -69,9 +72,15 @@ export function OfficialProfile({ role }: { role: OfficialRole }) {
           <InfoList
             items={[
               { label: "Jenis / tingkat", value: profile.title },
-              { label: "Nomor lisensi", value: <span className="font-mono">{profile.licenseNumber}</span> },
+              {
+                label: "Nomor lisensi",
+                value: <span className="font-mono">{profile.licenseNumber}</span>,
+              },
               { label: "Organisasi penerbit", value: profile.organization },
-              { label: "Status", value: <StatusBadge status={profile.licenseStatus} label={licenseStatusLabel} /> },
+              {
+                label: "Status",
+                value: <StatusBadge status={profile.licenseStatus} label={licenseStatusLabel} />,
+              },
               { label: "Berlaku sampai", value: fmtDate(profile.validUntil) },
             ]}
             className="grid-cols-1 sm:grid-cols-2"
@@ -80,9 +89,14 @@ export function OfficialProfile({ role }: { role: OfficialRole }) {
             <h3 className="text-label text-muted-foreground">Akreditasi</h3>
             <ul className="mt-3 divide-y">
               {profile.accreditations.map((accreditation) => (
-                <li key={`${accreditation.name}-${accreditation.year}`} className="flex flex-col gap-1 py-3 first:pt-0 sm:flex-row sm:items-center sm:justify-between">
+                <li
+                  key={`${accreditation.name}-${accreditation.year}`}
+                  className="flex flex-col gap-1 py-3 first:pt-0 sm:flex-row sm:items-center sm:justify-between"
+                >
                   <span className="font-semibold text-foreground">{accreditation.name}</span>
-                  <span className="text-small text-muted-foreground">{accreditation.issuer} · {accreditation.year}</span>
+                  <span className="text-small text-muted-foreground">
+                    {accreditation.issuer} · {accreditation.year}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -117,13 +131,20 @@ export function OfficialProfile({ role }: { role: OfficialRole }) {
       >
         <ul className="divide-y">
           {profile.activeAssignments.map((assignment) => (
-            <li key={assignment.id} className="grid gap-3 py-4 first:pt-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+            <li
+              key={assignment.id}
+              className="grid gap-3 py-4 first:pt-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
+            >
               <div className="min-w-0">
                 <p className="font-semibold text-foreground">{assignment.matchOrEvent}</p>
-                <p className="mt-1 text-small text-muted-foreground">{assignment.competition} · {assignment.role}</p>
+                <p className="mt-1 text-small text-muted-foreground">
+                  {assignment.competition} · {assignment.role}
+                </p>
               </div>
               <div className="flex items-center justify-between gap-3 sm:justify-end">
-                <time dateTime={assignment.date} className="text-small text-muted-foreground">{fmtDate(assignment.date)}</time>
+                <time dateTime={assignment.date} className="text-small text-muted-foreground">
+                  {fmtDate(assignment.date)}
+                </time>
                 <StatusBadge status="scheduled" label="Terjadwal" />
               </div>
             </li>

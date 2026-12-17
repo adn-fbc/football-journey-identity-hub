@@ -73,10 +73,7 @@ export function OrganizationWorkspaceHub() {
                 </div>
               </div>
               <Button asChild>
-                <Link
-                  to="/organization-workspace/$orgId"
-                  params={{ orgId: workspace.id }}
-                >
+                <Link to="/organization-workspace/$orgId" params={{ orgId: workspace.id }}>
                   Buka workspace
                 </Link>
               </Button>

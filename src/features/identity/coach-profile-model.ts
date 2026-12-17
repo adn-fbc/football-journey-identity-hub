@@ -4,7 +4,9 @@ import { getCoachAssignedTeams } from "@/lib/coach-access";
 export interface CoachProfileSnapshot {
   name: string;
   footballId: string;
-  activeRoles: Array<"player" | "coach" | "parent" | "org_admin" | "competition_organizer" | "referee" | "scout">;
+  activeRoles: Array<
+    "player" | "coach" | "parent" | "org_admin" | "competition_organizer" | "referee" | "scout"
+  >;
   currentOrganization: string;
   currentTeams: ReturnType<typeof listTeams>;
   license: {

@@ -5,16 +5,25 @@ import { cn } from "@/lib/utils";
 /** Underline tabs for page-level sections. Scrolls horizontally on mobile. */
 export const PageTabs = TabsPrimitive.Root;
 
-export function PageTabsList({ className, ...props }: ComponentPropsWithoutRef<typeof TabsPrimitive.List>) {
+export function PageTabsList({
+  className,
+  ...props
+}: ComponentPropsWithoutRef<typeof TabsPrimitive.List>) {
   return (
     <TabsPrimitive.List
-      className={cn("scrollbar-none -mx-4 flex gap-1 overflow-x-auto border-b px-4 md:mx-0 md:px-0", className)}
+      className={cn(
+        "scrollbar-none -mx-4 flex gap-1 overflow-x-auto border-b px-4 md:mx-0 md:px-0",
+        className,
+      )}
       {...props}
     />
   );
 }
 
-export function PageTabsTrigger({ className, ...props }: ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>) {
+export function PageTabsTrigger({
+  className,
+  ...props
+}: ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>) {
   return (
     <TabsPrimitive.Trigger
       className={cn(
@@ -26,6 +35,14 @@ export function PageTabsTrigger({ className, ...props }: ComponentPropsWithoutRe
   );
 }
 
-export function PageTabsContent({ className, ...props }: ComponentPropsWithoutRef<typeof TabsPrimitive.Content>) {
-  return <TabsPrimitive.Content className={cn("animate-rise pt-6 focus-visible:outline-none", className)} {...props} />;
+export function PageTabsContent({
+  className,
+  ...props
+}: ComponentPropsWithoutRef<typeof TabsPrimitive.Content>) {
+  return (
+    <TabsPrimitive.Content
+      className={cn("animate-rise pt-6 focus-visible:outline-none", className)}
+      {...props}
+    />
+  );
 }

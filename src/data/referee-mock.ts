@@ -121,7 +121,8 @@ export const DIGITAL_MATCH_REPORTS: DigitalMatchReport[] = [
       },
     ],
     redCards: [],
-    matchIncidentsNotes: "Pertandingan berjalan kondusif. Pemeriksaan perlengkapan dilakukan sebelum kick-off.",
+    matchIncidentsNotes:
+      "Pertandingan berjalan kondusif. Pemeriksaan perlengkapan dilakukan sebelum kick-off.",
     submittedAt: "2027-02-14T17:28:00+08:00",
     isConfirmedByOrganizer: true,
   },

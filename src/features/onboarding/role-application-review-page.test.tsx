@@ -11,8 +11,14 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ to, children, ...props }: { to: string; children: ReactNode } & Record<string, unknown>) => (
-    <a href={to} {...props}>{children}</a>
+  Link: ({
+    to,
+    children,
+    ...props
+  }: { to: string; children: ReactNode } & Record<string, unknown>) => (
+    <a href={to} {...props}>
+      {children}
+    </a>
   ),
 }));
 
@@ -71,7 +77,9 @@ beforeEach(() => {
   mocks.getDocumentUrl.mockReset().mockResolvedValue({ signedUrl: "https://example.test/signed" });
   mocks.getQueue.mockReset().mockResolvedValue({
     reviewerUserId: "reviewer-1",
-    applications: [{ ...application, documents: application.documents.map((document) => ({ ...document })) }],
+    applications: [
+      { ...application, documents: application.documents.map((document) => ({ ...document })) },
+    ],
   });
   mocks.reviewDocument.mockReset().mockResolvedValue({ decision: "verified" });
 });
@@ -108,7 +116,9 @@ describe("role application review page", () => {
 
     render(<RoleApplicationReviewPage />);
 
-    expect(await screen.findByText("Reviewer tidak dapat memeriksa pengajuannya sendiri.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Reviewer tidak dapat memeriksa pengajuannya sendiri."),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Setujui dan aktifkan role" })).toBeDisabled();
   });
 

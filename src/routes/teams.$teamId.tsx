@@ -84,7 +84,12 @@ function TeamPage() {
   const { team } = Route.useLoaderData();
   const { role, ready } = useRole();
   if (!ready) {
-    return <PermissionState title="Team access unavailable" description="The active workspace scope has not been resolved." />;
+    return (
+      <PermissionState
+        title="Team access unavailable"
+        description="The active workspace scope has not been resolved."
+      />
+    );
   }
   const player = role === "player" ? getPlayer("p-123") : undefined;
 
@@ -135,7 +140,13 @@ function TeamPage() {
   return <TeamManagementPage team={team} actor={getWorkspaceActor(role, team.id)} />;
 }
 
-function TeamManagementPage({ team, actor }: { team: Team; actor: ReturnType<typeof getWorkspaceActor> }) {
+function TeamManagementPage({
+  team,
+  actor,
+}: {
+  team: Team;
+  actor: ReturnType<typeof getWorkspaceActor>;
+}) {
   const org = getOrganization(team.orgId);
   const [roster, setRoster] = useState(() =>
     listPlayers({ teamId: team.id }).sort((a, b) => (a.jersey ?? 99) - (b.jersey ?? 99)),
@@ -174,76 +185,78 @@ function TeamManagementPage({ team, actor }: { team: Team; actor: ReturnType<typ
           </div>
           <p className="mt-1 text-small text-muted-foreground">{org?.name}</p>
         </div>
-        {actor.role === "org_admin" && <Dialog open={rosterDialogOpen} onOpenChange={setRosterDialogOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <UserPlus /> Add to roster
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle className="font-display">Add a player to {team.name}</DialogTitle>
-              <DialogDescription>
-                Choose an active member of {org?.name} in the {team.ageCategory} age group. An
-                available squad number is assigned automatically; organization membership and
-                guardian consent are unchanged.
-              </DialogDescription>
-            </DialogHeader>
-            <SearchInput
-              value={candidateQuery}
-              onChange={setCandidateQuery}
-              placeholder="Search available players"
-            />
-            {candidates.length ? (
-              <ul className="max-h-80 divide-y overflow-y-auto rounded-md border">
-                {candidates.map((player) => (
-                  <li key={player.id} className="flex items-center gap-3 px-3 py-2.5">
-                    <PersonAvatar name={player.name} src={player.photo} size="sm" />
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-semibold">{player.name}</div>
-                      <div className="truncate text-small text-muted-foreground">
-                        {player.teamId
-                          ? `Move from ${getTeam(player.teamId)?.name}`
-                          : "No team assigned"}
-                      </div>
-                    </div>
-                    <Button
-                      size="sm"
-                      onClick={async () => {
-                        const result = await domainServices.affiliations.assignToTeam({
-                          playerId: player.id,
-                          teamId: team.id,
-                          actor,
-                        });
-                        if (result.ok) {
-                          setRoster(
-                            listPlayers({ teamId: team.id }).sort(
-                              (a, b) => (a.jersey ?? 99) - (b.jersey ?? 99),
-                            ),
-                          );
-                          setRosterDialogOpen(false);
-                          setCandidateQuery("");
-                          toast.success(`${player.name} added to ${team.name}`);
-                        } else {
-                          toast.error("Player could not be assigned", {
-                            description: result.error.message,
-                          });
-                        }
-                      }}
-                    >
-                      Assign
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <EmptyState
-                title="No eligible players"
-                description="Active members in this age group will appear here."
+        {actor.role === "org_admin" && (
+          <Dialog open={rosterDialogOpen} onOpenChange={setRosterDialogOpen}>
+            <DialogTrigger asChild>
+              <Button>
+                <UserPlus /> Add to roster
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle className="font-display">Add a player to {team.name}</DialogTitle>
+                <DialogDescription>
+                  Choose an active member of {org?.name} in the {team.ageCategory} age group. An
+                  available squad number is assigned automatically; organization membership and
+                  guardian consent are unchanged.
+                </DialogDescription>
+              </DialogHeader>
+              <SearchInput
+                value={candidateQuery}
+                onChange={setCandidateQuery}
+                placeholder="Search available players"
               />
-            )}
-          </DialogContent>
-        </Dialog>}
+              {candidates.length ? (
+                <ul className="max-h-80 divide-y overflow-y-auto rounded-md border">
+                  {candidates.map((player) => (
+                    <li key={player.id} className="flex items-center gap-3 px-3 py-2.5">
+                      <PersonAvatar name={player.name} src={player.photo} size="sm" />
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-sm font-semibold">{player.name}</div>
+                        <div className="truncate text-small text-muted-foreground">
+                          {player.teamId
+                            ? `Move from ${getTeam(player.teamId)?.name}`
+                            : "No team assigned"}
+                        </div>
+                      </div>
+                      <Button
+                        size="sm"
+                        onClick={async () => {
+                          const result = await domainServices.affiliations.assignToTeam({
+                            playerId: player.id,
+                            teamId: team.id,
+                            actor,
+                          });
+                          if (result.ok) {
+                            setRoster(
+                              listPlayers({ teamId: team.id }).sort(
+                                (a, b) => (a.jersey ?? 99) - (b.jersey ?? 99),
+                              ),
+                            );
+                            setRosterDialogOpen(false);
+                            setCandidateQuery("");
+                            toast.success(`${player.name} added to ${team.name}`);
+                          } else {
+                            toast.error("Player could not be assigned", {
+                              description: result.error.message,
+                            });
+                          }
+                        }}
+                      >
+                        Assign
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <EmptyState
+                  title="No eligible players"
+                  description="Active members in this age group will appear here."
+                />
+              )}
+            </DialogContent>
+          </Dialog>
+        )}
       </div>
 
       <div className="surface p-5">
@@ -330,40 +343,42 @@ function TeamManagementPage({ team, actor }: { team: Team; actor: ReturnType<typ
                           </span>
                           <StatusBadge status={p.membership} />
                         </Link>
-                        {actor.role === "org_admin" && <ConfirmDialog
-                          trigger={
-                            <Button
-                              variant="ghost"
-                              size="icon-sm"
-                              aria-label={`Remove ${p.name} from roster`}
-                            >
-                              <UserMinus />
-                            </Button>
-                          }
-                          title={`Remove ${p.name} from ${team.name}?`}
-                          description="This only removes the team assignment. The player's organization relationship and Football ID remain unchanged."
-                          confirmLabel="Remove from team"
-                          destructive
-                          onConfirm={async () => {
-                            const result = await domainServices.affiliations.removeFromTeam({
-                              playerId: p.id,
-                              teamId: team.id,
-                              actor,
-                            });
-                            if (result.ok) {
-                              setRoster(
-                                listPlayers({ teamId: team.id }).sort(
-                                  (a, b) => (a.jersey ?? 99) - (b.jersey ?? 99),
-                                ),
-                              );
-                              toast.success(`${p.name} removed from ${team.name}`);
-                            } else {
-                              toast.error("Player could not be removed", {
-                                description: result.error.message,
-                              });
+                        {actor.role === "org_admin" && (
+                          <ConfirmDialog
+                            trigger={
+                              <Button
+                                variant="ghost"
+                                size="icon-sm"
+                                aria-label={`Remove ${p.name} from roster`}
+                              >
+                                <UserMinus />
+                              </Button>
                             }
-                          }}
-                        />}
+                            title={`Remove ${p.name} from ${team.name}?`}
+                            description="This only removes the team assignment. The player's organization relationship and Football ID remain unchanged."
+                            confirmLabel="Remove from team"
+                            destructive
+                            onConfirm={async () => {
+                              const result = await domainServices.affiliations.removeFromTeam({
+                                playerId: p.id,
+                                teamId: team.id,
+                                actor,
+                              });
+                              if (result.ok) {
+                                setRoster(
+                                  listPlayers({ teamId: team.id }).sort(
+                                    (a, b) => (a.jersey ?? 99) - (b.jersey ?? 99),
+                                  ),
+                                );
+                                toast.success(`${p.name} removed from ${team.name}`);
+                              } else {
+                                toast.error("Player could not be removed", {
+                                  description: result.error.message,
+                                });
+                              }
+                            }}
+                          />
+                        )}
                       </li>
                     ))}
                 </ul>
@@ -411,14 +426,16 @@ function TeamManagementPage({ team, actor }: { team: Team; actor: ReturnType<typ
           </Section>
           <Section title="Recent activity">
             <ol className="space-y-3 text-small">
-              {listActivity().slice(0, 3).map((a) => (
-                <li key={a.id}>
-                  <b>{a.who}</b>{" "}
-                  <span className="text-muted-foreground">
-                    {a.what} · {a.when}
-                  </span>
-                </li>
-              ))}
+              {listActivity()
+                .slice(0, 3)
+                .map((a) => (
+                  <li key={a.id}>
+                    <b>{a.who}</b>{" "}
+                    <span className="text-muted-foreground">
+                      {a.what} · {a.when}
+                    </span>
+                  </li>
+                ))}
             </ol>
           </Section>
         </div>

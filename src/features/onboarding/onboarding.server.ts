@@ -125,8 +125,10 @@ async function requireAssociationReviewer(
     .eq("code", "PSSI-SULSEL")
     .eq("status", "active")
     .maybeSingle();
-  if (associationError) throw new Response("Reviewer association could not be checked", { status: 503 });
-  if (!association) throw new Response("Asosiasi PSSI Sulawesi Selatan tidak tersedia.", { status: 403 });
+  if (associationError)
+    throw new Response("Reviewer association could not be checked", { status: 503 });
+  if (!association)
+    throw new Response("Asosiasi PSSI Sulawesi Selatan tidak tersedia.", { status: 403 });
 
   const { data: membership, error: membershipError } = await supabaseAdmin
     .from("association_memberships")
@@ -137,7 +139,8 @@ async function requireAssociationReviewer(
     .lte("valid_from", today)
     .or(`valid_until.is.null,valid_until.gte.${today}`)
     .maybeSingle();
-  if (membershipError) throw new Response("Reviewer membership could not be checked", { status: 503 });
+  if (membershipError)
+    throw new Response("Reviewer membership could not be checked", { status: 503 });
   if (!membership) throw new Response("Akses reviewer asosiasi tidak aktif.", { status: 403 });
 }
 
@@ -288,7 +291,9 @@ export const getRoleOnboardingDashboardServerFn = createServerFn({ method: "GET"
       applicationsResult.data.length
         ? supabaseAdmin
             .from("role_application_documents")
-            .select("id, application_id, identity_id, document_kind, status, review_note, uploaded_at")
+            .select(
+              "id, application_id, identity_id, document_kind, status, review_note, uploaded_at",
+            )
             .in(
               "application_id",
               applicationsResult.data.map(({ id }) => id),
@@ -432,7 +437,8 @@ export const getRoleApplicationReviewQueueServerFn = createServerFn({ method: "G
         const accountIdentity = identityById.get(application.account_identity_id);
         const subjectIdentity = identityById.get(application.subject_identity_id);
         const hasLinkedPlayer = typeof details["linkedPlayerIdentityId"] === "string";
-        const supportedAdultIdentity = !hasLinkedPlayer && subjectIdentity?.subject_kind === "account";
+        const supportedAdultIdentity =
+          !hasLinkedPlayer && subjectIdentity?.subject_kind === "account";
         return {
           id: application.id,
           applicantUserId: application.applicant_user_id,
@@ -455,17 +461,17 @@ export const getRoleApplicationReviewQueueServerFn = createServerFn({ method: "G
           documents: supportedAdultIdentity
             ? documentsResult.data
                 .filter(({ application_id }) => application_id === application.id)
-            .map((document) => ({
-              id: document.id,
-              identityId: document.identity_id,
-              kind: document.document_kind,
-              fileName: document.file_name,
-              fileSize: document.file_size,
-              mimeType: document.mime_type,
-              status: document.status,
-              reviewNote: document.review_note,
-              uploadedAt: document.uploaded_at,
-            }))
+                .map((document) => ({
+                  id: document.id,
+                  identityId: document.identity_id,
+                  kind: document.document_kind,
+                  fileName: document.file_name,
+                  fileSize: document.file_size,
+                  mimeType: document.mime_type,
+                  status: document.status,
+                  reviewNote: document.review_note,
+                  uploadedAt: document.uploaded_at,
+                }))
             : [],
         };
       }),
@@ -483,7 +489,8 @@ export const getRoleApplicationDocumentUrlServerFn = createServerFn({ method: "P
       .select("id, application_id, storage_path")
       .eq("id", data.documentId)
       .maybeSingle();
-    if (error) throw new Response("Role application document could not be checked", { status: 503 });
+    if (error)
+      throw new Response("Role application document could not be checked", { status: 503 });
     if (!document) throw new Response("Dokumen tidak ditemukan.", { status: 404 });
 
     const { data: application, error: applicationError } = await supabaseAdmin
@@ -491,7 +498,8 @@ export const getRoleApplicationDocumentUrlServerFn = createServerFn({ method: "P
       .select("applicant_user_id, subject_identity_id, status, details")
       .eq("id", document.application_id)
       .single();
-    if (applicationError) throw new Response("Role application could not be checked", { status: 503 });
+    if (applicationError)
+      throw new Response("Role application could not be checked", { status: 503 });
     if (application.applicant_user_id === user.id) {
       throw new Response("Reviewer tidak dapat memeriksa pengajuannya sendiri.", { status: 403 });
     }
@@ -542,7 +550,8 @@ export const reviewRoleApplicationDocumentServerFn = createServerFn({ method: "P
       .select("applicant_user_id, subject_identity_id, status, details")
       .eq("id", document.application_id)
       .single();
-    if (applicationError) throw new Response("Role application could not be checked", { status: 503 });
+    if (applicationError)
+      throw new Response("Role application could not be checked", { status: 503 });
     if (application.applicant_user_id === user.id) {
       throw new Response("Reviewer tidak dapat memeriksa pengajuannya sendiri.", { status: 403 });
     }
@@ -583,7 +592,9 @@ export const decideRoleApplicationServerFn = createServerFn({ method: "POST" })
     const { user, userClient, supabaseAdmin } = await getOnboardingActor();
     await requireAssociationReviewer(supabaseAdmin, user.id);
     if (data.decision !== "approved" && (data.note ?? "").trim().length < 5) {
-      badRequest("Catatan minimal 5 karakter diperlukan untuk meminta revisi atau menolak pengajuan.");
+      badRequest(
+        "Catatan minimal 5 karakter diperlukan untuk meminta revisi atau menolak pengajuan.",
+      );
     }
     const { data: application, error } = await supabaseAdmin
       .from("role_applications")

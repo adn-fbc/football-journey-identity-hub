@@ -23,7 +23,9 @@ describe("OrganizationDirectory", () => {
     );
 
     expect(screen.getByText("Organizations")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Search by organization name or registration number")).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText("Search by organization name or registration number"),
+    ).toBeInTheDocument();
     expect(screen.getByText("Active filters")).toBeInTheDocument();
     expect(screen.getByText("Organization overview")).toBeInTheDocument();
   });

@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { BadgeCheck, BookOpen, CalendarDays, Clock3, MapPin, ShieldCheck } from "lucide-react";
 import { PageHeader } from "@/components/ds/page-header";
-import { PageTabs, PageTabsContent, PageTabsList, PageTabsTrigger } from "@/components/ds/page-tabs";
+import {
+  PageTabs,
+  PageTabsContent,
+  PageTabsList,
+  PageTabsTrigger,
+} from "@/components/ds/page-tabs";
 import { PrototypeNotice } from "@/components/ds/prototype-notice";
 import { Section } from "@/components/ds/section";
 import { LoadingState, PermissionState } from "@/components/ds/states";
@@ -29,7 +34,10 @@ const licenceStatus: Record<CoachLicence["verificationStatus"], string> = {
   expired: "Kedaluwarsa",
 };
 
-const licenceBadgeStatus: Record<CoachLicence["verificationStatus"], "verified" | "pending" | "archived"> = {
+const licenceBadgeStatus: Record<
+  CoachLicence["verificationStatus"],
+  "verified" | "pending" | "archived"
+> = {
   verified: "verified",
   pending: "pending",
   expired: "archived",
@@ -69,7 +77,10 @@ export function CoachPlatformPage() {
       />
       <PrototypeNotice moduleId="coach" />
 
-      <Section title="Digital Coaching Passport" description="Identitas profesional milik pelatih, terhubung ke Football ID pribadi.">
+      <Section
+        title="Digital Coaching Passport"
+        description="Identitas profesional milik pelatih, terhubung ke Football ID pribadi."
+      >
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-4">
             <div className="grid size-14 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">
@@ -85,7 +96,8 @@ export function CoachPlatformPage() {
           <div className="flex flex-wrap gap-2 sm:justify-end">
             <StatusBadge status="verified" label="Football ID terhubung" />
             <span className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-small font-medium">
-              <ShieldCheck className="size-4 text-primary" aria-hidden="true" /> {licences.length} lisensi
+              <ShieldCheck className="size-4 text-primary" aria-hidden="true" /> {licences.length}{" "}
+              lisensi
             </span>
           </div>
         </div>
@@ -115,7 +127,12 @@ export function CoachPlatformPage() {
                 key={licence.id}
                 title={licence.level}
                 description={`${licence.issuer} · ${licence.licenceNumber}`}
-                action={<StatusBadge status={licenceBadgeStatus[licence.verificationStatus]} label={licenceStatus[licence.verificationStatus]} />}
+                action={
+                  <StatusBadge
+                    status={licenceBadgeStatus[licence.verificationStatus]}
+                    label={licenceStatus[licence.verificationStatus]}
+                  />
+                }
               >
                 <div className="grid grid-cols-1 gap-3 text-small sm:grid-cols-2">
                   <div>
@@ -131,7 +148,9 @@ export function CoachPlatformPage() {
                   <span className="min-w-0">
                     <span className="block font-semibold">Tampilkan di passport publik</span>
                     <span className="mt-0.5 block text-muted-foreground">
-                      {licence.visibility === "public" ? "Dapat dilihat oleh orang lain" : "Hanya Anda yang dapat melihat"}
+                      {licence.visibility === "public"
+                        ? "Dapat dilihat oleh orang lain"
+                        : "Hanya Anda yang dapat melihat"}
                     </span>
                   </span>
                   <Switch
@@ -148,7 +167,10 @@ export function CoachPlatformPage() {
         </PageTabsContent>
 
         <PageTabsContent value="career">
-          <Section title="Riwayat melatih" description="Karier ini melekat pada Football ID Coach Budi Santoso.">
+          <Section
+            title="Riwayat melatih"
+            description="Karier ini melekat pada Football ID Coach Budi Santoso."
+          >
             <ol className="divide-y">
               {career.map((record) => (
                 <li key={record.id} className="flex gap-4 py-4 first:pt-0 last:pb-0">
@@ -175,10 +197,16 @@ export function CoachPlatformPage() {
         </PageTabsContent>
 
         <PageTabsContent value="cpd">
-          <Section title="Pengembangan berkelanjutan" description="Kredit CPD dan bukti pembelajaran profesional.">
+          <Section
+            title="Pengembangan berkelanjutan"
+            description="Kredit CPD dan bukti pembelajaran profesional."
+          >
             <ul className="divide-y">
               {courses.map((course) => (
-                <li key={course.id} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center">
+                <li
+                  key={course.id}
+                  className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center"
+                >
                   <span className="grid size-10 shrink-0 place-items-center rounded-md bg-accent text-accent-foreground">
                     <Clock3 className="size-5" aria-hidden="true" />
                   </span>

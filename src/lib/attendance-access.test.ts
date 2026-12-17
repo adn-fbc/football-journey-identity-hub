@@ -19,8 +19,12 @@ describe("attendance access", () => {
   });
 
   it("shows absence reasons only to assigned coaches and the owning organization admin", () => {
-    expect(canViewAttendanceAbsenceReason("coach", "garuda-u10", "Coach Hendra Saputra")).toBe(true);
-    expect(canViewAttendanceAbsenceReason("coach", "phinisi-u10", "Coach Hendra Saputra")).toBe(false);
+    expect(canViewAttendanceAbsenceReason("coach", "garuda-u10", "Coach Hendra Saputra")).toBe(
+      true,
+    );
+    expect(canViewAttendanceAbsenceReason("coach", "phinisi-u10", "Coach Hendra Saputra")).toBe(
+      false,
+    );
     expect(canViewAttendanceAbsenceReason("org_admin", "garuda-u10")).toBe(true);
     expect(canViewAttendanceAbsenceReason("parent", "garuda-u10")).toBe(false);
   });

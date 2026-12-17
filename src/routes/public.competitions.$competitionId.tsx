@@ -20,10 +20,14 @@ export const Route = createFileRoute("/public/competitions/$competitionId")({
             robots: "index, follow",
           },
         )
-      : pageHead("Competition unavailable", "This competition is not published for public viewing.", {
-          fullTitle: "Competition unavailable · Football ID",
-          robots: "noindex",
-        }),
+      : pageHead(
+          "Competition unavailable",
+          "This competition is not published for public viewing.",
+          {
+            fullTitle: "Competition unavailable · Football ID",
+            robots: "noindex",
+          },
+        ),
   notFoundComponent: () => (
     <main className="mx-auto flex min-h-screen max-w-xl items-center px-4">
       <EmptyState

@@ -11,11 +11,22 @@ import { relativeDay } from "@/lib/format";
 export function ChildCard({ child }: { child: Player }) {
   const team = getTeam(child.teamId);
   const org = getOrganization(child.orgId);
-  const next = listSchedule(child.teamId ? [child.teamId] : []).find((s) => s.teamId === child.teamId);
+  const next = listSchedule(child.teamId ? [child.teamId] : []).find(
+    (s) => s.teamId === child.teamId,
+  );
   return (
-    <Link to="/children/$playerId" params={{ playerId: child.id }} className="surface group block overflow-hidden transition-shadow hover:shadow-elevated">
+    <Link
+      to="/children/$playerId"
+      params={{ playerId: child.id }}
+      className="surface group block overflow-hidden transition-shadow hover:shadow-elevated"
+    >
       <div className="flex items-center gap-4 p-5">
-        <PersonAvatar name={child.name} src={child.photo} size="xl" className="rounded-2xl [&>*]:rounded-2xl" />
+        <PersonAvatar
+          name={child.name}
+          src={child.photo}
+          size="xl"
+          className="rounded-2xl [&>*]:rounded-2xl"
+        />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             <h3 className="truncate text-h2">{child.nickname ?? child.name}</h3>
@@ -44,7 +55,12 @@ export function ChildCard({ child }: { child: Player }) {
       {next && (
         <div className="flex items-center gap-3 border-t bg-muted/40 px-5 py-3 text-small">
           <CalendarClock className="size-4 text-primary" />
-          <span className="truncate"><b>{relativeDay(next.date)} {next.start}</b> · {next.title}</span>
+          <span className="truncate">
+            <b>
+              {relativeDay(next.date)} {next.start}
+            </b>{" "}
+            · {next.title}
+          </span>
         </div>
       )}
     </Link>

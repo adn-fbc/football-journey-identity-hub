@@ -21,9 +21,7 @@ export const Route = createFileRoute("/members/$memberId")({
           fullTitle: "Member detail unavailable · Football ID",
           robots: "noindex",
         }),
-  notFoundComponent: () => (
-    <MemberDetail notFound />
-  ),
+  notFoundComponent: () => <MemberDetail notFound />,
   component: MemberDetailPage,
 });
 

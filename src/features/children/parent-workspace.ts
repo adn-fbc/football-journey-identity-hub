@@ -19,7 +19,9 @@ export function getParentDashboardSnapshot(
   const canView = (category: Parameters<typeof getGuardianAccessDecision>[2]) =>
     Boolean(guardianId && getGuardianAccessDecision(guardianId, child.id, category).allowed);
   const teamIds = child.teamId ? [child.teamId] : [];
-  const journey = coreAccess.ok ? [...coreAccess.access.journey].sort((a, b) => a.date.localeCompare(b.date)) : [];
+  const journey = coreAccess.ok
+    ? [...coreAccess.access.journey].sort((a, b) => a.date.localeCompare(b.date))
+    : [];
   const pendingRegistrations = canView("registrations")
     ? listChildRegistrations(child.id).filter((registration) => registration.status === "pending")
     : [];
@@ -27,8 +29,11 @@ export function getParentDashboardSnapshot(
     ? listChildPayments(child.id).filter((payment) => payment.status === "due")
     : [];
   const consentRequests = canView("notifications")
-    ? listNotifications("parent").filter((notification) =>
-        notification.type === "consent" && notification.href?.includes(child.id) && !isRead(notification),
+    ? listNotifications("parent").filter(
+        (notification) =>
+          notification.type === "consent" &&
+          notification.href?.includes(child.id) &&
+          !isRead(notification),
       )
     : [];
   const todaySchedule = canView("schedule")

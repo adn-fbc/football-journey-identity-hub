@@ -4,22 +4,33 @@
  * The markdown is an output — edit the blueprint config, then re-run this script.
  */
 import { writeFileSync } from "node:fs";
-import { MODULE_BLUEPRINTS, WAVES, blueprintsByWave, type RolloutWave } from "../src/config/module-blueprints";
+import {
+  MODULE_BLUEPRINTS,
+  WAVES,
+  blueprintsByWave,
+  type RolloutWave,
+} from "../src/config/module-blueprints";
 import { getModule } from "../src/config/modules";
 import { getRole } from "../src/config/roles";
 
 const title = (id: string) => getModule(id)?.title ?? id;
-const anchor = (id: string) => `#${title(id).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")}`;
-const list = (items: string[], empty = "_None_") => (items.length ? items.map((i) => `- ${i}`).join("\n") : empty);
+const anchor = (id: string) =>
+  `#${title(id)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "")}`;
+const list = (items: string[], empty = "_None_") =>
+  items.length ? items.map((i) => `- ${i}`).join("\n") : empty;
 const waves = [1, 2, 3] as RolloutWave[];
 const checks = (items: string[]) => items.map((i) => `- [ ] ${i}`).join("\n");
 
 /** Steps every module needs before it can go live, in build order. */
 const standardChecklist = (b: (typeof MODULE_BLUEPRINTS)[number]) => {
   const mod = getModule(b.id);
-  const routeStep = mod?.status === "preview"
-    ? `Promote the prototype route \`${mod.path}\` from sample data to the real data layer, keeping its \`head()\``
-    : `Create the route files that replace the \`/modules/${b.id}\` blueprint page, each with its own \`head()\``;
+  const routeStep =
+    mod?.status === "preview"
+      ? `Promote the prototype route \`${mod.path}\` from sample data to the real data layer, keeping its \`head()\``
+      : `Create the route files that replace the \`/modules/${b.id}\` blueprint page, each with its own \`head()\``;
   return [
     `Confirm every module in "Depends on" is live${b.dependsOn.length ? ` (${b.dependsOn.map(title).join(", ")})` : " (none for this module)"}`,
     `Add types for ${b.entities.map((e) => `\`${e.name}\``).join(", ")} to \`src/data/types.ts\``,
@@ -27,7 +38,9 @@ const standardChecklist = (b: (typeof MODULE_BLUEPRINTS)[number]) => {
     `Write access rules in \`src/lib/${b.id}-access.ts\` with tests, covering every Privacy & consent rule`,
     `Build the UI in \`src/features/${b.id}/\` from \`src/components/ds\` and the existing status system; mobile-first for players and guardians`,
     routeStep,
-    b.journeyEvents.length ? "Publish the Football Journey events listed above to the player timeline" : "Confirm the module writes nothing to the Football Journey timeline",
+    b.journeyEvents.length
+      ? "Publish the Football Journey events listed above to the player timeline"
+      : "Confirm the module writes nothing to the Football Journey timeline",
     "Add loading, empty and error states for every new screen",
     "Turn each acceptance criterion above into at least one test and make them pass (`bunx vitest run`)",
     `Set \`status: "live"\` and the new \`path\` for \`${b.id}\` in \`src/config/modules.ts\`, remove its blueprint, and re-generate this document`,
@@ -39,7 +52,12 @@ const copilotPrompt = (b: (typeof MODULE_BLUEPRINTS)[number]) => {
   const m = getModule(b.id);
   const name = title(b.id);
   const deps = b.dependsOn.length
-    ? b.dependsOn.map((d) => `- ${title(d)} (\`${d}\`): must already be live. If its status in src/config/modules.ts is still "soon", stop and tell me instead of building it.`).join("\n")
+    ? b.dependsOn
+        .map(
+          (d) =>
+            `- ${title(d)} (\`${d}\`): must already be live. If its status in src/config/modules.ts is still "soon", stop and tell me instead of building it.`,
+        )
+        .join("\n")
     : "- None. This module can be built on the current live platform.";
   return `You are working in the Youth Football Ecosystem Platform (TanStack Start, React 19, Tailwind CSS v4, TypeScript).
 Build the first release of the "${name}" module (id \`${b.id}\`, ${m?.status === "preview" ? `an interactive prototype on sample data at \`${m.path}\`; extend it instead of starting over` : `currently a blueprint page at \`/modules/${b.id}\``}).
@@ -110,7 +128,14 @@ out.push(`# Future Modules Baseline
 
 | Wave | Theme | Goal | Modules |
 | --- | --- | --- | --- |
-${waves.map((w) => `| ${WAVES[w].label} | ${WAVES[w].title} | ${WAVES[w].goal} | ${blueprintsByWave(w).map((b) => `[${title(b.id)}](${anchor(b.id)})`).join(", ")} |`).join("\n")}
+${waves
+  .map(
+    (w) =>
+      `| ${WAVES[w].label} | ${WAVES[w].title} | ${WAVES[w].goal} | ${blueprintsByWave(w)
+        .map((b) => `[${title(b.id)}](${anchor(b.id)})`)
+        .join(", ")} |`,
+  )
+  .join("\n")}
 
 ## Dependency map
 
@@ -205,5 +230,8 @@ ${b.docs?.length ? `\n### Further documents\n${list(b.docs.map((d) => `[${d}](./
   }
 }
 
-writeFileSync(new URL("../future-modules-baseline.md", import.meta.url), out.join("\n").replace(/\n{3,}/g, "\n\n") + "\n");
+writeFileSync(
+  new URL("../future-modules-baseline.md", import.meta.url),
+  out.join("\n").replace(/\n{3,}/g, "\n\n") + "\n",
+);
 console.log(`Wrote future-modules-baseline.md (${MODULE_BLUEPRINTS.length} modules)`);

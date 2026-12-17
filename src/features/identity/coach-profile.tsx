@@ -75,15 +75,23 @@ export function CoachProfile() {
                 <ShieldCheck className="size-4 text-success" />
                 {snapshot.license.title}
               </div>
-              <div className="mt-2 text-sm text-muted-foreground">License number: {snapshot.license.number}</div>
+              <div className="mt-2 text-sm text-muted-foreground">
+                License number: {snapshot.license.number}
+              </div>
               <div className="mt-3">
-                <StatusBadge status={snapshot.license.status} label={snapshot.license.status === "active" ? "Active" : "Pending"} />
+                <StatusBadge
+                  status={snapshot.license.status}
+                  label={snapshot.license.status === "active" ? "Active" : "Pending"}
+                />
               </div>
             </div>
 
             <div className="space-y-3">
               {snapshot.certificates.map((certificate) => (
-                <div key={`${certificate.name}-${certificate.year}`} className="flex gap-3 rounded-xl border p-3">
+                <div
+                  key={`${certificate.name}-${certificate.year}`}
+                  className="flex gap-3 rounded-xl border p-3"
+                >
                   <span className="mt-0.5 grid size-8 place-items-center rounded-lg bg-primary/10 text-primary">
                     <Award className="size-4" />
                   </span>
@@ -110,7 +118,9 @@ export function CoachProfile() {
               </span>
               <div>
                 <div className="text-label text-muted-foreground">Years coaching</div>
-                <div className="text-2xl font-semibold text-foreground">{snapshot.experience.years}</div>
+                <div className="text-2xl font-semibold text-foreground">
+                  {snapshot.experience.years}
+                </div>
               </div>
             </div>
             <p className="text-sm text-muted-foreground">{snapshot.experience.summary}</p>
@@ -120,17 +130,15 @@ export function CoachProfile() {
                 Current coaching focus
               </div>
               <p className="mt-2 text-sm text-muted-foreground">
-                Player development, technical routines, and match preparation for assigned youth teams.
+                Player development, technical routines, and match preparation for assigned youth
+                teams.
               </p>
             </div>
           </div>
         </Section>
       </div>
 
-      <Section
-        title="Current teams"
-        description="Teams currently assigned to this Coach identity."
-      >
+      <Section title="Current teams" description="Teams currently assigned to this Coach identity.">
         {snapshot.currentTeams.length ? (
           <ul className="divide-y">
             {snapshot.currentTeams.map((team) => (
@@ -143,7 +151,10 @@ export function CoachProfile() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <StatusBadge status={team.status} label={team.status === "active" ? "Assigned" : "Draft"} />
+                  <StatusBadge
+                    status={team.status}
+                    label={team.status === "active" ? "Assigned" : "Draft"}
+                  />
                 </div>
               </li>
             ))}

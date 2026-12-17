@@ -189,7 +189,8 @@ export function PrimaryContextSection({ player }: { player: Player }) {
       )}
       {!canChangePrimaryContext && organizationAffiliations.length > 0 && (
         <p className="mt-3 text-small text-muted-foreground">
-          Only the player or a guardian with current primary-context authorization can change this preference.
+          Only the player or a guardian with current primary-context authorization can change this
+          preference.
         </p>
       )}
       {error && (
@@ -275,15 +276,16 @@ export function PlayerOverviewTab({
   showAchievements?: boolean;
 }) {
   const team = getTeam(player.teamId);
-  const matches = showMatches && player.teamId
-    ? listMatches({ teamId: player.teamId })
-        .filter((m) => m.status === "completed")
-        .reverse()
-        .slice(0, 3)
-    : [];
-  const next = showSchedule ? listSchedule(player.teamId ? [player.teamId] : []).find(
-    (s) => s.teamId === player.teamId,
-  ) : undefined;
+  const matches =
+    showMatches && player.teamId
+      ? listMatches({ teamId: player.teamId })
+          .filter((m) => m.status === "completed")
+          .reverse()
+          .slice(0, 3)
+      : [];
+  const next = showSchedule
+    ? listSchedule(player.teamId ? [player.teamId] : []).find((s) => s.teamId === player.teamId)
+    : undefined;
   return (
     <div className="space-y-6">
       {showStats && (
@@ -352,22 +354,26 @@ export function PlayerOverviewTab({
         </Section>
         <RelationshipSection player={player} />
         <div className="space-y-6">
-          {showMatches && <Section title="Recent matches" flush>
-            {matches.length ? (
-              <div className="divide-y">
-                {matches.map((m) => (
-                  <MatchRow key={m.id} match={m} />
-                ))}
-              </div>
-            ) : (
-              <div className="p-5">
-                <EmptyState title="No matches yet" />
-              </div>
-            )}
-          </Section>}
-          {showAchievements && <Section title="Key achievements">
-            <AchievementList playerId={player.id} limit={3} />
-          </Section>}
+          {showMatches && (
+            <Section title="Recent matches" flush>
+              {matches.length ? (
+                <div className="divide-y">
+                  {matches.map((m) => (
+                    <MatchRow key={m.id} match={m} />
+                  ))}
+                </div>
+              ) : (
+                <div className="p-5">
+                  <EmptyState title="No matches yet" />
+                </div>
+              )}
+            </Section>
+          )}
+          {showAchievements && (
+            <Section title="Key achievements">
+              <AchievementList playerId={player.id} limit={3} />
+            </Section>
+          )}
         </div>
       </div>
     </div>
@@ -502,7 +508,12 @@ export function PlayerMatchesTab({ player }: { player: Player }) {
 export function PlayerDocumentsTab({ player, actor }: { player: Player; actor: WorkspaceActor }) {
   const docs = getDocuments(player.id, actor);
   if (!docs) {
-    return <PermissionState title="Documents unavailable" description="Documents are not authorized for this workspace scope." />;
+    return (
+      <PermissionState
+        title="Documents unavailable"
+        description="Documents are not authorized for this workspace scope."
+      />
+    );
   }
   return (
     <div className="space-y-4">

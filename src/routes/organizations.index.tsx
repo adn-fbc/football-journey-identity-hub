@@ -3,7 +3,8 @@ import { OrganizationDirectory } from "@/features/organizations/organization-dir
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/organizations/")({
-  head: () => pageHead("Organizations", "Association organization discovery and oversight within scope."),
+  head: () =>
+    pageHead("Organizations", "Association organization discovery and oversight within scope."),
   component: OrganizationsPage,
 });
 

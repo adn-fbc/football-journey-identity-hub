@@ -44,7 +44,9 @@ function isNetworkFailure(error: unknown): boolean {
   if (details.status === 0 || details.statusCode === 0) return true;
   return (
     typeof details.message === "string" &&
-    /failed to fetch|network error|network request failed|load failed|offline/i.test(details.message)
+    /failed to fetch|network error|network request failed|load failed|offline/i.test(
+      details.message,
+    )
   );
 }
 
@@ -96,7 +98,9 @@ export async function uploadIdentityDocument(
   if (typeof navigator !== "undefined" && !navigator.onLine && import.meta.env.DEV) {
     return fallback();
   }
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(playerId)) {
+  if (
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(playerId)
+  ) {
     if (import.meta.env.DEV) return fallback();
     throw new Error("ID pemain tidak valid untuk penyimpanan dokumen.");
   }
@@ -133,8 +137,12 @@ export async function uploadIdentityDocument(
   if (metadataError) {
     try {
       await supabase.storage.from(IDENTITY_DOCUMENT_BUCKET).remove([path]);
-    } catch {}
-    throw new Error("Berkas tersimpan, tetapi catatan verifikasi gagal dibuat. Silakan coba kembali.");
+    } catch {
+      // Best-effort cleanup: preserve the primary metadata error.
+    }
+    throw new Error(
+      "Berkas tersimpan, tetapi catatan verifikasi gagal dibuat. Silakan coba kembali.",
+    );
   }
 
   return asStoredIdentityDocument(data);

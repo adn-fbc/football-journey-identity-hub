@@ -31,14 +31,25 @@ export function PlayerDirectory() {
   const [ageCategory, setAgeCategory] = useState("all");
   const [verification, setVerification] = useState("all");
   if (!ready || (role !== "coach" && role !== "org_admin")) {
-    return <PermissionState title="Player directory unavailable" description="This view requires a resolved coach assignment or organization-admin scope." />;
+    return (
+      <PermissionState
+        title="Player directory unavailable"
+        description="This view requires a resolved coach assignment or organization-admin scope."
+      />
+    );
   }
   const coachWorkspace = role === "coach";
   const organizationId = getWorkspaceActor(role).organizationId;
   const allPlayers = coachWorkspace
     ? getCoachAssignedPlayers()
-    : organizationId ? listPlayers({ orgId: organizationId }) : [];
-  const teams = coachWorkspace ? getCoachAssignedTeams() : organizationId ? listTeams(organizationId) : [];
+    : organizationId
+      ? listPlayers({ orgId: organizationId })
+      : [];
+  const teams = coachWorkspace
+    ? getCoachAssignedTeams()
+    : organizationId
+      ? listTeams(organizationId)
+      : [];
   const rows = filterDirectoryPlayers(allPlayers, {
     search,
     membership,

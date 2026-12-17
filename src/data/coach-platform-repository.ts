@@ -26,7 +26,10 @@ export function getCoachPlatformActor(role: RoleId): CoachPlatformActor {
 }
 
 export function getCoachProfile(actor: CoachPlatformActor, coachFootballId: string) {
-  if (!canViewCoachCareer(actor, coachFootballId) || coachFootballId !== COACH_PROFILE.coachFootballId) {
+  if (
+    !canViewCoachCareer(actor, coachFootballId) ||
+    coachFootballId !== COACH_PROFILE.coachFootballId
+  ) {
     return undefined;
   }
   return { ...COACH_PROFILE };
@@ -47,9 +50,9 @@ export function listCoachingHistory(
   coachFootballId: string,
 ): CoachingHistoryRecord[] {
   if (!canViewCoachCareer(actor, coachFootballId)) return [];
-  return COACHING_HISTORY
-    .filter((record) => record.coachFootballId === coachFootballId)
-    .map((record) => ({ ...record }));
+  return COACHING_HISTORY.filter((record) => record.coachFootballId === coachFootballId).map(
+    (record) => ({ ...record }),
+  );
 }
 
 export function listCpdCourses(actor: CoachPlatformActor): CpdCourse[] {
@@ -58,8 +61,7 @@ export function listCpdCourses(actor: CoachPlatformActor): CpdCourse[] {
 }
 
 export type CoachLicenceVisibilityResult =
-  | { ok: true; licence: CoachLicence }
-  | { ok: false; reason: "forbidden" | "licence_not_found" };
+  { ok: true; licence: CoachLicence } | { ok: false; reason: "forbidden" | "licence_not_found" };
 
 export function updateCoachLicenceVisibility(
   actor: CoachPlatformActor,

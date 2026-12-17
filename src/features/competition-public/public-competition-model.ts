@@ -85,7 +85,8 @@ export function getPublicCompetitionSnapshot(competitionId: string) {
   const upcoming = matches
     .filter(
       (match) =>
-        (match.status === "scheduled" || match.status === "live") && match.date >= getReferenceDate(),
+        (match.status === "scheduled" || match.status === "live") &&
+        match.date >= getReferenceDate(),
     )
     .sort((left, right) => (left.date + left.time).localeCompare(right.date + right.time));
   const featuredMatch =

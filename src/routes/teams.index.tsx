@@ -33,7 +33,9 @@ function TeamsPage() {
   const teams = coachWorkspace ? getCoachAssignedTeams() : listTeams();
   const allOrganizations = listOrganizations();
   const organizations = coachWorkspace
-    ? allOrganizations.filter((organization) => teams.some((team) => team.orgId === organization.id))
+    ? allOrganizations.filter((organization) =>
+        teams.some((team) => team.orgId === organization.id),
+      )
     : allOrganizations;
   const [organization, setOrganization] = useState("all");
   const [age, setAge] = useState("all");

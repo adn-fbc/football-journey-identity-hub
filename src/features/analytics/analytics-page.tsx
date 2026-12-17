@@ -9,7 +9,12 @@ import { ANALYTICS_AS_OF, type AnalyticsPeriod } from "@/data/analytics-reposito
 import { getAnalyticsScope } from "@/lib/analytics-access";
 import { fmtDate } from "@/lib/format";
 import { useRole } from "@/lib/role-context";
-import { competitionExportRows, computeCompetitionAnalytics, computeOrgAnalytics, orgExportRows } from "./analytics-model";
+import {
+  competitionExportRows,
+  computeCompetitionAnalytics,
+  computeOrgAnalytics,
+  orgExportRows,
+} from "./analytics-model";
 import { CompetitionAnalyticsView } from "./competition-analytics";
 import { downloadCsv } from "./export-csv";
 import { OrgAnalytics } from "./org-analytics";
@@ -26,8 +31,15 @@ export function AnalyticsPage() {
   const [period, setPeriod] = useState<AnalyticsPeriod>("30d");
   const scope = getAnalyticsScope(role);
 
-  const org = useMemo(() => (scope.kind === "organization" ? computeOrgAnalytics(scope.organizationId, period) : null), [scope, period]);
-  const competition = useMemo(() => (scope.kind === "competition" ? computeCompetitionAnalytics(scope.competitionId) : null), [scope]);
+  const org = useMemo(
+    () =>
+      scope.kind === "organization" ? computeOrgAnalytics(scope.organizationId, period) : null,
+    [scope, period],
+  );
+  const competition = useMemo(
+    () => (scope.kind === "competition" ? computeCompetitionAnalytics(scope.competitionId) : null),
+    [scope],
+  );
 
   const subtitle = org
     ? `${org.organization?.name ?? "Your organization"} · members, retention, attendance and development`
@@ -49,8 +61,17 @@ export function AnalyticsPage() {
         actions={
           ready && scope.kind !== "none" ? (
             <>
-              {org && <FilterSelect value={period} onChange={(v) => setPeriod(v as AnalyticsPeriod)} options={PERIODS} placeholder="Period" />}
-              <Button variant="outline" onClick={onExport}><Download /> Export CSV</Button>
+              {org && (
+                <FilterSelect
+                  value={period}
+                  onChange={(v) => setPeriod(v as AnalyticsPeriod)}
+                  options={PERIODS}
+                  placeholder="Period"
+                />
+              )}
+              <Button variant="outline" onClick={onExport}>
+                <Download /> Export CSV
+              </Button>
             </>
           ) : undefined
         }

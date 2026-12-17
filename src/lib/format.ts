@@ -15,7 +15,14 @@ export function relativeDay(d: string) {
 }
 
 export const initials = (name: string) =>
-  name.replace(/^(Coach|Ibu|Bapak)\s+/, "").split(/\s+/).filter(Boolean).slice(0, 2).map((s) => s[0]).join("").toUpperCase();
+  name
+    .replace(/^(Coach|Ibu|Bapak)\s+/, "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((s) => s[0])
+    .join("")
+    .toUpperCase();
 
 /** Football age category for the 2026/27 season. */
 export const ageCategoryFor = (birthYear: number) => `U${2027 - birthYear - 1}`;

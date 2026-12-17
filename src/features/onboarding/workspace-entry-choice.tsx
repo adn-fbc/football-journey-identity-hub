@@ -115,11 +115,15 @@ export function WorkspaceEntryChoice() {
           </h2>
           <ul className="divide-y">
             {applications.map((application) => (
-              <li key={application.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
+              <li
+                key={application.id}
+                className="flex flex-wrap items-start justify-between gap-3 py-3"
+              >
                 <div>
                   <p className="font-medium">{application.organization_name}</p>
                   <p className="text-small text-muted-foreground">
-                    {application.org_type} · {application.legal_form === "legal_entity" ? "Badan hukum" : "Komunitas"}
+                    {application.org_type} ·{" "}
+                    {application.legal_form === "legal_entity" ? "Badan hukum" : "Komunitas"}
                   </p>
                   {application.review_note && (
                     <p className="mt-1 text-small text-muted-foreground">
@@ -127,9 +131,7 @@ export function WorkspaceEntryChoice() {
                     </p>
                   )}
                 </div>
-                <span className="text-small">
-                  {getApplicationStatusLabel(application)}
-                </span>
+                <span className="text-small">{getApplicationStatusLabel(application)}</span>
               </li>
             ))}
           </ul>
@@ -146,13 +148,16 @@ export function WorkspaceEntryChoice() {
           </h2>
           <ul className="divide-y">
             {pendingAdminAssignments.map((assignment) => (
-              <li key={assignment.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+              <li
+                key={assignment.id}
+                className="flex flex-wrap items-center justify-between gap-3 py-3"
+              >
                 <div>
                   <p className="font-medium">{assignment.organization_name}</p>
                   <p className="text-small text-muted-foreground">
                     {assignment.status === "approved"
                       ? "Disetujui, menunggu penerimaan Anda"
-                      : organizationStatusLabels[assignment.status] ?? assignment.status}
+                      : (organizationStatusLabels[assignment.status] ?? assignment.status)}
                   </p>
                 </div>
                 {assignment.status === "approved" && (
@@ -175,7 +180,10 @@ export function WorkspaceEntryChoice() {
           </h2>
           <ul className="divide-y">
             {workspaces.map((workspace) => (
-              <li key={workspace.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+              <li
+                key={workspace.id}
+                className="flex flex-wrap items-center justify-between gap-3 py-3"
+              >
                 <div>
                   <p className="font-medium">{workspace.name}</p>
                   <p className="text-small text-muted-foreground">

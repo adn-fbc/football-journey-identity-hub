@@ -12,7 +12,13 @@ const META = {
   meeting: { icon: Users, label: "Meeting", cls: "bg-warning/15 text-warning" },
 } as const;
 
-export function ScheduleRow({ item, showDate = true }: { item: ScheduleItem; showDate?: boolean | undefined }) {
+export function ScheduleRow({
+  item,
+  showDate = true,
+}: {
+  item: ScheduleItem;
+  showDate?: boolean | undefined;
+}) {
   const m = META[item.type];
   const team = getTeam(item.teamId);
   const body = (
@@ -24,17 +30,24 @@ export function ScheduleRow({ item, showDate = true }: { item: ScheduleItem; sho
         <div className="truncate text-sm font-semibold">{item.title}</div>
         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-small text-muted-foreground">
           {team && <span>{team.name}</span>}
-          <span className="flex items-center gap-1"><MapPin className="size-3" />{item.venue}</span>
+          <span className="flex items-center gap-1">
+            <MapPin className="size-3" />
+            {item.venue}
+          </span>
         </div>
       </div>
       <div className="shrink-0 text-right">
         {showDate && <div className="text-small font-semibold">{relativeDay(item.date)}</div>}
-        <div className="text-small tabular-nums text-muted-foreground">{item.start}–{item.end}</div>
+        <div className="text-small tabular-nums text-muted-foreground">
+          {item.start}–{item.end}
+        </div>
       </div>
     </div>
   );
   return item.matchId ? (
-    <Link to="/matches/$matchId" params={{ matchId: item.matchId }} className="block">{body}</Link>
+    <Link to="/matches/$matchId" params={{ matchId: item.matchId }} className="block">
+      {body}
+    </Link>
   ) : (
     <div>{body}</div>
   );

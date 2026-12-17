@@ -101,7 +101,9 @@ describe("role onboarding continue button", () => {
     render(<RoleOnboardingDashboard />);
 
     await screen.findByRole("button", { name: "Lanjutkan ke unggahan dokumen" });
-    expect(screen.getByText(/Jalur ini hanya memverifikasi pemegang akun dewasa/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Jalur ini hanya memverifikasi pemegang akun dewasa/),
+    ).toBeInTheDocument();
     expect(screen.queryByLabelText("Nama pemain sesuai akta kelahiran")).not.toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Nama sesuai dokumen"), {

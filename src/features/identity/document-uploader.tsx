@@ -130,13 +130,17 @@ export function DocumentUploader({
         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-info" aria-hidden="true" />
         <p>
           Unggahan online masuk ke penyimpanan privat untuk wali terkait dan reviewer Asosiasi yang
-          berwenang. Mode mock hanya menyimpan metadata; klub dan SSB tidak dapat mengunduh berkas asli.
+          berwenang. Mode mock hanya menyimpan metadata; klub dan SSB tidak dapat mengunduh berkas
+          asli.
         </p>
       </div>
 
       <form className="space-y-3" onSubmit={upload}>
         <div className="space-y-1.5">
-          <label htmlFor="identity-document-kind" className="text-small font-medium text-foreground">
+          <label
+            htmlFor="identity-document-kind"
+            className="text-small font-medium text-foreground"
+          >
             Jenis dokumen
           </label>
           <select

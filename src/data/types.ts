@@ -1,7 +1,14 @@
 /** Domain types. Mirror these when a real backend is introduced. */
 export type Status =
-  | "active" | "pending" | "verified" | "draft" | "completed" | "cancelled" | "archived"
-  | "scheduled" | "live";
+  | "active"
+  | "pending"
+  | "verified"
+  | "draft"
+  | "completed"
+  | "cancelled"
+  | "archived"
+  | "scheduled"
+  | "live";
 
 export type Position = "GK" | "DF" | "MF" | "FW";
 export type Foot = "Right" | "Left" | "Both";

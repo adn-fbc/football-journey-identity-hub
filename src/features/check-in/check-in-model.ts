@@ -154,7 +154,11 @@ export function getCheckInSnapshot(
     const guardianId = getCurrentGuardianId();
     const children = listCurrentGuardianChildren();
     const child = children.find((item) => item.id === childId) ?? children[0];
-    if (!guardianId || !child || !getGuardianAccessDecision(guardianId, child.id, "attendance").allowed) {
+    if (
+      !guardianId ||
+      !child ||
+      !getGuardianAccessDecision(guardianId, child.id, "attendance").allowed
+    ) {
       access = "restricted";
       personId = "";
       personName = "your child";

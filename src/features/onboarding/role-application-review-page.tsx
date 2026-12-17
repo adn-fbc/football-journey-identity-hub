@@ -47,15 +47,15 @@ const statusLabels: Record<string, string> = {
 
 function latestDocument(application: Application, kind: string) {
   return application.documents
-    .filter((document) => document.identityId === application.accountIdentityId && document.kind === kind)
+    .filter(
+      (document) => document.identityId === application.accountIdentityId && document.kind === kind,
+    )
     .at(-1);
 }
 
 function isLatestDocument(application: Application, documentId: string) {
   const document = application.documents.find((item) => item.id === documentId);
-  return Boolean(
-    document && latestDocument(application, document.kind)?.id === document.id,
-  );
+  return Boolean(document && latestDocument(application, document.kind)?.id === document.id);
 }
 
 export function RoleApplicationReviewPage() {
@@ -164,7 +164,8 @@ export function RoleApplicationReviewPage() {
               (kind) => latestDocument(application, kind)?.status === "verified",
             );
             const selfReview = application.applicantUserId === queue.reviewerUserId;
-            const supportedIdentity = !application.hasLinkedPlayer && application.subjectKind === "account";
+            const supportedIdentity =
+              !application.hasLinkedPlayer && application.subjectKind === "account";
             const note = notes[`application-${application.id}`]?.trim() ?? "";
             const isBusy = busy === application.id;
             const roleLabel =
@@ -213,11 +214,16 @@ export function RoleApplicationReviewPage() {
                     {required.map((kind) => {
                       const latest = latestDocument(application, kind);
                       return (
-                        <li key={kind} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                        <li
+                          key={kind}
+                          className="flex flex-wrap items-center justify-between gap-3 py-3"
+                        >
                           <div>
                             <p className="font-medium">{documentLabels[kind] ?? kind}</p>
                             <p className="text-small text-muted-foreground">
-                              {latest ? statusLabels[latest.status] ?? latest.status : "Belum diunggah"}
+                              {latest
+                                ? (statusLabels[latest.status] ?? latest.status)
+                                : "Belum diunggah"}
                             </p>
                             {latest?.reviewNote && (
                               <p className="mt-1 text-small text-muted-foreground">
@@ -248,7 +254,8 @@ export function RoleApplicationReviewPage() {
                                   {!isLatest && " · versi sebelumnya"}
                                 </p>
                                 <p className="text-small text-muted-foreground">
-                                  {document.fileName} · {statusLabels[document.status] ?? document.status}
+                                  {document.fileName} ·{" "}
+                                  {statusLabels[document.status] ?? document.status}
                                 </p>
                                 {document.reviewNote && (
                                   <p className="text-small text-muted-foreground">
@@ -259,7 +266,11 @@ export function RoleApplicationReviewPage() {
                               <div className="flex flex-wrap items-center gap-2">
                                 {signedUrls[document.id] ? (
                                   <Button asChild size="sm" variant="outline">
-                                    <a href={signedUrls[document.id]} target="_blank" rel="noreferrer">
+                                    <a
+                                      href={signedUrls[document.id]}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                    >
                                       <ExternalLink aria-hidden="true" /> Buka dokumen
                                     </a>
                                   </Button>

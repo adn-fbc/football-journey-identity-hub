@@ -17,7 +17,12 @@ export function NotificationCenter() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative" aria-label={`Notifications, ${unread} unread`}>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="relative"
+          aria-label={`Notifications, ${unread} unread`}
+        >
           <Bell className="size-[18px]" />
           {unread > 0 && (
             <span className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-live px-1 text-[10px] font-bold leading-4 text-primary-foreground">
@@ -29,12 +34,18 @@ export function NotificationCenter() {
       <PopoverContent align="end" className="w-[22rem] p-0">
         <div className="flex items-center justify-between border-b px-4 py-3">
           <h2 className="text-h3">Notifications</h2>
-          <button type="button" className="text-small font-semibold text-primary hover:underline" onClick={() => markAllRead(items.map((n) => n.id))}>
+          <button
+            type="button"
+            className="text-small font-semibold text-primary hover:underline"
+            onClick={() => markAllRead(items.map((n) => n.id))}
+          >
             Mark all read
           </button>
         </div>
         <ul className="max-h-96 divide-y overflow-y-auto">
-          {items.slice(0, 5).map((n) => <NotificationItem key={n.id} n={n} />)}
+          {items.slice(0, 5).map((n) => (
+            <NotificationItem key={n.id} n={n} />
+          ))}
         </ul>
         <div className="border-t p-2">
           <Button asChild variant="ghost" className="w-full">

@@ -3,10 +3,21 @@ import { cn } from "@/lib/utils";
 
 /** Bordered content block with optional title row. The main layout unit for every page. */
 export function Section({
-  title, description, action, children, className, bodyClassName, flush,
+  title,
+  description,
+  action,
+  children,
+  className,
+  bodyClassName,
+  flush,
 }: {
-  title?: ReactNode | undefined; description?: ReactNode | undefined; action?: ReactNode | undefined; children: ReactNode;
-  className?: string | undefined; bodyClassName?: string | undefined; flush?: boolean | undefined;
+  title?: ReactNode | undefined;
+  description?: ReactNode | undefined;
+  action?: ReactNode | undefined;
+  children: ReactNode;
+  className?: string | undefined;
+  bodyClassName?: string | undefined;
+  flush?: boolean | undefined;
 }) {
   return (
     <section className={cn("surface overflow-hidden", className)}>
@@ -14,7 +25,9 @@ export function Section({
         <div className="flex items-start justify-between gap-3 border-b px-5 py-4">
           <div className="min-w-0">
             {title && <h2 className="text-h3">{title}</h2>}
-            {description && <p className="mt-0.5 text-small text-muted-foreground">{description}</p>}
+            {description && (
+              <p className="mt-0.5 text-small text-muted-foreground">{description}</p>
+            )}
           </div>
           {action}
         </div>
@@ -24,7 +37,13 @@ export function Section({
   );
 }
 
-export function InfoList({ items, className }: { items: { label: string; value: ReactNode }[]; className?: string | undefined }) {
+export function InfoList({
+  items,
+  className,
+}: {
+  items: { label: string; value: ReactNode }[];
+  className?: string | undefined;
+}) {
   return (
     <dl className={cn("grid grid-cols-2 gap-x-6 gap-y-4", className)}>
       {items.map((i) => (

@@ -34,18 +34,18 @@ export function AppShell({ children }: { children: ReactNode }) {
     role === "association" && pathname === "/"
       ? "Association"
       : pathname === "/organization-registration"
-      ? "Pendaftaran organisasi"
-      : pathname === "/onboarding"
-        ? "Onboarding peran"
-        : roleUnassigned
-          ? "Pilihan pendaftaran"
-          : pathname === "/identity"
-      ? "Identity setup"
-      : (MODULES.filter(
-          (module) =>
-            module.path !== "/" &&
-            (pathname === module.path || pathname.startsWith(`${module.path}/`)),
-        ).sort((a, b) => b.path.length - a.path.length)[0]?.title ?? "Overview");
+        ? "Pendaftaran organisasi"
+        : pathname === "/onboarding"
+          ? "Onboarding peran"
+          : roleUnassigned
+            ? "Pilihan pendaftaran"
+            : pathname === "/identity"
+              ? "Identity setup"
+              : (MODULES.filter(
+                  (module) =>
+                    module.path !== "/" &&
+                    (pathname === module.path || pathname.startsWith(`${module.path}/`)),
+                ).sort((a, b) => b.path.length - a.path.length)[0]?.title ?? "Overview");
   useEffect(() => setCollapsed(window.localStorage.getItem(KEY) === "1"), []);
   const toggle = () =>
     setCollapsed((c) => {

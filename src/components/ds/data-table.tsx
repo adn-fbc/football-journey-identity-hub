@@ -20,18 +20,45 @@ const hide = { sm: "hidden sm:table-cell", md: "hidden md:table-cell", lg: "hidd
  * On mobile, pass `mobileRow` to render a list instead of a table.
  */
 export function DataTable<T>({
-  rows, columns, getRowId, getRowLabel, onRowClick, pageSize = 8, mobileRow, empty, className,
+  rows,
+  columns,
+  getRowId,
+  getRowLabel,
+  onRowClick,
+  pageSize = 8,
+  mobileRow,
+  empty,
+  className,
 }: {
-  rows: T[]; columns: Column<T>[]; getRowId: (r: T) => string; onRowClick?: (r: T) => void; pageSize?: number | undefined;
+  rows: T[];
+  columns: Column<T>[];
+  getRowId: (r: T) => string;
+  onRowClick?: (r: T) => void;
+  pageSize?: number | undefined;
   getRowLabel?: ((r: T) => string) | undefined;
-  mobileRow?: (r: T) => ReactNode; empty?: ReactNode | undefined; className?: string | undefined;
+  mobileRow?: (r: T) => ReactNode;
+  empty?: ReactNode | undefined;
+  className?: string | undefined;
 }) {
   const [page, setPage] = useState(0);
   const pages = Math.max(1, Math.ceil(rows.length / pageSize));
   useEffect(() => setPage(0), [rows.length]);
-  const visible = useMemo(() => rows.slice(page * pageSize, page * pageSize + pageSize), [rows, page, pageSize]);
+  const visible = useMemo(
+    () => rows.slice(page * pageSize, page * pageSize + pageSize),
+    [rows, page, pageSize],
+  );
 
-  if (rows.length === 0) return <>{empty ?? <EmptyState title="Nothing here yet" description="Try adjusting your search or filters." />}</>;
+  if (rows.length === 0)
+    return (
+      <>
+        {empty ?? (
+          <EmptyState
+            title="Nothing here yet"
+            description="Try adjusting your search or filters."
+          />
+        )}
+      </>
+    );
 
   return (
     <div className={cn("surface overflow-hidden", className)}>
@@ -39,7 +66,11 @@ export function DataTable<T>({
         <ul className="divide-y md:hidden">
           {visible.map((r) => (
             <li key={getRowId(r)}>
-              <button type="button" className="w-full px-4 py-3 text-left hover:bg-muted/50" onClick={() => onRowClick?.(r)}>
+              <button
+                type="button"
+                className="w-full px-4 py-3 text-left hover:bg-muted/50"
+                onClick={() => onRowClick?.(r)}
+              >
                 {mobileRow(r)}
               </button>
             </li>
@@ -51,7 +82,14 @@ export function DataTable<T>({
           <thead>
             <tr className="border-b bg-muted/40">
               {columns.map((c) => (
-                <th key={c.key} className={cn("px-4 py-2.5 text-left text-label text-muted-foreground", c.hideBelow && hide[c.hideBelow], c.className)}>
+                <th
+                  key={c.key}
+                  className={cn(
+                    "px-4 py-2.5 text-left text-label text-muted-foreground",
+                    c.hideBelow && hide[c.hideBelow],
+                    c.className,
+                  )}
+                >
                   {c.header}
                 </th>
               ))}
@@ -77,7 +115,14 @@ export function DataTable<T>({
                 )}
               >
                 {columns.map((c) => (
-                  <td key={c.key} className={cn("px-4 py-3 align-middle", c.hideBelow && hide[c.hideBelow], c.className)}>
+                  <td
+                    key={c.key}
+                    className={cn(
+                      "px-4 py-3 align-middle",
+                      c.hideBelow && hide[c.hideBelow],
+                      c.className,
+                    )}
+                  >
                     {c.cell(r)}
                   </td>
                 ))}
@@ -86,31 +131,69 @@ export function DataTable<T>({
           </tbody>
         </table>
       </div>
-      <Pagination page={page} pages={pages} total={rows.length} pageSize={pageSize} onChange={setPage} />
+      <Pagination
+        page={page}
+        pages={pages}
+        total={rows.length}
+        pageSize={pageSize}
+        onChange={setPage}
+      />
     </div>
   );
 }
 
 export function Pagination({
-  page, pages, total, pageSize, onChange,
-}: { page: number; pages: number; total: number; pageSize: number; onChange: (p: number) => void }) {
+  page,
+  pages,
+  total,
+  pageSize,
+  onChange,
+}: {
+  page: number;
+  pages: number;
+  total: number;
+  pageSize: number;
+  onChange: (p: number) => void;
+}) {
   const from = page * pageSize + 1;
   const to = Math.min(total, from + pageSize - 1);
   return (
     <div className="flex items-center justify-between gap-3 border-t px-4 py-3 text-small text-muted-foreground">
       <span>
-        <span className="font-semibold text-foreground">{from}–{to}</span> of {total}
+        <span className="font-semibold text-foreground">
+          {from}–{to}
+        </span>{" "}
+        of {total}
       </span>
       <div className="flex items-center gap-1">
-        <Button variant="outline" size="icon-sm" disabled={page === 0} onClick={() => onChange(page - 1)} aria-label="Previous page">
+        <Button
+          variant="outline"
+          size="icon-sm"
+          disabled={page === 0}
+          onClick={() => onChange(page - 1)}
+          aria-label="Previous page"
+        >
           <ChevronLeft />
         </Button>
         {Array.from({ length: pages }).map((_, i) => (
-          <Button key={i} variant={i === page ? "ink" : "ghost"} size="icon-sm" onClick={() => onChange(i)} aria-label={`Page ${i + 1}`} aria-current={i === page}>
+          <Button
+            key={i}
+            variant={i === page ? "ink" : "ghost"}
+            size="icon-sm"
+            onClick={() => onChange(i)}
+            aria-label={`Page ${i + 1}`}
+            aria-current={i === page}
+          >
             {i + 1}
           </Button>
         ))}
-        <Button variant="outline" size="icon-sm" disabled={page >= pages - 1} onClick={() => onChange(page + 1)} aria-label="Next page">
+        <Button
+          variant="outline"
+          size="icon-sm"
+          disabled={page >= pages - 1}
+          onClick={() => onChange(page + 1)}
+          aria-label="Next page"
+        >
           <ChevronRight />
         </Button>
       </div>

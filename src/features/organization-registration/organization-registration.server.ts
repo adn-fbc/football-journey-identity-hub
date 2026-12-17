@@ -83,8 +83,7 @@ function fail(status: number, message: string): never {
 
 function logDatabaseQueryFailure(operation: string, error: unknown) {
   const code =
-    typeof error === "object" && error !== null && "code" in error &&
-    typeof error.code === "string"
+    typeof error === "object" && error !== null && "code" in error && typeof error.code === "string"
       ? error.code
       : undefined;
   console.error("[OrganizationRegistration] Database query failed", { operation, code });
@@ -120,7 +119,9 @@ async function getActiveOrganizationWorkspaces(
 ) {
   const { data: memberships, error: membershipsError } = await supabaseAdmin
     .from("organization_members")
-    .select("organization_id, role_title, is_primary_admin, membership_status, valid_from, valid_until")
+    .select(
+      "organization_id, role_title, is_primary_admin, membership_status, valid_from, valid_until",
+    )
     .eq("user_id", userId)
     .eq("membership_status", "active");
   if (membershipsError) {
@@ -131,9 +132,12 @@ async function getActiveOrganizationWorkspaces(
   const today = new Date().toISOString().slice(0, 10);
   const activeMemberships = memberships.filter(
     (membership) =>
-      membership.valid_from <= today && (!membership.valid_until || membership.valid_until >= today),
+      membership.valid_from <= today &&
+      (!membership.valid_until || membership.valid_until >= today),
   );
-  const organizationIds = [...new Set(activeMemberships.map(({ organization_id }) => organization_id))];
+  const organizationIds = [
+    ...new Set(activeMemberships.map(({ organization_id }) => organization_id)),
+  ];
   if (!organizationIds.length) return [];
 
   const { data: organizations, error: organizationsError } = await supabaseAdmin
@@ -529,8 +533,10 @@ export const getMyOrganizationRegistrationApplicationsServerFn = createServerFn(
       .in("status", ["submitted", "in_review", "needs_revision", "approved"])
       .order("created_at", { ascending: false }),
   ]);
-  if (createdResult.error) logDatabaseQueryFailure("applicant registration lookup", createdResult.error);
-  if (nomineeResult.error) logDatabaseQueryFailure("nominee assignment lookup", nomineeResult.error);
+  if (createdResult.error)
+    logDatabaseQueryFailure("applicant registration lookup", createdResult.error);
+  if (nomineeResult.error)
+    logDatabaseQueryFailure("nominee assignment lookup", nomineeResult.error);
   if (createdResult.error || nomineeResult.error)
     fail(503, "Status pendaftaran tidak dapat dimuat.");
   const documents = createdResult.data.length

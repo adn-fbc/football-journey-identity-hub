@@ -14,7 +14,11 @@ import { useRole } from "@/lib/role-context";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/notifications")({
-  head: () => pageHead("Notifications", "Registrations, consent requests, match updates and schedule changes."),
+  head: () =>
+    pageHead(
+      "Notifications",
+      "Registrations, consent requests, match updates and schedule changes.",
+    ),
   component: NotificationsPage,
 });
 
@@ -29,12 +33,35 @@ function NotificationsPage() {
       <PageHeader
         title="Notifications"
         description="Updates for your current role."
-        actions={<Button variant="outline" onClick={() => markAllRead(all.map((n) => n.id))}><CheckCheck /> Mark all read</Button>}
+        actions={
+          <Button variant="outline" onClick={() => markAllRead(all.map((n) => n.id))}>
+            <CheckCheck /> Mark all read
+          </Button>
+        }
       />
-      <FilterChips value={f} onChange={setF} options={[{ value: "all", label: "All", count: all.length }, { value: "unread", label: "Unread", count: all.filter((n) => !isRead(n)).length }]} />
+      <FilterChips
+        value={f}
+        onChange={setF}
+        options={[
+          { value: "all", label: "All", count: all.length },
+          { value: "unread", label: "Unread", count: all.filter((n) => !isRead(n)).length },
+        ]}
+      />
       {rows.length ? (
-        <Section flush><ul className="divide-y">{rows.map((n) => <NotificationItem key={n.id} n={n} large />)}</ul></Section>
-      ) : <EmptyState icon={BellOff} title="You're all caught up" description="New updates will appear here." />}
+        <Section flush>
+          <ul className="divide-y">
+            {rows.map((n) => (
+              <NotificationItem key={n.id} n={n} large />
+            ))}
+          </ul>
+        </Section>
+      ) : (
+        <EmptyState
+          icon={BellOff}
+          title="You're all caught up"
+          description="New updates will appear here."
+        />
+      )}
     </div>
   );
 }

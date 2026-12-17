@@ -190,10 +190,7 @@ export function RoleOnboardingDashboard() {
       return;
     }
 
-    const identityId =
-      kind === "ktp"
-        ? draft.accountIdentityId
-        : draft.subjectIdentityId;
+    const identityId = kind === "ktp" ? draft.accountIdentityId : draft.subjectIdentityId;
     setBusyDocument(kind);
     try {
       const path = `${dashboard?.userId}/${draft.applicationId}/${kind}/${createUuid()}.${extensionFor(file)}`;
@@ -212,9 +209,7 @@ export function RoleOnboardingDashboard() {
           },
         });
         setDraft((current) =>
-          current
-            ? { ...current, documents: [...current.documents, result.document] }
-            : current,
+          current ? { ...current, documents: [...current.documents, result.document] } : current,
         );
       } catch (error) {
         await supabase.storage.from(BUCKET).remove([path]);
@@ -536,7 +531,9 @@ export function RoleOnboardingDashboard() {
                   Organisasi Anda belum terdaftar atau masih ditinjau?
                 </p>
                 <Button asChild type="button" variant="outline" size="sm">
-                  <Link to="/organization-registration">Daftarkan atau lihat status organisasi</Link>
+                  <Link to="/organization-registration">
+                    Daftarkan atau lihat status organisasi
+                  </Link>
                 </Button>
               </div>
             )}

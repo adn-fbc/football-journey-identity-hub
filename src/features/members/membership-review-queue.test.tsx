@@ -22,6 +22,8 @@ describe("MembershipReviewQueue", () => {
     expect(await screen.findByText("Membership review")).toBeInTheDocument();
     expect(screen.getByText("Current review scope")).toBeInTheDocument();
     expect(screen.getByText("Open reviews")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Search member name, Member Number or Review ID")).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText("Search member name, Member Number or Review ID"),
+    ).toBeInTheDocument();
   });
 });

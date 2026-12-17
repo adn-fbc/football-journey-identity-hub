@@ -67,12 +67,15 @@ export async function getAssociationSanctionSnapshot(
       workspaceResult.error,
       "Workspace Association tidak dapat diverifikasi.",
     );
-    if (!workspaces.length) throw new Error("Membership reviewer PSSI Sulawesi Selatan tidak aktif.");
+    if (!workspaces.length)
+      throw new Error("Membership reviewer PSSI Sulawesi Selatan tidak aktif.");
     associationName = workspaces[0]!.name;
 
     const requestResult = await supabase
       .from("competition_sanction_requests")
-      .select("id, association_id, competition_id, season, status, submitted_at, decided_at, decision_note")
+      .select(
+        "id, association_id, competition_id, season, status, submitted_at, decided_at, decision_note",
+      )
       .order("submitted_at", { ascending: false });
     requests = requireData(
       requestResult.data,
@@ -82,7 +85,9 @@ export async function getAssociationSanctionSnapshot(
   } else {
     const requestResult = await supabase
       .from("competition_sanction_requests")
-      .select("id, association_id, competition_id, season, status, submitted_at, decided_at, decision_note")
+      .select(
+        "id, association_id, competition_id, season, status, submitted_at, decided_at, decision_note",
+      )
       .eq("submitted_by_user_id", user.id)
       .order("submitted_at", { ascending: false });
     requests = requireData(
@@ -121,7 +126,9 @@ export async function getAssociationSanctionSnapshot(
     }
   }
 
-  const competitionById = new Map(competitionRows.map((competition) => [competition.id, competition]));
+  const competitionById = new Map(
+    competitionRows.map((competition) => [competition.id, competition]),
+  );
   const requestsView = requests.map((request) => ({
     id: request.id,
     competitionId: request.competition_id,
@@ -138,7 +145,10 @@ export async function getAssociationSanctionSnapshot(
     const eventResult = await supabase
       .from("competition_sanction_events")
       .select("id, request_id, event_type, note, created_at")
-      .in("request_id", requests.map(({ id }) => id))
+      .in(
+        "request_id",
+        requests.map(({ id }) => id),
+      )
       .order("created_at", { ascending: false });
     const eventRows = requireData(
       eventResult.data,

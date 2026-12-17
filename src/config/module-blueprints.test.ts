@@ -36,7 +36,8 @@ describe("blueprint delivery criteria", () => {
   });
 
   it("gives every module at least 4 module-specific checklist items", () => {
-    for (const bp of MODULE_BLUEPRINTS) expect(bp.checklist.length, bp.id).toBeGreaterThanOrEqual(4);
+    for (const bp of MODULE_BLUEPRINTS)
+      expect(bp.checklist.length, bp.id).toBeGreaterThanOrEqual(4);
   });
 });
 

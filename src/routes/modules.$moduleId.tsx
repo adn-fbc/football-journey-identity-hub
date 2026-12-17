@@ -33,7 +33,11 @@ export const Route = createFileRoute("/modules/$moduleId")({
   notFoundComponent: () => (
     <EmptyState
       title="Module not found"
-      action={<Button asChild variant="outline"><Link to="/modules">See the roadmap</Link></Button>}
+      action={
+        <Button asChild variant="outline">
+          <Link to="/modules">See the roadmap</Link>
+        </Button>
+      }
     />
   ),
   component: ModuleRoute,

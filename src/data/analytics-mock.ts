@@ -18,22 +18,37 @@ export interface OrgKpiSnapshot {
 
 export const ORG_KPIS: Record<AnalyticsPeriod, OrgKpiSnapshot> = {
   "30d": {
-    members: 148, membersHint: "+6 joined this month",
-    retention: 84, retentionHint: "+3 pts vs 2025-26",
-    attendance: 87, attendanceHint: "−2 pts vs previous 30 days", attendanceTrend: "down",
-    reviewCoverage: 72, reviewHint: "Term reviews due 20 Dec 2026",
+    members: 148,
+    membersHint: "+6 joined this month",
+    retention: 84,
+    retentionHint: "+3 pts vs 2025-26",
+    attendance: 87,
+    attendanceHint: "−2 pts vs previous 30 days",
+    attendanceTrend: "down",
+    reviewCoverage: 72,
+    reviewHint: "Term reviews due 20 Dec 2026",
   },
   season: {
-    members: 148, membersHint: "+27 since July 2026",
-    retention: 84, retentionHint: "+3 pts vs 2025-26",
-    attendance: 89, attendanceHint: "+1 pt vs 2025-26", attendanceTrend: "up",
-    reviewCoverage: 72, reviewHint: "106 of 148 players reviewed",
+    members: 148,
+    membersHint: "+27 since July 2026",
+    retention: 84,
+    retentionHint: "+3 pts vs 2025-26",
+    attendance: 89,
+    attendanceHint: "+1 pt vs 2025-26",
+    attendanceTrend: "up",
+    reviewCoverage: 72,
+    reviewHint: "106 of 148 players reviewed",
   },
   "last-season": {
-    members: 121, membersHint: "Season closed 30 Jun 2026",
-    retention: 81, retentionHint: "2024-25 to 2025-26",
-    attendance: 88, attendanceHint: "Season average", attendanceTrend: "up",
-    reviewCoverage: 91, reviewHint: "110 of 121 players reviewed",
+    members: 121,
+    membersHint: "Season closed 30 Jun 2026",
+    retention: 81,
+    retentionHint: "2024-25 to 2025-26",
+    attendance: 88,
+    attendanceHint: "Season average",
+    attendanceTrend: "up",
+    reviewCoverage: 91,
+    reviewHint: "110 of 121 players reviewed",
   },
 };
 
@@ -54,7 +69,10 @@ export const MEMBER_TREND = [
 ];
 
 /** Attendance by team: current period rate and the previous period for comparison. */
-export const TEAM_ATTENDANCE: Record<AnalyticsPeriod, { teamId: string; players: number; sessions: number; rate: number; previous: number }[]> = {
+export const TEAM_ATTENDANCE: Record<
+  AnalyticsPeriod,
+  { teamId: string; players: number; sessions: number; rate: number; previous: number }[]
+> = {
   "30d": [
     { teamId: "garuda-u8", players: 32, sessions: 12, rate: 91, previous: 90 },
     { teamId: "garuda-putri-u9", players: 4, sessions: 8, rate: 95, previous: 92 },
@@ -95,19 +113,61 @@ export const PATHWAY_STEPS = [
 ];
 
 export const ATTENTION_ITEMS = [
-  { id: "u12-attendance", tone: "pending" as const, label: "Attendance drop", title: "Garuda U12 attendance fell 8 pts in 30 days", detail: "13 sessions · 9 players below 70%", teamId: "garuda-u12" },
-  { id: "reviews", tone: "pending" as const, label: "Reviews due", title: "42 players still need a term review", detail: "Due 20 Dec 2026 · mostly U12 and U14", teamId: "garuda-u14" },
-  { id: "u14-retention", tone: "cancelled" as const, label: "Retention", title: "U14 retention is the lowest at 78%", detail: "5 of 23 players left; 2 moved to another club", teamId: "garuda-u14" },
+  {
+    id: "u12-attendance",
+    tone: "pending" as const,
+    label: "Attendance drop",
+    title: "Garuda U12 attendance fell 8 pts in 30 days",
+    detail: "13 sessions · 9 players below 70%",
+    teamId: "garuda-u12",
+  },
+  {
+    id: "reviews",
+    tone: "pending" as const,
+    label: "Reviews due",
+    title: "42 players still need a term review",
+    detail: "Due 20 Dec 2026 · mostly U12 and U14",
+    teamId: "garuda-u14",
+  },
+  {
+    id: "u14-retention",
+    tone: "cancelled" as const,
+    label: "Retention",
+    title: "U14 retention is the lowest at 78%",
+    detail: "5 of 23 players left; 2 moved to another club",
+    teamId: "garuda-u14",
+  },
 ];
 
 export const SAVED_REPORTS = [
-  { id: "season-health", name: "Season health summary", description: "Members, retention and attendance for the board", period: "season" as AnalyticsPeriod, lastRun: "2026-11-12" },
-  { id: "monthly-attendance", name: "Monthly attendance review", description: "Attendance by team for coaches' meeting", period: "30d" as AnalyticsPeriod, lastRun: "2026-11-01" },
-  { id: "association-return", name: "Association annual return", description: "Membership totals for Askot PSSI Makassar", period: "last-season" as AnalyticsPeriod, lastRun: "2026-07-05" },
+  {
+    id: "season-health",
+    name: "Season health summary",
+    description: "Members, retention and attendance for the board",
+    period: "season" as AnalyticsPeriod,
+    lastRun: "2026-11-12",
+  },
+  {
+    id: "monthly-attendance",
+    name: "Monthly attendance review",
+    description: "Attendance by team for coaches' meeting",
+    period: "30d" as AnalyticsPeriod,
+    lastRun: "2026-11-01",
+  },
+  {
+    id: "association-return",
+    name: "Association annual return",
+    description: "Membership totals for Askot PSSI Makassar",
+    period: "last-season" as AnalyticsPeriod,
+    lastRun: "2026-07-05",
+  },
 ];
 
 /** Registered players per competition category (from team sheets). */
-export const COMPETITION_PARTICIPATION: Record<string, { categoryId: string; players: number; girls: number }[]> = {
+export const COMPETITION_PARTICIPATION: Record<
+  string,
+  { categoryId: string; players: number; girls: number }[]
+> = {
   "myc-2027": [
     { categoryId: "u8", players: 41, girls: 4 },
     { categoryId: "u10", players: 94, girls: 7 },

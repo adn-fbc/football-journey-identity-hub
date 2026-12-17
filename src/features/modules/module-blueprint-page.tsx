@@ -1,5 +1,16 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, BellRing, Check, CircleSlash, FileText, Fingerprint, Gauge, Link2, ShieldCheck, Wrench } from "lucide-react";
+import {
+  ArrowRight,
+  BellRing,
+  Check,
+  CircleSlash,
+  FileText,
+  Fingerprint,
+  Gauge,
+  Link2,
+  ShieldCheck,
+  Wrench,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -11,9 +22,17 @@ import { getRole } from "@/config/roles";
 import { cn } from "@/lib/utils";
 
 /** Baseline blueprint for a future module: scope, roles, data ownership, privacy and dependencies. */
-export function ModuleBlueprintPage({ module: mod, blueprint }: { module: AppModule; blueprint: ModuleBlueprint }) {
+export function ModuleBlueprintPage({
+  module: mod,
+  blueprint,
+}: {
+  module: AppModule;
+  blueprint: ModuleBlueprint;
+}) {
   const wave = WAVES[blueprint.wave];
-  const dependencies = blueprint.dependsOn.map((id) => getModule(id)).filter((m): m is AppModule => Boolean(m));
+  const dependencies = blueprint.dependsOn
+    .map((id) => getModule(id))
+    .filter((m): m is AppModule => Boolean(m));
   const dependents = mod.id ? dependentsOf(mod.id) : [];
 
   return (
@@ -26,11 +45,19 @@ export function ModuleBlueprintPage({ module: mod, blueprint }: { module: AppMod
         actions={
           mod.status === "preview" ? (
             <Button asChild>
-              <Link to={mod.path}>Open prototype <ArrowRight /></Link>
+              <Link to={mod.path}>
+                Open prototype <ArrowRight />
+              </Link>
             </Button>
-          ) : <Button onClick={() => toast.success("We'll let you know", { description: `${mod.title} early access` })}>
-            <BellRing /> Notify me
-          </Button>
+          ) : (
+            <Button
+              onClick={() =>
+                toast.success("We'll let you know", { description: `${mod.title} early access` })
+              }
+            >
+              <BellRing /> Notify me
+            </Button>
+          )
         }
       />
 
@@ -47,8 +74,16 @@ export function ModuleBlueprintPage({ module: mod, blueprint }: { module: AppMod
           items={[
             { label: "Rollout", value: wave.label },
             { label: "Status", value: "Planned" },
-            { label: "Used by", value: `${blueprint.roleJobs.length} role${blueprint.roleJobs.length === 1 ? "" : "s"}` },
-            { label: "Builds on", value: dependencies.length ? dependencies.map((d) => d.title).join(", ") : "Live platform only" },
+            {
+              label: "Used by",
+              value: `${blueprint.roleJobs.length} role${blueprint.roleJobs.length === 1 ? "" : "s"}`,
+            },
+            {
+              label: "Builds on",
+              value: dependencies.length
+                ? dependencies.map((d) => d.title).join(", ")
+                : "Live platform only",
+            },
           ]}
         />
       </section>
@@ -63,18 +98,28 @@ export function ModuleBlueprintPage({ module: mod, blueprint }: { module: AppMod
             </div>
           </Section>
 
-          <Section title="Who it's for" description="The job each role needs this module to do" flush>
+          <Section
+            title="Who it's for"
+            description="The job each role needs this module to do"
+            flush
+          >
             <ul className="divide-y">
               {blueprint.roleJobs.map((rj) => (
                 <li key={rj.role} className="flex flex-col gap-1 px-5 py-3.5 sm:flex-row sm:gap-4">
-                  <span className="w-44 shrink-0 text-sm font-semibold text-foreground">{getRole(rj.role).label}</span>
+                  <span className="w-44 shrink-0 text-sm font-semibold text-foreground">
+                    {getRole(rj.role).label}
+                  </span>
                   <span className="text-sm text-muted-foreground">{rj.job}</span>
                 </li>
               ))}
             </ul>
           </Section>
 
-          <Section title="Records it will own" description="This module becomes the single source of truth for these" flush>
+          <Section
+            title="Records it will own"
+            description="This module becomes the single source of truth for these"
+            flush
+          >
             <ul className="divide-y">
               {blueprint.entities.map((e) => (
                 <li key={e.name} className="flex flex-col gap-1 px-5 py-3.5 sm:flex-row sm:gap-4">
@@ -85,7 +130,10 @@ export function ModuleBlueprintPage({ module: mod, blueprint }: { module: AppMod
             </ul>
           </Section>
 
-          <Section title="Connections" description="What it reads from the platform and what it adds back">
+          <Section
+            title="Connections"
+            description="What it reads from the platform and what it adds back"
+          >
             <div className="grid gap-6 md:grid-cols-2">
               <IconList icon={Link2} title="Reads from" items={blueprint.consumes} />
               <IconList
@@ -107,7 +155,9 @@ export function ModuleBlueprintPage({ module: mod, blueprint }: { module: AppMod
             {dependencies.length ? (
               <ModuleLinks modules={dependencies} />
             ) : (
-              <p className="text-sm text-muted-foreground">Can start on the live platform with no other future module.</p>
+              <p className="text-sm text-muted-foreground">
+                Can start on the live platform with no other future module.
+              </p>
             )}
             {dependents.length > 0 && (
               <div className="mt-4 border-t pt-4">
@@ -126,7 +176,11 @@ export function ModuleBlueprintPage({ module: mod, blueprint }: { module: AppMod
           </Section>
 
           <Section title="Not included">
-            <IconList icon={CircleSlash} items={blueprint.outOfScope} tone="text-muted-foreground" />
+            <IconList
+              icon={CircleSlash}
+              items={blueprint.outOfScope}
+              tone="text-muted-foreground"
+            />
           </Section>
 
           {blueprint.docs && blueprint.docs.length > 0 && (
@@ -141,23 +195,58 @@ export function ModuleBlueprintPage({ module: mod, blueprint }: { module: AppMod
 }
 
 function dependentsOf(id: string) {
-  return getModuleIdsDependingOn(id).map((m) => getModule(m)).filter((m): m is AppModule => Boolean(m));
+  return getModuleIdsDependingOn(id)
+    .map((m) => getModule(m))
+    .filter((m): m is AppModule => Boolean(m));
 }
 
 function getModuleIdsDependingOn(id: string) {
   return WAVE_ORDER.filter((candidate) => getBlueprint(candidate)?.dependsOn.includes(id));
 }
 
-const WAVE_ORDER = ["attendance", "training", "development", "finance", "coach", "referee", "opportunities", "scouting", "analytics", "association", "federation", "ai"];
+const WAVE_ORDER = [
+  "attendance",
+  "training",
+  "development",
+  "finance",
+  "coach",
+  "referee",
+  "opportunities",
+  "scouting",
+  "analytics",
+  "association",
+  "federation",
+  "ai",
+];
 
-function ScopeColumn({ title, items, emphasis }: { title: string; items: string[]; emphasis?: boolean | undefined }) {
+function ScopeColumn({
+  title,
+  items,
+  emphasis,
+}: {
+  title: string;
+  items: string[];
+  emphasis?: boolean | undefined;
+}) {
   return (
-    <div className={cn("rounded-xl border p-4", emphasis ? "border-primary/30 bg-primary/5" : "bg-muted/30")}>
-      <div className={cn("text-label", emphasis ? "text-primary" : "text-muted-foreground")}>{title}</div>
+    <div
+      className={cn(
+        "rounded-xl border p-4",
+        emphasis ? "border-primary/30 bg-primary/5" : "bg-muted/30",
+      )}
+    >
+      <div className={cn("text-label", emphasis ? "text-primary" : "text-muted-foreground")}>
+        {title}
+      </div>
       <ul className="mt-3 space-y-2.5">
         {items.map((item) => (
           <li key={item} className="flex gap-2 text-sm text-foreground">
-            <Check className={cn("mt-0.5 size-4 shrink-0", emphasis ? "text-primary" : "text-muted-foreground")} />
+            <Check
+              className={cn(
+                "mt-0.5 size-4 shrink-0",
+                emphasis ? "text-primary" : "text-muted-foreground",
+              )}
+            />
             <span>{item}</span>
           </li>
         ))}
@@ -167,9 +256,19 @@ function ScopeColumn({ title, items, emphasis }: { title: string; items: string[
 }
 
 function IconList({
-  icon: Icon, title, items, empty, tone = "text-primary", mono,
+  icon: Icon,
+  title,
+  items,
+  empty,
+  tone = "text-primary",
+  mono,
 }: {
-  icon: typeof Check; title?: string | undefined; items: string[]; empty?: string | undefined; tone?: string | undefined; mono?: boolean | undefined;
+  icon: typeof Check;
+  title?: string | undefined;
+  items: string[];
+  empty?: string | undefined;
+  tone?: string | undefined;
+  mono?: boolean | undefined;
 }) {
   return (
     <div>
@@ -200,10 +299,14 @@ function ModuleLinks({ modules }: { modules: AppModule[] }): ReactNode {
             params={{ moduleId: m.id }}
             className="group flex items-center gap-3 rounded-lg border px-3 py-2.5 transition-colors hover:bg-muted/50"
           >
-            <span className="grid size-8 place-items-center rounded-lg bg-muted text-foreground"><m.icon className="size-4" /></span>
+            <span className="grid size-8 place-items-center rounded-lg bg-muted text-foreground">
+              <m.icon className="size-4" />
+            </span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-semibold text-foreground">{m.title}</span>
-              <span className="block truncate text-small text-muted-foreground">{m.description}</span>
+              <span className="block truncate text-small text-muted-foreground">
+                {m.description}
+              </span>
             </span>
             <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
           </Link>

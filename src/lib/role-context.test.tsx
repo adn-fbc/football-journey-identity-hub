@@ -220,14 +220,18 @@ describe("workspace role hydration", () => {
       </RoleProvider>,
     );
 
-    await waitFor(() => expect(screen.getByTestId("auth-state")).toHaveTextContent("authenticated"));
+    await waitFor(() =>
+      expect(screen.getByTestId("auth-state")).toHaveTextContent("authenticated"),
+    );
     expect(screen.getByTestId("available-roles")).toHaveTextContent("");
     mocks.state.roleRows = [{ role: "org_admin" }];
     mocks.hydrateReferenceData.mockClear();
 
     screen.getByRole("button", { name: "Refresh access" }).click();
 
-    await waitFor(() => expect(screen.getByTestId("available-roles")).toHaveTextContent("org_admin"));
+    await waitFor(() =>
+      expect(screen.getByTestId("available-roles")).toHaveTextContent("org_admin"),
+    );
     expect(mocks.hydrateReferenceData).toHaveBeenCalledOnce();
   });
 });

@@ -102,9 +102,7 @@ export function CompetitionDetail({
       .then(({ data, error }) => {
         if (active && !error && data) {
           const value = data.association_sanction_status;
-          setSanctionStatus(
-            value === "approved" || value === "rejected" ? value : "pending",
-          );
+          setSanctionStatus(value === "approved" || value === "rejected" ? value : "pending");
         }
       });
     return () => {

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { associationCanAccessPath, canDecideAssociationRequests, getAssociationView } from "@/lib/association-access";
+import {
+  associationCanAccessPath,
+  canDecideAssociationRequests,
+  getAssociationView,
+} from "@/lib/association-access";
 
 describe("association workspace access", () => {
   it("keeps association officials inside their workspace", () => {

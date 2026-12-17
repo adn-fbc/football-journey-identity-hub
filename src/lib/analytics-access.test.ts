@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { canViewCompetitionAnalytics, canViewOrganizationAnalytics, getAnalyticsScope } from "./analytics-access";
+import {
+  canViewCompetitionAnalytics,
+  canViewOrganizationAnalytics,
+  getAnalyticsScope,
+} from "./analytics-access";
 
 describe("analytics access", () => {
   it("lets an org admin see their own organization", () => {

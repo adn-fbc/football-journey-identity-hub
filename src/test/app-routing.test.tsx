@@ -68,18 +68,17 @@ describe("App routing", () => {
       "/organization-registration",
     );
     expect(
-      router
-        .matchRoutes("/organization-workspace/11111111-1111-1111-1111-111111111111")
-        .at(-1)?.routeId,
+      router.matchRoutes("/organization-workspace/11111111-1111-1111-1111-111111111111").at(-1)
+        ?.routeId,
     ).toBe("/organization-workspace/$orgId");
   });
 
   it("registers organization and role reviewer queues under the association workspace", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 
-    expect(
-      router.matchRoutes("/association/organization-registrations").at(-1)?.routeId,
-    ).toBe("/association/organization-registrations");
+    expect(router.matchRoutes("/association/organization-registrations").at(-1)?.routeId).toBe(
+      "/association/organization-registrations",
+    );
     expect(router.matchRoutes("/association/role-applications").at(-1)?.routeId).toBe(
       "/association/role-applications",
     );

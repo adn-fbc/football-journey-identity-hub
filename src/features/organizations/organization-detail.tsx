@@ -32,7 +32,10 @@ const registrationMap: Record<string, string> = {
 };
 
 function getRegistrationNumber(organization: Organization) {
-  return registrationMap[organization.id] ?? `ORG-${organization.province.slice(0, 2).toUpperCase()}-${organization.id.toUpperCase()}`;
+  return (
+    registrationMap[organization.id] ??
+    `ORG-${organization.province.slice(0, 2).toUpperCase()}-${organization.id.toUpperCase()}`
+  );
 }
 
 function getCompetitionStatusLabel(status: string) {
@@ -52,7 +55,11 @@ function getCompetitionStatusLabel(status: string) {
   }
 }
 
-export function OrganizationDetail({ organization, loading = false, partialError = false }: {
+export function OrganizationDetail({
+  organization,
+  loading = false,
+  partialError = false,
+}: {
   organization: Organization;
   loading?: boolean;
   partialError?: boolean;
@@ -68,16 +75,30 @@ export function OrganizationDetail({ organization, loading = false, partialError
         .filter(
           (competition) =>
             competition.organizer.toLowerCase() === organization.name.toLowerCase() ||
-            competition.categories.some((category) => category.teamIds.some((id) => teams.some((team) => team.id === id))),
+            competition.categories.some((category) =>
+              category.teamIds.some((id) => teams.some((team) => team.id === id)),
+            ),
         )
         .slice(0, 3),
     [organization.id, organization.name, teams],
   );
 
   const history = [
-    { date: "12 Nov 2026", title: "Affiliation renewed", detail: "South Sulawesi Football Association" },
-    { date: "20 Sep 2026", title: "Organization information updated", detail: "Location and contact details reviewed" },
-    { date: "15 Aug 2026", title: "Verification completed", detail: "Identity and governance documents verified" },
+    {
+      date: "12 Nov 2026",
+      title: "Affiliation renewed",
+      detail: "South Sulawesi Football Association",
+    },
+    {
+      date: "20 Sep 2026",
+      title: "Organization information updated",
+      detail: "Location and contact details reviewed",
+    },
+    {
+      date: "15 Aug 2026",
+      title: "Verification completed",
+      detail: "Identity and governance documents verified",
+    },
   ];
 
   const statusRows = [
@@ -128,7 +149,11 @@ export function OrganizationDetail({ organization, loading = false, partialError
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-2 text-small text-muted-foreground">
-        <Button variant="ghost" size="sm" className="px-0 text-muted-foreground hover:text-foreground">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="px-0 text-muted-foreground hover:text-foreground"
+        >
           ← Back to organizations
         </Button>
       </div>
@@ -136,14 +161,24 @@ export function OrganizationDetail({ organization, loading = false, partialError
       <section className="surface overflow-hidden">
         <div className="passport-pattern h-20" />
         <div className="-mt-8 flex flex-col gap-4 px-5 pb-5 md:flex-row md:items-end md:px-6">
-          <Crest label={organization.short} hue={organization.color} size="xl" className="ring-4 ring-card" />
+          <Crest
+            label={organization.short}
+            hue={organization.color}
+            size="xl"
+            className="ring-4 ring-card"
+          />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-h1">{organization.name}</h1>
-              <StatusBadge status={organization.verification === "verified" ? "verified" : "pending"} label="Active" />
+              <StatusBadge
+                status={organization.verification === "verified" ? "verified" : "pending"}
+                label="Active"
+              />
             </div>
             <p className="mt-1 flex flex-wrap items-center gap-x-3 text-small text-muted-foreground">
-              <span>{organization.type} · {organization.city}</span>
+              <span>
+                {organization.type} · {organization.city}
+              </span>
               <span>{organization.province}</span>
             </p>
           </div>
@@ -169,7 +204,9 @@ export function OrganizationDetail({ organization, loading = false, partialError
             </div>
             <div>
               <div className="text-label text-muted-foreground">Primary Location</div>
-              <div className="mt-1 font-semibold text-foreground">{organization.city}, {organization.province}</div>
+              <div className="mt-1 font-semibold text-foreground">
+                {organization.city}, {organization.province}
+              </div>
             </div>
             <div>
               <div className="text-label text-muted-foreground">Founded</div>
@@ -180,13 +217,7 @@ export function OrganizationDetail({ organization, loading = false, partialError
       </section>
 
       <nav className="surface flex flex-wrap gap-2 p-2">
-        {[
-          "Overview",
-          "Registration",
-          "People",
-          "Competitions",
-          "History",
-        ].map((item) => (
+        {["Overview", "Registration", "People", "Competitions", "History"].map((item) => (
           <a
             key={item}
             href={`#${item.toLowerCase().replace(/\s+/g, "-")}`}
@@ -212,7 +243,9 @@ export function OrganizationDetail({ organization, loading = false, partialError
             <Sparkles className="size-4" />
             <span className="font-semibold">Attention required</span>
           </div>
-          <p className="mt-1 text-small text-muted-foreground">Registration review due in 18 days before the next season cycle.</p>
+          <p className="mt-1 text-small text-muted-foreground">
+            Registration review due in 18 days before the next season cycle.
+          </p>
         </div>
       </section>
 
@@ -223,19 +256,27 @@ export function OrganizationDetail({ organization, loading = false, partialError
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div className="rounded-lg border p-3">
-              <div className="flex items-center gap-2 text-small text-muted-foreground"><Building2 className="size-4" /> Organization Type</div>
+              <div className="flex items-center gap-2 text-small text-muted-foreground">
+                <Building2 className="size-4" /> Organization Type
+              </div>
               <div className="mt-2 font-medium text-foreground">{organization.type}</div>
             </div>
             <div className="rounded-lg border p-3">
-              <div className="flex items-center gap-2 text-small text-muted-foreground"><MapPin className="size-4" /> Primary Location</div>
+              <div className="flex items-center gap-2 text-small text-muted-foreground">
+                <MapPin className="size-4" /> Primary Location
+              </div>
               <div className="mt-2 font-medium text-foreground">{organization.city}</div>
             </div>
             <div className="rounded-lg border p-3">
-              <div className="flex items-center gap-2 text-small text-muted-foreground"><CalendarDays className="size-4" /> Registered Since</div>
+              <div className="flex items-center gap-2 text-small text-muted-foreground">
+                <CalendarDays className="size-4" /> Registered Since
+              </div>
               <div className="mt-2 font-medium text-foreground">{organization.founded}</div>
             </div>
             <div className="rounded-lg border p-3">
-              <div className="flex items-center gap-2 text-small text-muted-foreground"><CheckCircle2 className="size-4" /> Current Status</div>
+              <div className="flex items-center gap-2 text-small text-muted-foreground">
+                <CheckCircle2 className="size-4" /> Current Status
+              </div>
               <div className="mt-2 font-medium text-foreground">Active</div>
             </div>
           </div>
@@ -250,12 +291,18 @@ export function OrganizationDetail({ organization, loading = false, partialError
               <div className="mt-1 font-semibold text-foreground">{registrationNumber}</div>
             </div>
             <div className="rounded-lg border p-3">
-              <div className="flex items-center gap-2 text-label text-muted-foreground"><Landmark className="size-4" /> Registered With</div>
-              <div className="mt-1 font-semibold text-foreground">South Sulawesi Football Association</div>
+              <div className="flex items-center gap-2 text-label text-muted-foreground">
+                <Landmark className="size-4" /> Registered With
+              </div>
+              <div className="mt-1 font-semibold text-foreground">
+                South Sulawesi Football Association
+              </div>
             </div>
             <div className="rounded-lg border p-3">
               <div className="text-label text-muted-foreground">Affiliation Status</div>
-              <div className="mt-2"><StatusBadge status="active" label="Active" /></div>
+              <div className="mt-2">
+                <StatusBadge status="active" label="Active" />
+              </div>
             </div>
             <div className="rounded-lg border p-3">
               <div className="text-label text-muted-foreground">Valid Until</div>
@@ -269,15 +316,23 @@ export function OrganizationDetail({ organization, loading = false, partialError
         <h2 className="text-h3">People & Affiliations</h2>
         <div className="mt-4 grid gap-4 md:grid-cols-3">
           <div className="rounded-lg border p-4">
-            <div className="flex items-center gap-2 text-small text-muted-foreground"><UserRound className="size-4" /> Head Coach</div>
-            <div className="mt-2 font-semibold text-foreground">{teams[0]?.coach ?? "Coach Hendra Saputra"}</div>
+            <div className="flex items-center gap-2 text-small text-muted-foreground">
+              <UserRound className="size-4" /> Head Coach
+            </div>
+            <div className="mt-2 font-semibold text-foreground">
+              {teams[0]?.coach ?? "Coach Hendra Saputra"}
+            </div>
           </div>
           <div className="rounded-lg border p-4">
-            <div className="flex items-center gap-2 text-small text-muted-foreground"><Users className="size-4" /> Organization Administrator</div>
+            <div className="flex items-center gap-2 text-small text-muted-foreground">
+              <Users className="size-4" /> Organization Administrator
+            </div>
             <div className="mt-2 font-semibold text-foreground">Siti Nur</div>
           </div>
           <div className="rounded-lg border p-4">
-            <div className="flex items-center gap-2 text-small text-muted-foreground"><Users className="size-4" /> Authorized Member Records</div>
+            <div className="flex items-center gap-2 text-small text-muted-foreground">
+              <Users className="size-4" /> Authorized Member Records
+            </div>
             <div className="mt-2 font-semibold text-foreground">{organization.players} records</div>
           </div>
         </div>
@@ -287,19 +342,37 @@ export function OrganizationDetail({ organization, loading = false, partialError
         <h2 className="text-h3">Competition Participation</h2>
         <div className="mt-4 space-y-3">
           {competitions.map((competition) => (
-            <div key={competition.id} className="flex flex-col gap-2 rounded-lg border p-4 md:flex-row md:items-center md:justify-between">
+            <div
+              key={competition.id}
+              className="flex flex-col gap-2 rounded-lg border p-4 md:flex-row md:items-center md:justify-between"
+            >
               <div>
                 <div className="font-semibold text-foreground">{competition.name}</div>
-                <div className="mt-1 text-small text-muted-foreground">{competition.categories[0]?.label ?? "Youth"} · {competition.status === "completed" ? "Completed" : "Active"}</div>
+                <div className="mt-1 text-small text-muted-foreground">
+                  {competition.categories[0]?.label ?? "Youth"} ·{" "}
+                  {competition.status === "completed" ? "Completed" : "Active"}
+                </div>
               </div>
               <div className="flex items-center gap-2">
-                <StatusBadge status={competition.status === "completed" ? "completed" : competition.status === "pending" ? "pending" : "active"} label={getCompetitionStatusLabel(competition.status)} />
+                <StatusBadge
+                  status={
+                    competition.status === "completed"
+                      ? "completed"
+                      : competition.status === "pending"
+                        ? "pending"
+                        : "active"
+                  }
+                  label={getCompetitionStatusLabel(competition.status)}
+                />
                 <ChevronRight className="size-4 text-muted-foreground" />
               </div>
             </div>
           ))}
           {competitions.length === 0 && (
-            <EmptyState title="No competition history available" description="Competition participation will appear here once the organization is active in the season calendar." />
+            <EmptyState
+              title="No competition history available"
+              description="Competition participation will appear here once the organization is active in the season calendar."
+            />
           )}
         </div>
       </section>
@@ -325,9 +398,15 @@ export function OrganizationDetail({ organization, loading = false, partialError
       <section className="surface p-5 md:p-6">
         <h2 className="text-h3">Contextual Actions</h2>
         <div className="mt-4 flex flex-wrap gap-3">
-          <Button variant="outline"><WalletCards className="size-4" /> View Registration</Button>
-          <Button variant="outline"><Landmark className="size-4" /> Review Affiliation</Button>
-          <Button variant="outline"><ShieldCheck className="size-4" /> Review Verification</Button>
+          <Button variant="outline">
+            <WalletCards className="size-4" /> View Registration
+          </Button>
+          <Button variant="outline">
+            <Landmark className="size-4" /> Review Affiliation
+          </Button>
+          <Button variant="outline">
+            <ShieldCheck className="size-4" /> Review Verification
+          </Button>
         </div>
       </section>
     </div>

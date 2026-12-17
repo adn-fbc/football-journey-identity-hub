@@ -5,7 +5,13 @@ import { PersonAvatar } from "./avatars";
 import { FootballIdTag, VerifiedMark } from "./football-id";
 import { StatusBadge } from "./status-badge";
 
-export function PlayerCard({ player, to = "player" }: { player: Player; to?: "player" | "child" | undefined }) {
+export function PlayerCard({
+  player,
+  to = "player",
+}: {
+  player: Player;
+  to?: "player" | "child" | undefined;
+}) {
   const team = getTeam(player.teamId);
   const org = getOrganization(player.orgId);
   const inner = (
@@ -31,8 +37,12 @@ export function PlayerCard({ player, to = "player" }: { player: Player; to?: "pl
   );
   const cls = "surface block p-4 transition-shadow hover:shadow-elevated";
   return to === "child" ? (
-    <Link to="/children/$playerId" params={{ playerId: player.id }} className={cls}>{inner}</Link>
+    <Link to="/children/$playerId" params={{ playerId: player.id }} className={cls}>
+      {inner}
+    </Link>
   ) : (
-    <Link to="/players/$playerId" params={{ playerId: player.id }} className={cls}>{inner}</Link>
+    <Link to="/players/$playerId" params={{ playerId: player.id }} className={cls}>
+      {inner}
+    </Link>
   );
 }

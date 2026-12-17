@@ -15,7 +15,11 @@ import {
   type RefereePlatformActor,
 } from "@/lib/referee-access";
 
-export type { DigitalMatchReport, MatchDisciplinaryEvent, RefereeAssignment } from "@/data/referee-mock";
+export type {
+  DigitalMatchReport,
+  MatchDisciplinaryEvent,
+  RefereeAssignment,
+} from "@/data/referee-mock";
 export { DEFAULT_REFEREE_FOOTBALL_ID } from "@/data/referee-mock";
 
 let assignments = REFEREE_ASSIGNMENTS.map((assignment) => ({ ...assignment }));
@@ -88,7 +92,8 @@ export function submitDigitalMatchReport(
   report: DigitalMatchReport,
 ): DigitalMatchReportSaveResult {
   const assignment = assignments.find(
-    (item) => item.matchId === report.matchId && item.refereeFootballId === report.refereeFootballId,
+    (item) =>
+      item.matchId === report.matchId && item.refereeFootballId === report.refereeFootballId,
   );
   if (!assignment || !canSubmitMatchReport(actor, assignment)) {
     return { ok: false, reason: "forbidden" };

@@ -239,7 +239,8 @@ function mapDatabasePlayer(row: Tables<"players">): Player {
     gender: row.gender === "F" ? "F" : "M",
     position,
     positionLabel: seed?.positionLabel ?? POSITION_LABELS[position],
-    foot: row.dominant_foot === "Left" || row.dominant_foot === "Both" ? row.dominant_foot : "Right",
+    foot:
+      row.dominant_foot === "Left" || row.dominant_foot === "Both" ? row.dominant_foot : "Right",
     photo: row.photo_url ?? seed?.photo,
     verification: domainStatus(row.verification_status),
     membership: seed?.membership ?? "pending",
@@ -303,7 +304,7 @@ function mapDatabaseCompetition(row: Tables<"competitions">): Competition {
         : "pending",
     start: row.start_date,
     end: row.end_date,
-    venues: row.venue ? [row.venue] : seed?.venues ?? [],
+    venues: row.venue ? [row.venue] : (seed?.venues ?? []),
   };
 }
 
@@ -316,7 +317,9 @@ function mapDatabaseMatch(row: Tables<"matches">): Match {
     competitionId: row.competition_id,
     homeId: row.home_team_id,
     awayId: row.away_team_id,
-    date: Number.isNaN(scheduledAt.getTime()) ? row.scheduled_at.slice(0, 10) : scheduledAt.toISOString().slice(0, 10),
+    date: Number.isNaN(scheduledAt.getTime())
+      ? row.scheduled_at.slice(0, 10)
+      : scheduledAt.toISOString().slice(0, 10),
     time: Number.isNaN(scheduledAt.getTime()) ? "00:00" : scheduledAt.toISOString().slice(11, 16),
     venue: row.venue,
     status: domainStatus(row.status),
@@ -372,7 +375,13 @@ export async function getMatches(): Promise<Match[]> {
 }
 
 export async function hydrateReferenceData(): Promise<void> {
-  await Promise.all([getPlayers(), getOrganizations(), getTeams(), getCompetitions(), getMatches()]);
+  await Promise.all([
+    getPlayers(),
+    getOrganizations(),
+    getTeams(),
+    getCompetitions(),
+    getMatches(),
+  ]);
 }
 
 function allPlayerAffiliations(playerId: string) {
@@ -470,10 +479,7 @@ export async function recordIdentityDocumentUpload(
     uploadedAt: new Date().toISOString(),
   };
   const existing = identityDocuments.get(playerId) ?? [];
-  identityDocuments.set(playerId, [
-    ...existing.filter((stored) => stored.kind !== kind),
-    document,
-  ]);
+  identityDocuments.set(playerId, [...existing.filter((stored) => stored.kind !== kind), document]);
   return { ...document };
 }
 
@@ -776,23 +782,38 @@ export function getGuardianAccessDecision(
       item.playerId === playerId &&
       item.verificationStatus === "verified",
   );
-  if (!guardian || !player || !guardian.childIds.includes(playerId) || !player.guardianIds.includes(guardianId)) {
+  if (
+    !guardian ||
+    !player ||
+    !guardian.childIds.includes(playerId) ||
+    !player.guardianIds.includes(guardianId)
+  ) {
     return { allowed: false, reason: "relationship_unverified" };
   }
   if (!relationship || relationship.verificationStatus !== "verified") {
     return {
       allowed: false,
-      reason: relationship?.verificationStatus === "revoked" ? "relationship_revoked" : "relationship_unverified",
+      reason:
+        relationship?.verificationStatus === "revoked"
+          ? "relationship_revoked"
+          : "relationship_unverified",
     };
   }
   const verification = mockGuardianVerificationRepository.getAccessSnapshot(guardianId, playerId);
   if (!verification.status) return { allowed: false, reason: "relationship_verification_pending" };
-  if (verification.status === "verification_pending" || verification.status === "submitted" || verification.status === "evidence_review") {
+  if (
+    verification.status === "verification_pending" ||
+    verification.status === "submitted" ||
+    verification.status === "evidence_review"
+  ) {
     return { allowed: false, reason: "relationship_verification_pending" };
   }
-  if (verification.status === "rejected") return { allowed: false, reason: "relationship_rejected" };
-  if (verification.status === "disputed") return { allowed: false, reason: "relationship_disputed" };
-  if (verification.status === "suspended") return { allowed: false, reason: "relationship_suspended" };
+  if (verification.status === "rejected")
+    return { allowed: false, reason: "relationship_rejected" };
+  if (verification.status === "disputed")
+    return { allowed: false, reason: "relationship_disputed" };
+  if (verification.status === "suspended")
+    return { allowed: false, reason: "relationship_suspended" };
   if (verification.status === "revoked" || verification.status === "replaced") {
     return { allowed: false, reason: "relationship_revoked" };
   }
@@ -846,10 +867,17 @@ export function isVerifiedGuardianOfPlayer(guardianId: string, playerId: string)
   const guardian = guardians.find((item) => item.id === guardianId);
   const player = getPlayer(playerId);
   const relationship = guardianRelationships.find(
-    (item) => item.guardianId === guardianId && item.playerId === playerId && item.verificationStatus === "verified",
+    (item) =>
+      item.guardianId === guardianId &&
+      item.playerId === playerId &&
+      item.verificationStatus === "verified",
   );
   return Boolean(
-    guardian && player && guardian.childIds.includes(playerId) && player.guardianIds.includes(guardianId) && relationship,
+    guardian &&
+    player &&
+    guardian.childIds.includes(playerId) &&
+    player.guardianIds.includes(guardianId) &&
+    relationship,
   );
 }
 
@@ -1015,14 +1043,17 @@ export const listTodaySchedule = (teamIds?: string[]) =>
   listSchedule(teamIds).filter((item) => item.date === MOCK_TODAY);
 
 export const getAttendanceSession = (sessionId: string) =>
-  schedule.find((item) => item.id === sessionId && (item.type === "training" || item.type === "match"));
+  schedule.find(
+    (item) => item.id === sessionId && (item.type === "training" || item.type === "match"),
+  );
 
 export const listAttendanceSessions = (teamId?: string) =>
   schedule
-    .filter((item) =>
-      (item.type === "training" || item.type === "match") &&
-      item.date >= MOCK_TODAY &&
-      (!teamId || item.teamId === teamId),
+    .filter(
+      (item) =>
+        (item.type === "training" || item.type === "match") &&
+        item.date >= MOCK_TODAY &&
+        (!teamId || item.teamId === teamId),
     )
     .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
 
@@ -1031,14 +1062,18 @@ export const listAttendanceRoster = (sessionId: string) => {
   return session?.teamId ? listPlayers({ teamId: session.teamId }) : [];
 };
 
-export function listAttendanceRecords(filter: {
-  teamId?: string | undefined;
-  sessionId?: string | undefined;
-  playerId?: string | undefined;
-} = {}): AttendanceRecord[] {
+export function listAttendanceRecords(
+  filter: {
+    teamId?: string | undefined;
+    sessionId?: string | undefined;
+    playerId?: string | undefined;
+  } = {},
+): AttendanceRecord[] {
   const records = new Map<string, AttendanceRecord>();
-  for (const record of attendanceRecordSeeds) records.set(`${record.sessionId}:${record.playerId}`, record);
-  for (const record of attendanceRecordUpdates.values()) records.set(`${record.sessionId}:${record.playerId}`, record);
+  for (const record of attendanceRecordSeeds)
+    records.set(`${record.sessionId}:${record.playerId}`, record);
+  for (const record of attendanceRecordUpdates.values())
+    records.set(`${record.sessionId}:${record.playerId}`, record);
   return [...records.values()]
     .filter((record) => !filter.teamId || record.teamId === filter.teamId)
     .filter((record) => !filter.sessionId || record.sessionId === filter.sessionId)
@@ -1049,15 +1084,18 @@ export function listAttendanceRecords(filter: {
 type AttendanceActionFailure = { ok: false; reason: string; message: string };
 
 function normalizedCoachName(name: string) {
-  return name.trim().replace(/^coach\s+/i, "").toLowerCase();
+  return name
+    .trim()
+    .replace(/^coach\s+/i, "")
+    .toLowerCase();
 }
 
 function isAssignedCoach(teamId: string, coachName: string) {
   const team = getTeam(teamId);
   if (!team) return false;
   const coachKey = normalizedCoachName(coachName);
-  return [team.coach, team.assistant].some((assigned) =>
-    assigned !== undefined && normalizedCoachName(assigned) === coachKey,
+  return [team.coach, team.assistant].some(
+    (assigned) => assigned !== undefined && normalizedCoachName(assigned) === coachKey,
   );
 }
 
@@ -1078,24 +1116,39 @@ export function saveCoachAttendance(input: {
   updates: { playerId: string; status: AttendanceStatus }[];
 }): { ok: true; records: AttendanceRecord[] } | AttendanceActionFailure {
   const session = getAttendanceSession(input.sessionId);
-  if (!session?.teamId) return { ok: false, reason: "session_not_found", message: "This session is no longer available." };
+  if (!session?.teamId)
+    return {
+      ok: false,
+      reason: "session_not_found",
+      message: "This session is no longer available.",
+    };
   if (!isAssignedCoach(session.teamId, input.coachName)) {
-    return { ok: false, reason: "team_access_denied", message: "You can only record attendance for your assigned teams." };
+    return {
+      ok: false,
+      reason: "team_access_denied",
+      message: "You can only record attendance for your assigned teams.",
+    };
   }
   const rosterIds = new Set(listAttendanceRoster(session.id).map((player) => player.id));
   if (input.updates.some((update) => !rosterIds.has(update.playerId))) {
-    return { ok: false, reason: "player_not_in_team", message: "One or more players are not on this session roster." };
+    return {
+      ok: false,
+      reason: "player_not_in_team",
+      message: "One or more players are not on this session roster.",
+    };
   }
-  const records = input.updates.map((update) => storeAttendanceRecord({
-    id: `att-${session.id}-${update.playerId}`,
-    sessionId: session.id,
-    teamId: session.teamId!,
-    playerId: update.playerId,
-    status: update.status,
-    recordedByActorId: input.actorId,
-    recordedByRole: "coach",
-    recordedAt: input.recordedAt,
-  }));
+  const records = input.updates.map((update) =>
+    storeAttendanceRecord({
+      id: `att-${session.id}-${update.playerId}`,
+      sessionId: session.id,
+      teamId: session.teamId!,
+      playerId: update.playerId,
+      status: update.status,
+      recordedByActorId: input.actorId,
+      recordedByRole: "coach",
+      recordedAt: input.recordedAt,
+    }),
+  );
   return { ok: true, records };
 }
 
@@ -1130,9 +1183,18 @@ export function guardianSelfCheckIn(input: {
   now: Date;
 }): { ok: true; record: AttendanceRecord } | AttendanceActionFailure {
   const session = getAttendanceSession(input.sessionId);
-  if (!session?.teamId) return { ok: false, reason: "session_not_found", message: "This session is no longer available." };
+  if (!session?.teamId)
+    return {
+      ok: false,
+      reason: "session_not_found",
+      message: "This session is no longer available.",
+    };
   if (!guardianCanRecordAttendance(input.guardianId, session, input.playerId)) {
-    return { ok: false, reason: "guardian_access_denied", message: "This child is not available to your guardian account for attendance." };
+    return {
+      ok: false,
+      reason: "guardian_access_denied",
+      message: "This child is not available to your guardian account for attendance.",
+    };
   }
   const startsAt = sessionStartAt(session).getTime();
   const now = input.now.getTime();
@@ -1144,7 +1206,13 @@ export function guardianSelfCheckIn(input: {
     };
   }
   const record = storeAttendanceRecord(
-    newGuardianAttendanceRecord(session, input.guardianId, input.playerId, "present", input.now.toISOString()),
+    newGuardianAttendanceRecord(
+      session,
+      input.guardianId,
+      input.playerId,
+      "present",
+      input.now.toISOString(),
+    ),
   );
   return { ok: true, record };
 }
@@ -1155,9 +1223,21 @@ export function playerSelfCheckIn(input: {
   now: Date;
 }): { ok: true; record: AttendanceRecord } | AttendanceActionFailure {
   const session = getAttendanceSession(input.sessionId);
-  if (!session?.teamId) return { ok: false, reason: "session_not_found", message: "This session is no longer available." };
-  if (input.playerId !== CURRENT_PLAYER_ID || getPlayer(input.playerId)?.teamId !== session.teamId) {
-    return { ok: false, reason: "player_access_denied", message: "You can only check in for your own player identity." };
+  if (!session?.teamId)
+    return {
+      ok: false,
+      reason: "session_not_found",
+      message: "This session is no longer available.",
+    };
+  if (
+    input.playerId !== CURRENT_PLAYER_ID ||
+    getPlayer(input.playerId)?.teamId !== session.teamId
+  ) {
+    return {
+      ok: false,
+      reason: "player_access_denied",
+      message: "You can only check in for your own player identity.",
+    };
   }
   const startsAt = sessionStartAt(session).getTime();
   const now = input.now.getTime();
@@ -1189,15 +1269,33 @@ export function reportGuardianAbsence(input: {
   now: Date;
 }): { ok: true; record: AttendanceRecord } | AttendanceActionFailure {
   const session = getAttendanceSession(input.sessionId);
-  if (!session?.teamId) return { ok: false, reason: "session_not_found", message: "This session is no longer available." };
+  if (!session?.teamId)
+    return {
+      ok: false,
+      reason: "session_not_found",
+      message: "This session is no longer available.",
+    };
   if (!guardianCanRecordAttendance(input.guardianId, session, input.playerId)) {
-    return { ok: false, reason: "guardian_access_denied", message: "This child is not available to your guardian account for attendance." };
+    return {
+      ok: false,
+      reason: "guardian_access_denied",
+      message: "This child is not available to your guardian account for attendance.",
+    };
   }
   if (input.now.getTime() >= sessionStartAt(session).getTime()) {
-    return { ok: false, reason: "session_started", message: "An advance absence can only be reported before the session starts." };
+    return {
+      ok: false,
+      reason: "session_started",
+      message: "An advance absence can only be reported before the session starts.",
+    };
   }
   const reason = input.reason.trim();
-  if (!reason) return { ok: false, reason: "reason_required", message: "Add a reason before reporting an absence." };
+  if (!reason)
+    return {
+      ok: false,
+      reason: "reason_required",
+      message: "Add a reason before reporting an absence.",
+    };
 
   const submittedAt = input.now.toISOString();
   const record = storeAttendanceRecord(
@@ -1216,15 +1314,25 @@ export function reportGuardianAbsence(input: {
   return { ok: true, record };
 }
 
-export function getTeamAttendanceSummary(teamId: string, fromDate = attendanceThirtyDayStart()): AttendanceSummary[] {
-  const records = listAttendanceRecords({ teamId }).filter((record) => record.recordedAt.slice(0, 10) >= fromDate);
+export function getTeamAttendanceSummary(
+  teamId: string,
+  fromDate = attendanceThirtyDayStart(),
+): AttendanceSummary[] {
+  const records = listAttendanceRecords({ teamId }).filter(
+    (record) => record.recordedAt.slice(0, 10) >= fromDate,
+  );
   return listPlayers({ teamId }).map((player) => calculateAttendanceSummary(player.id, records));
 }
 
-export function calculateAttendanceSummary(playerId: string, records: AttendanceRecord[]): AttendanceSummary {
+export function calculateAttendanceSummary(
+  playerId: string,
+  records: AttendanceRecord[],
+): AttendanceSummary {
   const playerRecords = records.filter((record) => record.playerId === playerId);
   const excusedSessions = playerRecords.filter((record) => record.status === "excused").length;
-  const attendedSessions = playerRecords.filter((record) => record.status === "present" || record.status === "late").length;
+  const attendedSessions = playerRecords.filter(
+    (record) => record.status === "present" || record.status === "late",
+  ).length;
   const denominator = playerRecords.length - excusedSessions;
   return {
     playerId,
@@ -1238,7 +1346,10 @@ export function calculateAttendanceSummary(playerId: string, records: Attendance
 
 export function calculateTeamAttendanceRate(summaries: AttendanceSummary[]) {
   const attended = summaries.reduce((total, summary) => total + summary.attendedSessions, 0);
-  const countable = summaries.reduce((total, summary) => total + summary.totalSessions - summary.excusedSessions, 0);
+  const countable = summaries.reduce(
+    (total, summary) => total + summary.totalSessions - summary.excusedSessions,
+    0,
+  );
   return countable ? Math.round((attended / countable) * 1000) / 10 : 0;
 }
 
@@ -1253,14 +1364,21 @@ export function getAttendanceAbsenceNotices(
   actor: { role: RoleId; coachName?: string | undefined; guardianId?: string | undefined },
 ): AbsenceNotice[] {
   const team = getTeam(teamId);
-  const allowed = actor.role === "org_admin"
-    ? team?.orgId === "garuda"
-    : actor.role === "coach" && actor.coachName !== undefined && isAssignedCoach(teamId, actor.coachName);
+  const allowed =
+    actor.role === "org_admin"
+      ? team?.orgId === "garuda"
+      : actor.role === "coach" &&
+        actor.coachName !== undefined &&
+        isAssignedCoach(teamId, actor.coachName);
   if (!allowed) return [];
   const notices = new Map<string, AbsenceNotice>();
-  for (const notice of absenceNoticeSeeds) notices.set(`${notice.sessionId}:${notice.playerId}`, notice);
-  for (const notice of absenceNoticeUpdates.values()) notices.set(`${notice.sessionId}:${notice.playerId}`, notice);
-  return [...notices.values()].filter((notice) => notice.teamId === teamId).map((notice) => ({ ...notice }));
+  for (const notice of absenceNoticeSeeds)
+    notices.set(`${notice.sessionId}:${notice.playerId}`, notice);
+  for (const notice of absenceNoticeUpdates.values())
+    notices.set(`${notice.sessionId}:${notice.playerId}`, notice);
+  return [...notices.values()]
+    .filter((notice) => notice.teamId === teamId)
+    .map((notice) => ({ ...notice }));
 }
 
 export const listNotifications = (role: string) =>

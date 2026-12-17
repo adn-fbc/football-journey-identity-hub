@@ -64,7 +64,9 @@ describe("identity document upload", () => {
       error: null,
     });
 
-    await expect(uploadIdentityDocument(playerId, "birth_certificate", file)).resolves.toMatchObject({
+    await expect(
+      uploadIdentityDocument(playerId, "birth_certificate", file),
+    ).resolves.toMatchObject({
       id: "document-1",
       playerId,
       kind: "birth_certificate",
@@ -85,7 +87,9 @@ describe("identity document upload", () => {
   it("falls back to memory for a network failure in development", async () => {
     mocks.upload.mockResolvedValue({ data: null, error: new TypeError("Failed to fetch") });
 
-    await expect(uploadIdentityDocument(playerId, "birth_certificate", file)).resolves.toMatchObject({
+    await expect(
+      uploadIdentityDocument(playerId, "birth_certificate", file),
+    ).resolves.toMatchObject({
       id: "mock-document",
       source: "mock",
     });
@@ -97,7 +101,10 @@ describe("identity document upload", () => {
   });
 
   it("does not fall back when storage rejects access", async () => {
-    mocks.upload.mockResolvedValue({ data: null, error: { statusCode: 403, message: "Forbidden" } });
+    mocks.upload.mockResolvedValue({
+      data: null,
+      error: { statusCode: 403, message: "Forbidden" },
+    });
 
     await expect(uploadIdentityDocument(playerId, "birth_certificate", file)).rejects.toThrow(
       "Dokumen tidak dapat diunggah ke penyimpanan privat.",
@@ -108,9 +115,9 @@ describe("identity document upload", () => {
   it("rejects unsupported files before contacting Supabase", async () => {
     const invalidFile = new File(["document"], "birth.gif", { type: "image/gif" });
 
-    await expect(uploadIdentityDocument(playerId, "birth_certificate", invalidFile)).rejects.toThrow(
-      "Format dokumen harus PDF, JPG, atau PNG.",
-    );
+    await expect(
+      uploadIdentityDocument(playerId, "birth_certificate", invalidFile),
+    ).rejects.toThrow("Format dokumen harus PDF, JPG, atau PNG.");
     expect(mocks.storageFrom).not.toHaveBeenCalled();
   });
 });

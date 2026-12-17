@@ -40,9 +40,7 @@ export function AssociationSanctioningPanel() {
       setErrorMessage("");
     } catch (error) {
       setSnapshot(undefined);
-      setErrorMessage(
-        error instanceof Error ? error.message : "Data sanction tidak dapat dimuat.",
-      );
+      setErrorMessage(error instanceof Error ? error.message : "Data sanction tidak dapat dimuat.");
     } finally {
       setLoading(false);
     }
@@ -83,7 +81,13 @@ export function AssociationSanctioningPanel() {
           </p>
           <h2 className="text-h3">Competition sanctioning</h2>
         </div>
-        <Button type="button" size="sm" variant="outline" disabled={loading} onClick={() => void refresh()}>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={loading}
+          onClick={() => void refresh()}
+        >
           <RefreshCw aria-hidden="true" /> Refresh
         </Button>
       </header>
@@ -157,7 +161,8 @@ function ReviewerQueue({
                   <div className="min-w-0">
                     <h3 className="font-semibold">{request.competitionName}</h3>
                     <p className="text-small text-muted-foreground">
-                      Season {request.season} · Submitted {fmtDate(request.submittedAt.slice(0, 10))}
+                      Season {request.season} · Submitted{" "}
+                      {fmtDate(request.submittedAt.slice(0, 10))}
                     </p>
                     {request.decisionNote && (
                       <p className="mt-1 text-small text-muted-foreground">
@@ -179,7 +184,11 @@ function ReviewerQueue({
                     <div className="flex shrink-0 gap-2">
                       <ConfirmDialog
                         trigger={
-                          <Button size="sm" variant="outline" disabled={busy === request.id || note.trim().length < 5}>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={busy === request.id || note.trim().length < 5}
+                          >
                             <X /> Decline
                           </Button>
                         }
@@ -208,7 +217,10 @@ function ReviewerQueue({
           })}
         </ul>
       ) : (
-        <EmptyState title="No sanction requests" description="Permintaan dari organizer akan muncul di sini." />
+        <EmptyState
+          title="No sanction requests"
+          description="Permintaan dari organizer akan muncul di sini."
+        />
       )}
 
       {snapshot?.events.length ? (
@@ -221,7 +233,9 @@ function ReviewerQueue({
                   <span className="font-semibold">{event.eventType}</span> · {event.competitionName}
                   {event.note && <span className="text-muted-foreground"> · {event.note}</span>}
                 </span>
-                <time className="text-muted-foreground">{fmtDate(event.createdAt.slice(0, 10))}</time>
+                <time className="text-muted-foreground">
+                  {fmtDate(event.createdAt.slice(0, 10))}
+                </time>
               </li>
             ))}
           </ol>
@@ -241,9 +255,7 @@ function OrganizerCompetitions({
   onSubmit: (competitionId: string) => void;
 }) {
   const requestsByCompetition = new Map(
-    [...(snapshot?.requests ?? [])]
-      .reverse()
-      .map((request) => [request.competitionId, request]),
+    [...(snapshot?.requests ?? [])].reverse().map((request) => [request.competitionId, request]),
   );
   const competitions = snapshot?.competitions ?? [];
 
@@ -264,7 +276,10 @@ function OrganizerCompetitions({
         const badge = request ? badgeFor(request.status) : undefined;
         const canRequest = !request || request.status === "rejected";
         return (
-          <li key={competition.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+          <li
+            key={competition.id}
+            className="flex flex-wrap items-center justify-between gap-3 py-4"
+          >
             <div className="min-w-0">
               <h3 className="font-semibold">{competition.name}</h3>
               <p className="text-small text-muted-foreground">Season {competition.season}</p>

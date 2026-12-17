@@ -25,15 +25,16 @@ export function usePlayerDevelopmentFoundation(player: Player) {
     ? selectedContext
     : undefined;
   const actor: PrimaryContextActor | undefined =
-    role === "player" || (role === "parent" && guardianId)
-      ? getWorkspaceActor(role)
-      : undefined;
+    role === "player" || (role === "parent" && guardianId) ? getWorkspaceActor(role) : undefined;
   const guardianLinked = access.ok && access.access.scope.kind === "guardian";
-  const canChangePrimaryContext = access.ok && (
-    (role === "player" && access.access.scope.kind === "player") ||
-    (role === "parent" && guardianLinked && Boolean(guardianId &&
-      getGuardianAccessDecision(guardianId, player.id, "primary_context").allowed))
-  );
+  const canChangePrimaryContext =
+    access.ok &&
+    ((role === "player" && access.access.scope.kind === "player") ||
+      (role === "parent" &&
+        guardianLinked &&
+        Boolean(
+          guardianId && getGuardianAccessDecision(guardianId, player.id, "primary_context").allowed,
+        )));
 
   const updatePrimaryContext = (context: Parameters<typeof setPrimaryPlayerContext>[1]) => {
     if (!actor) return { ok: false as const, reason: "forbidden" as const };
@@ -42,5 +43,12 @@ export function usePlayerDevelopmentFoundation(player: Player) {
     return result;
   };
 
-  return { access, affiliations, journey, primaryContext, canChangePrimaryContext, updatePrimaryContext };
+  return {
+    access,
+    affiliations,
+    journey,
+    primaryContext,
+    canChangePrimaryContext,
+    updatePrimaryContext,
+  };
 }

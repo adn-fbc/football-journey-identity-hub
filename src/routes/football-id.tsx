@@ -43,28 +43,37 @@ function FootballIdPage() {
   const [selected, setSelected] = useState("");
   const [lookup, setLookup] = useState("");
   if (!ready) {
-    return <PermissionState title="Football ID unavailable" description="The active workspace scope has not been resolved." />;
+    return (
+      <PermissionState
+        title="Football ID unavailable"
+        description="The active workspace scope has not been resolved."
+      />
+    );
   }
   const children = role === "parent" ? listCurrentGuardianChildren() : [];
-  const playerId = role === "parent"
-    ? children.find((child) => child.id === selected)?.id ?? children[0]?.id
-    : role === "player" || role === "org_admin"
-      ? "p-123"
-      : undefined;
-  const decision = playerId ? getPlayerAccessForActor(playerId, getWorkspaceActor(role)) : undefined;
+  const playerId =
+    role === "parent"
+      ? (children.find((child) => child.id === selected)?.id ?? children[0]?.id)
+      : role === "player" || role === "org_admin"
+        ? "p-123"
+        : undefined;
+  const decision = playerId
+    ? getPlayerAccessForActor(playerId, getWorkspaceActor(role))
+    : undefined;
   const access = decision?.ok ? decision.access : undefined;
   const player = access?.player;
   const journey = access?.journey ?? [];
-  const relations = access?.affiliations
-    .filter((affiliation) => affiliation.kind === "organization")
-    .map((affiliation) => ({
-      orgId: affiliation.organizationId,
-      role: affiliation.role,
-      from: affiliation.effectiveFrom,
-      to: affiliation.effectiveTo,
-      status: affiliation.status === "ended" ? "completed" as const : affiliation.status,
-      teams: affiliation.legacyTeamNames ?? [],
-    })) ?? [];
+  const relations =
+    access?.affiliations
+      .filter((affiliation) => affiliation.kind === "organization")
+      .map((affiliation) => ({
+        orgId: affiliation.organizationId,
+        role: affiliation.role,
+        from: affiliation.effectiveFrom,
+        to: affiliation.effectiveTo,
+        status: affiliation.status === "ended" ? ("completed" as const) : affiliation.status,
+        teams: affiliation.legacyTeamNames ?? [],
+      })) ?? [];
 
   if (role === "coach") {
     return <CoachProfile />;
@@ -80,7 +89,12 @@ function FootballIdPage() {
   }
 
   if (!player) {
-    return <PermissionState title="Football ID unavailable" description="No player identity is available in this workspace scope." />;
+    return (
+      <PermissionState
+        title="Football ID unavailable"
+        description="No player identity is available in this workspace scope."
+      />
+    );
   }
 
   const runLookup = () => {
@@ -107,7 +121,10 @@ function FootballIdPage() {
         <FilterChips
           value={selected}
           onChange={setSelected}
-          options={children.map((child) => ({ value: child.id, label: child.nickname ?? child.name }))}
+          options={children.map((child) => ({
+            value: child.id,
+            label: child.nickname ?? child.name,
+          }))}
         />
       )}
 
