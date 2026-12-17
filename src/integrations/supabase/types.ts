@@ -14,6 +14,187 @@ export type Database = {
   }
   public: {
     Tables: {
+      association_digital_kta: {
+        Row: {
+          created_at: string
+          id: string
+          issued_at: string
+          issued_by: string | null
+          kta_status: string
+          member_record_id: string
+          review_note: string | null
+          updated_at: string
+          valid_until: string | null
+          verification_code: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          issued_at?: string
+          issued_by?: string | null
+          kta_status?: string
+          member_record_id: string
+          review_note?: string | null
+          updated_at?: string
+          valid_until?: string | null
+          verification_code: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          issued_at?: string
+          issued_by?: string | null
+          kta_status?: string
+          member_record_id?: string
+          review_note?: string | null
+          updated_at?: string
+          valid_until?: string | null
+          verification_code?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "association_digital_kta_member_record_id_fkey"
+            columns: ["member_record_id"]
+            isOneToOne: true
+            referencedRelation: "association_member_records"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      association_member_events: {
+        Row: {
+          actor_user_id: string
+          created_at: string
+          event_type: string
+          id: string
+          member_record_id: string
+          note: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          actor_user_id: string
+          created_at?: string
+          event_type: string
+          id?: string
+          member_record_id: string
+          note?: string | null
+        }
+        Update: {
+          actor_user_id?: string
+          created_at?: string
+          event_type?: string
+          id?: string
+          member_record_id?: string
+          note?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "association_member_events_member_record_id_fkey"
+            columns: ["member_record_id"]
+            isOneToOne: false
+            referencedRelation: "association_member_records"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      association_member_records: {
+        Row: {
+          account_user_id: string | null
+          association_id: string
+          created_at: string
+          id: string
+          member_number: string
+          membership_status: string
+          organization_id: string | null
+          person_identity_id: string | null
+          player_id: string | null
+          primary_role: Database["public"]["Enums"]["app_role"]
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          role_application_id: string | null
+          updated_at: string
+          valid_from: string | null
+          valid_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          account_user_id?: string | null
+          association_id: string
+          created_at?: string
+          id?: string
+          member_number: string
+          membership_status?: string
+          organization_id?: string | null
+          person_identity_id?: string | null
+          player_id?: string | null
+          primary_role: Database["public"]["Enums"]["app_role"]
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          role_application_id?: string | null
+          updated_at?: string
+          valid_from?: string | null
+          valid_until?: string | null
+        }
+        Update: {
+          account_user_id?: string | null
+          association_id?: string
+          created_at?: string
+          id?: string
+          member_number?: string
+          membership_status?: string
+          organization_id?: string | null
+          person_identity_id?: string | null
+          player_id?: string | null
+          primary_role?: Database["public"]["Enums"]["app_role"]
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          role_application_id?: string | null
+          updated_at?: string
+          valid_from?: string | null
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "association_member_records_association_id_fkey"
+            columns: ["association_id"]
+            isOneToOne: false
+            referencedRelation: "associations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "association_member_records_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "association_member_records_person_identity_id_fkey"
+            columns: ["person_identity_id"]
+            isOneToOne: false
+            referencedRelation: "person_identities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "association_member_records_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "association_member_records_role_application_id_fkey"
+            columns: ["role_application_id"]
+            isOneToOne: false
+            referencedRelation: "role_applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       association_memberships: {
         Row: {
           assigned_by: string | null
@@ -1726,6 +1907,10 @@ export type Database = {
         Args: { _application_id: string }
         Returns: string
       }
+      decide_association_member: {
+        Args: { _decision: string; _member_id: string; _review_note?: string }
+        Returns: string
+      }
       decide_competition_sanction_request: {
         Args: {
           _decision: string
@@ -1741,6 +1926,24 @@ export type Database = {
           _review_note?: string
         }
         Returns: string
+      }
+      get_association_member_detail: {
+        Args: { _member_id: string }
+        Returns: {
+          football_id: string
+          full_name: string
+          id: string
+          kta_status: string
+          kta_valid_until: string
+          member_number: string
+          membership_status: string
+          organization_id: string
+          organization_name: string
+          primary_role: Database["public"]["Enums"]["app_role"]
+          valid_from: string
+          valid_until: string
+          verification_code: string
+        }[]
       }
       get_my_association_workspace: {
         Args: Record<PropertyKey, never>
@@ -1761,6 +1964,22 @@ export type Database = {
       is_guardian_of_player: { Args: { _player_id: string }; Returns: boolean }
       is_org_admin: { Args: { _org_id: string }; Returns: boolean }
       is_player_in_user_org: { Args: { _player_id: string }; Returns: boolean }
+      list_association_members: {
+        Args: { _limit?: number; _search?: string; _status_filter?: string }
+        Returns: {
+          football_id: string
+          full_name: string
+          id: string
+          kta_status: string
+          member_number: string
+          membership_status: string
+          organization_id: string
+          organization_name: string
+          primary_role: Database["public"]["Enums"]["app_role"]
+          valid_from: string
+          valid_until: string
+        }[]
+      }
       resolve_organization_registration_duplicate: {
         Args: {
           _application_id: string

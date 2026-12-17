@@ -109,14 +109,36 @@ async function requireAssociationReviewer(
   supabaseAdmin: Awaited<ReturnType<typeof getOnboardingActor>>["supabaseAdmin"],
   userId: string,
 ) {
-  const { data, error } = await supabaseAdmin
+  const today = new Date().toISOString().slice(0, 10);
+  const { data: roleRow, error: roleError } = await supabaseAdmin
     .from("user_roles")
     .select("user_id")
     .eq("user_id", userId)
     .eq("role", "association")
     .maybeSingle();
-  if (error) throw new Response("Reviewer access could not be checked", { status: 503 });
-  if (!data) throw new Response("Akses reviewer asosiasi tidak tersedia.", { status: 403 });
+  if (roleError) throw new Response("Reviewer access could not be checked", { status: 503 });
+  if (!roleRow) throw new Response("Akses reviewer asosiasi tidak tersedia.", { status: 403 });
+
+  const { data: association, error: associationError } = await supabaseAdmin
+    .from("associations")
+    .select("id")
+    .eq("code", "PSSI-SULSEL")
+    .eq("status", "active")
+    .maybeSingle();
+  if (associationError) throw new Response("Reviewer association could not be checked", { status: 503 });
+  if (!association) throw new Response("Asosiasi PSSI Sulawesi Selatan tidak tersedia.", { status: 403 });
+
+  const { data: membership, error: membershipError } = await supabaseAdmin
+    .from("association_memberships")
+    .select("valid_from, valid_until, membership_status")
+    .eq("association_id", association.id)
+    .eq("user_id", userId)
+    .eq("membership_status", "active")
+    .lte("valid_from", today)
+    .or(`valid_until.is.null,valid_until.gte.${today}`)
+    .maybeSingle();
+  if (membershipError) throw new Response("Reviewer membership could not be checked", { status: 503 });
+  if (!membership) throw new Response("Akses reviewer asosiasi tidak aktif.", { status: 403 });
 }
 
 async function ensurePersonIdentity(input: {

@@ -1,5 +1,5 @@
 begin;
-select plan(15);
+select plan(17);
 
 insert into auth.users (id, email)
 values
@@ -173,8 +173,31 @@ select results_eq(
     '77777777-7777-7777-7777-777777777777'::uuid,
     '99999999-9999-9999-9999-999999999999'::uuid
   ],
-  'association reviewer can read submitted role applications'
+  'active association reviewer can read submitted role applications'
 );
+set local role postgres;
+update public.association_memberships
+set membership_status = 'revoked'
+where user_id = '33333333-3333-3333-3333-333333333333';
+set local role authenticated;
+set local request.jwt.claim.sub = '33333333-3333-3333-3333-333333333333';
+select results_eq(
+  $$select id from public.role_applications order by id$$,
+  array['99999999-9999-9999-9999-999999999999'::uuid],
+  'revoked association membership removes other applicants while preserving self visibility'
+);
+select throws_ok(
+  $$select public.review_role_application('55555555-5555-5555-5555-555555555555', 'rejected', 'Revoked reviewer')$$,
+  'P0001',
+  'REVIEWER_FORBIDDEN',
+  'revoked association membership blocks role-review RPCs'
+);
+set local role postgres;
+update public.association_memberships
+set membership_status = 'active'
+where user_id = '33333333-3333-3333-3333-333333333333';
+set local role authenticated;
+set local request.jwt.claim.sub = '33333333-3333-3333-3333-333333333333';
 select throws_ok(
   $$select public.review_role_application_document('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'verified', null)$$,
   'P0001',

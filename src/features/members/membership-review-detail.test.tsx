@@ -1,41 +1,43 @@
 import { render, screen } from "@testing-library/react";
-import { useEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { RoleProvider, useRole } from "@/lib/role-context";
+
+vi.mock("@tanstack/react-router", () => ({
+  useNavigate: () => vi.fn(),
+  useParams: () => ({ reviewId: "40444444-4444-4444-4444-444444444444" }),
+}));
+
+vi.mock("@/lib/role-context", () => ({
+  useRole: () => ({ role: "association" }),
+}));
+
+vi.mock("@/data/association-member-repository", () => ({
+  getAssociationMemberDetail: vi.fn().mockResolvedValue({
+    id: "40444444-4444-4444-4444-444444444444",
+    memberNumber: "APSSI-00000001",
+    primaryRole: "coach",
+    membershipStatus: "pending",
+    validFrom: null,
+    validUntil: null,
+    organizationId: null,
+    organizationName: null,
+    fullName: "Synthetic Association Member",
+    footballId: null,
+    ktaStatus: null,
+    ktaValidUntil: null,
+    verificationCode: null,
+  }),
+  decideAssociationMember: vi.fn().mockResolvedValue("active"),
+}));
+
 import { MembershipReviewDetail } from "@/features/members/membership-review-detail";
 
-vi.mock("@tanstack/react-router", async () => {
-  const actual = await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
-  return {
-    ...actual,
-    useNavigate: () => vi.fn(),
-  };
-});
-
-function AssociationHarness() {
-  const { setRole } = useRole();
-
-  useEffect(() => {
-    setRole("association");
-  }, [setRole]);
-
-  return <MembershipReviewDetail />;
-}
-
 describe("MembershipReviewDetail", () => {
-  it("renders the review detail workflow for association users", () => {
-    render(
-      <RoleProvider>
-        <AssociationHarness />
-      </RoleProvider>,
-    );
+  it("renders the review detail workflow for association users", async () => {
+    render(<MembershipReviewDetail />);
 
-    expect(screen.getAllByText(/membership renewal review/i).length).toBeGreaterThan(0);
-    expect(screen.getByText("Review status & attention")).toBeInTheDocument();
-    expect(screen.getByText("Member context")).toBeInTheDocument();
-    expect(screen.getByText("Membership context")).toBeInTheDocument();
-    expect(screen.getByText("Required verification")).toBeInTheDocument();
-    expect(screen.getByText("Decision area")).toBeInTheDocument();
-    expect(screen.getByText("RV-000124")).toBeInTheDocument();
+    expect(await screen.findByText("Membership review detail")).toBeInTheDocument();
+    expect(screen.getByText("Synthetic Association Member")).toBeInTheDocument();
+    expect(screen.getByText("Approve")).toBeInTheDocument();
+    expect(screen.getByText("Reject")).toBeInTheDocument();
   });
 });

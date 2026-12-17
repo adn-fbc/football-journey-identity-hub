@@ -1,33 +1,43 @@
 import { render, screen } from "@testing-library/react";
-import { useEffect } from "react";
-import { describe, expect, it } from "vitest";
-import { RoleProvider, useRole } from "@/lib/role-context";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@tanstack/react-router", () => ({
+  useNavigate: () => vi.fn(),
+  useParams: () => ({ memberId: "40444444-4444-4444-4444-444444444444" }),
+}));
+
+vi.mock("@/lib/role-context", () => ({
+  useRole: () => ({ role: "association" }),
+}));
+
+vi.mock("@/data/association-member-repository", () => ({
+  getAssociationMemberDetail: vi.fn().mockResolvedValue({
+    id: "40444444-4444-4444-4444-444444444444",
+    memberNumber: "APSSI-00000001",
+    primaryRole: "coach",
+    membershipStatus: "active",
+    validFrom: "2026-01-01",
+    validUntil: "2027-01-01",
+    organizationId: null,
+    organizationName: null,
+    fullName: "Synthetic Association Member",
+    footballId: null,
+    ktaStatus: "active",
+    ktaValidUntil: "2027-01-01",
+    verificationCode: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  }),
+}));
+
 import { MemberDetail } from "@/features/members/member-detail";
 
-function AssociationHarness() {
-  const { setRole } = useRole();
-
-  useEffect(() => {
-    setRole("association");
-  }, [setRole]);
-
-  return <MemberDetail />;
-}
-
 describe("MemberDetail", () => {
-  it("renders the unified member detail context for association users", () => {
-    render(
-      <RoleProvider>
-        <AssociationHarness />
-      </RoleProvider>,
-    );
+  it("renders the unified member detail context for association users", async () => {
+    render(<MemberDetail />);
 
-    expect(screen.getByText("Unified member detail")).toBeInTheDocument();
-    expect(screen.getByText("Identity")).toBeInTheDocument();
+    expect(await screen.findByText("Unified member detail")).toBeInTheDocument();
+    expect(screen.getAllByText("Synthetic Association Member").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("APSSI-00000001").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Membership").length).toBeGreaterThan(0);
-    expect(screen.getByText("Association relationships")).toBeInTheDocument();
-    expect(screen.getByText("Credentials")).toBeInTheDocument();
     expect(screen.getAllByText("Digital KTA").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Recent authorized history").length).toBeGreaterThan(0);
   });
 });

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { AlertTriangle, ArrowRight, CalendarClock, FileText, Inbox, Search, ShieldAlert, SlidersHorizontal, UserRound, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,10 @@ import { SearchInput, FilterSelect } from "@/components/ds/filter-bar";
 import { EmptyState, ErrorState, LoadingState, PermissionState } from "@/components/ds/states";
 import { StatusBadge } from "@/components/ds/status-badge";
 import { useRole } from "@/lib/role-context";
+import {
+  listAssociationMembers,
+  type AssociationMemberRow,
+} from "@/data/association-member-repository";
 
 type ReviewTab = "Open" | "In Review" | "Waiting" | "Completed";
 type ReviewType = "Membership Renewal" | "New Member" | "Information Update" | "Reinstatement";
@@ -53,15 +57,6 @@ const dateOptions = [
   { value: "30d", label: "Last 30 days" },
 ];
 
-const mockReviews: ReviewItem[] = [
-  { reviewId: "RV-000124", reviewType: "Membership Renewal", memberName: "Ahmad Rahman", memberNumber: "APSSI-00000124", reviewStatus: "Open", priority: "High", submittedLabel: "2 days ago", assignedTo: "Me", dueSoon: true },
-  { reviewId: "RV-000125", reviewType: "New Member", memberName: "Budi Santoso", memberNumber: "APSSI-00000125", reviewStatus: "In Review", priority: "Normal", submittedLabel: "4 days ago", assignedTo: "Aisyah Rahma", dueSoon: false },
-  { reviewId: "RV-000126", reviewType: "Information Update", memberName: "Rudi Permana", memberNumber: "APSSI-00000126", reviewStatus: "Waiting", priority: "Normal", submittedLabel: "1 week ago", assignedTo: "Unassigned", dueSoon: true },
-  { reviewId: "RV-000127", reviewType: "Reinstatement", memberName: "Slamet Wijaya", memberNumber: "APSSI-00000127", reviewStatus: "Completed", priority: "Low", submittedLabel: "3 weeks ago", assignedTo: "Me", dueSoon: false },
-  { reviewId: "RV-000128", reviewType: "Membership Renewal", memberName: "Dewi Lestari", memberNumber: "APSSI-00000128", reviewStatus: "Open", priority: "High", submittedLabel: "5 hours ago", assignedTo: "Me", dueSoon: true },
-  { reviewId: "RV-000129", reviewType: "New Member", memberName: "Fajar Kurnia", memberNumber: "APSSI-00000129", reviewStatus: "Open", priority: "Normal", submittedLabel: "6 days ago", assignedTo: "Unassigned", dueSoon: false },
-];
-
 const tabOptions: ReviewTab[] = ["Open", "In Review", "Waiting", "Completed"];
 
 const priorityClasses: Record<ReviewPriority, string> = {
@@ -94,12 +89,8 @@ function ReviewStatusBadge({ status }: { status: ReviewTab }) {
 }
 
 export function MembershipReviewQueue({
-  loading = false,
-  partialError = false,
   empty = false,
 }: {
-  loading?: boolean;
-  partialError?: boolean;
   empty?: boolean;
 }) {
   const navigate = useNavigate();
@@ -110,10 +101,57 @@ export function MembershipReviewQueue({
   const [priorityFilter, setPriorityFilter] = useState("all");
   const [assignmentFilter, setAssignmentFilter] = useState("all");
   const [dateFilter, setDateFilter] = useState("all");
+  const [reviews, setReviews] = useState<ReviewItem[]>([]);
+  const [reviewLoading, setReviewLoading] = useState(true);
+  const [reviewError, setReviewError] = useState("");
+
+  useEffect(() => {
+    if (role !== "association") return;
+    let active = true;
+    setReviewLoading(true);
+    Promise.all([
+      listAssociationMembers({ status: "pending", limit: 500 }),
+      listAssociationMembers({ status: "active", limit: 500 }),
+      listAssociationMembers({ status: "rejected", limit: 500 }),
+      listAssociationMembers({ status: "suspended", limit: 500 }),
+      listAssociationMembers({ status: "revoked", limit: 500 }),
+    ]).then((groups) => {
+      if (!active) return;
+      const rows = groups.flat();
+      const mapped = rows.map((member: AssociationMemberRow): ReviewItem => {
+        const reviewStatus: ReviewTab =
+          member.membershipStatus === "pending"
+            ? "Open"
+            : member.membershipStatus === "suspended"
+              ? "In Review"
+              : "Completed";
+        return {
+          reviewId: member.id,
+          reviewType: "New Member",
+          memberName: member.fullName ?? "Nama belum tersedia",
+          memberNumber: member.memberNumber,
+          reviewStatus,
+          priority: member.membershipStatus === "pending" ? "High" : "Normal",
+          submittedLabel: member.validFrom ? `Valid from ${member.validFrom}` : "No submitted date",
+          assignedTo: "Association reviewer",
+          dueSoon: false,
+        };
+      });
+      setReviews(mapped);
+      setReviewError("");
+    }).catch((error) => {
+      if (!active) return;
+      setReviews([]);
+      setReviewError(error instanceof Error ? error.message : "Membership review tidak dapat dimuat.");
+    }).finally(() => {
+      if (active) setReviewLoading(false);
+    });
+    return () => { active = false; };
+  }, [role]);
 
   const visibleReviews = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    return mockReviews.filter((review) => {
+    return reviews.filter((review) => {
       const matchTab = review.reviewStatus === activeTab;
       const matchQuery =
         !normalized ||
@@ -127,7 +165,7 @@ export function MembershipReviewQueue({
       const matchDate = dateFilter === "all" || review.submittedLabel.includes("day") || review.submittedLabel.includes("hour");
       return matchTab && matchQuery && matchType && matchPriority && matchAssignment && matchDate;
     });
-  }, [activeTab, assignmentFilter, dateFilter, priorityFilter, query, typeFilter]);
+  }, [activeTab, assignmentFilter, dateFilter, priorityFilter, query, reviews, typeFilter]);
 
   const activeFilters = [
     typeFilter !== "all" ? { key: "type", label: reviewTypes.find((option) => option.value === typeFilter)?.label ?? "Type", clear: () => setTypeFilter("all") } : null,
@@ -153,7 +191,7 @@ export function MembershipReviewQueue({
     );
   }
 
-  if (loading) {
+  if (reviewLoading) {
     return (
       <div className="space-y-6">
         <PageHeader title="Membership review" description="Review and process membership requests within your authorized scope." />
@@ -162,18 +200,18 @@ export function MembershipReviewQueue({
     );
   }
 
-  if (partialError) {
+  if (reviewError) {
     return (
       <div className="space-y-6">
         <PageHeader title="Membership review" description="Review and process membership requests within your authorized scope." />
-        <ErrorState title="Assignment information unavailable" description="Review items are still available, but some supporting assignment details could not be loaded." />
+        <ErrorState title="Membership review could not be loaded" description={reviewError} />
       </div>
     );
   }
 
-  const openReviewsCount = mockReviews.filter((item) => item.reviewStatus === "Open").length;
-  const highPriorityCount = mockReviews.filter((item) => item.priority === "High").length;
-  const dueSoonCount = mockReviews.filter((item) => item.dueSoon).length;
+  const openReviewsCount = reviews.filter((item) => item.reviewStatus === "Open").length;
+  const highPriorityCount = reviews.filter((item) => item.priority === "High").length;
+  const dueSoonCount = reviews.filter((item) => item.dueSoon).length;
 
   return (
     <div className="space-y-6">
@@ -375,7 +413,7 @@ export function MembershipReviewQueue({
         </div>
       }
 
-      {partialError && (
+      {reviewError && (
         <div className="surface bg-warning/5 border border-warning/20 rounded-xl p-4 text-small text-warning-foreground">
           <div className="flex items-center gap-2"><AlertTriangle className="size-4" /> Assignment information unavailable</div>
         </div>

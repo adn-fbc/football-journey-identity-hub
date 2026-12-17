@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Search, ShieldAlert, SlidersHorizontal, UserRound, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,7 +7,10 @@ import { FilterSelect, SearchInput } from "@/components/ds/filter-bar";
 import { EmptyState, ErrorState, LoadingState, PermissionState } from "@/components/ds/states";
 import { StatusBadge } from "@/components/ds/status-badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { listOrganizations } from "@/data/repository";
+import {
+  listAssociationMembers,
+  type AssociationMemberRow,
+} from "@/data/association-member-repository";
 import { useRole } from "@/lib/role-context";
 
 const MEMBER_STATUS_LOOKUP = {
@@ -43,27 +46,11 @@ const credentialOptions = [
   { value: "expired", label: "Expired" },
 ];
 
-const orgOptions = [
-  { value: "all", label: "All organizations" },
-  ...listOrganizations().map((org) => ({ value: org.id, label: org.name })),
-];
-
-const mockMembers = [
-  { id: "p-001", name: "Muhammad Rizky Pratama", footballId: "IDN-FB-2016-000123", memberNumber: "APSSI-00000124", roles: ["Player", "Coach"], membership: "active", organization: "SSB Garuda Makassar", credential: "verified", verification: "verified", status: "Active", attention: false },
-  { id: "p-002", name: "Andi Fadhil Ramadhan", footballId: "IDN-FB-2016-000284", memberNumber: "APSSI-00000145", roles: ["Coach"], membership: "active", organization: "SSB Garuda Makassar", credential: "expiring", verification: "verified", status: "Active", attention: true },
-  { id: "p-003", name: "Arya Wicaksono", footballId: "IDN-FB-2018-000882", memberNumber: "APSSI-00000186", roles: ["Player"], membership: "pending", organization: "Garuda U10 Academy", credential: "pending", verification: "pending", status: "Pending Review", attention: true },
-  { id: "p-004", name: "Sulaeman Hadi", footballId: "IDN-FB-2015-001114", memberNumber: "APSSI-00000251", roles: ["Referee"], membership: "active", organization: "South Sulawesi Referee Academy", credential: "verified", verification: "verified", status: "Active", attention: false },
-  { id: "p-005", name: "Rizki Mardiansyah", footballId: "IDN-FB-2017-000512", memberNumber: "APSSI-00000390", roles: ["Coach"], membership: "expired", organization: "Gowa Football Academy", credential: "expired", verification: "pending", status: "Expired", attention: true },
-  { id: "p-006", name: "Aldo Pratama", footballId: "IDN-FB-2014-000990", memberNumber: "APSSI-00000426", roles: ["Official"], membership: "active", organization: "Makassar Youth League", credential: "verified", verification: "verified", status: "Active", attention: false },
-];
+const orgOptions = [{ value: "all", label: "All organizations" }];
 
 export function MemberDirectory({
-  loading = false,
-  partialError = false,
   empty = false,
 }: {
-  loading?: boolean;
-  partialError?: boolean;
   empty?: boolean;
 }) {
   const navigate = useNavigate();
@@ -73,23 +60,47 @@ export function MemberDirectory({
   const [statusFilter, setStatusFilter] = useState("all");
   const [credentialFilter, setCredentialFilter] = useState("all");
   const [orgFilter, setOrgFilter] = useState("all");
+  const [members, setMembers] = useState<AssociationMemberRow[]>([]);
+  const [memberLoading, setMemberLoading] = useState(true);
+  const [memberError, setMemberError] = useState("");
+
+  useEffect(() => {
+    if (role !== "association") return;
+    let active = true;
+    setMemberLoading(true);
+    listAssociationMembers({
+      search: query,
+      status: statusFilter === "all" ? undefined : statusFilter as AssociationMemberRow["membershipStatus"],
+    }).then((rows) => {
+      if (!active) return;
+      setMembers(rows);
+      setMemberError("");
+    }).catch((error) => {
+      if (!active) return;
+      setMembers([]);
+      setMemberError(error instanceof Error ? error.message : "Member directory tidak dapat dimuat.");
+    }).finally(() => {
+      if (active) setMemberLoading(false);
+    });
+    return () => { active = false; };
+  }, [role, query, statusFilter]);
 
   const visibleMembers = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    return mockMembers.filter((member) => {
+    return members.filter((member) => {
       const matchQuery =
         !normalized ||
-        member.name.toLowerCase().includes(normalized) ||
+        (member.fullName ?? "").toLowerCase().includes(normalized) ||
         member.memberNumber.toLowerCase().includes(normalized) ||
-        member.footballId.toLowerCase().includes(normalized) ||
-        member.organization.toLowerCase().includes(normalized);
-      const matchRole = roleFilter === "all" || member.roles.some((memberRole) => memberRole.toLowerCase() === roleFilter.toLowerCase());
-      const matchStatus = statusFilter === "all" || member.membership === statusFilter;
-      const matchCredential = credentialFilter === "all" || member.credential === credentialFilter;
-      const matchOrg = orgFilter === "all" || member.organization === orgOptions.find((option) => option.value === orgFilter)?.label;
+        (member.footballId ?? "").toLowerCase().includes(normalized) ||
+        (member.organizationName ?? "").toLowerCase().includes(normalized);
+      const matchRole = roleFilter === "all" || member.primaryRole.toLowerCase() === roleFilter.toLowerCase();
+      const matchStatus = statusFilter === "all" || member.membershipStatus === statusFilter;
+      const matchCredential = credentialFilter === "all" || member.ktaStatus === credentialFilter;
+      const matchOrg = orgFilter === "all" || member.organizationId === orgFilter;
       return matchQuery && matchRole && matchStatus && matchCredential && matchOrg;
     });
-  }, [credentialFilter, orgFilter, query, roleFilter, statusFilter]);
+  }, [credentialFilter, members, orgFilter, query, roleFilter, statusFilter]);
 
   const activeFilters = [
     roleFilter !== "all" ? { key: "role", label: roleOptions.find((option) => option.value === roleFilter)?.label, clear: () => setRoleFilter("all") } : null,
@@ -115,7 +126,7 @@ export function MemberDirectory({
     );
   }
 
-  if (loading) {
+  if (memberLoading) {
     return (
       <div className="space-y-6">
         <PageHeader title="Member directory" description="Find and review members within your authorized Association scope." />
@@ -124,11 +135,11 @@ export function MemberDirectory({
     );
   }
 
-  if (partialError) {
+  if (memberError) {
     return (
       <div className="space-y-6">
         <PageHeader title="Member directory" description="Find and review members within your authorized Association scope." />
-        <ErrorState title="Member directory could not be loaded" description="Some member information is unavailable right now." />
+        <ErrorState title="Member directory could not be loaded" description={memberError} />
       </div>
     );
   }
@@ -229,22 +240,22 @@ export function MemberDirectory({
                     >
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
-                          <Avatar className="size-10"><AvatarFallback>{member.name.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase()}</AvatarFallback></Avatar>
+                          <Avatar className="size-10"><AvatarFallback>{(member.fullName ?? "Member").split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase()}</AvatarFallback></Avatar>
                           <div className="min-w-0">
-                            <div className="truncate font-semibold text-foreground">{member.name}</div>
-                            <div className="text-small text-muted-foreground">{member.footballId}</div>
+                            <div className="truncate font-semibold text-foreground">{member.fullName ?? "Nama belum tersedia"}</div>
+                            <div className="text-small text-muted-foreground">{member.footballId ?? member.organizationName ?? "Association member"}</div>
                           </div>
                         </div>
                       </td>
                       <td className="px-4 py-3 font-medium text-foreground">{member.memberNumber}</td>
                       <td className="px-4 py-3">
-                        <span className="rounded-full border bg-background px-2 py-1 text-[11px] font-medium text-foreground">{member.roles[0]}</span>
+                        <span className="rounded-full border bg-background px-2 py-1 text-[11px] font-medium text-foreground">{member.primaryRole}</span>
                       </td>
                       <td className="px-4 py-3">
-                        <StatusBadge status={MEMBER_STATUS_LOOKUP[member.membership as keyof typeof MEMBER_STATUS_LOOKUP] ?? "active"} label={member.status} />
+                        <StatusBadge status={MEMBER_STATUS_LOOKUP[member.membershipStatus] ?? "active"} label={member.membershipStatus} />
                       </td>
                       <td className="px-4 py-3">
-                        {member.attention ? (
+                        {["pending", "suspended", "expired", "revoked", "rejected"].includes(member.membershipStatus) || ["suspended", "expired", "revoked"].includes(member.ktaStatus ?? "") ? (
                           <div className="flex items-center gap-2 text-warning">
                             <ShieldAlert className="size-4" />
                             <span className="text-small font-medium">Review required</span>
@@ -268,19 +279,19 @@ export function MemberDirectory({
                   className="w-full rounded-lg border bg-card p-3 text-left shadow-sm"
                 >
                   <div className="flex items-start gap-3">
-                    <Avatar className="size-10"><AvatarFallback>{member.name.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase()}</AvatarFallback></Avatar>
+                    <Avatar className="size-10"><AvatarFallback>{(member.fullName ?? "Member").split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase()}</AvatarFallback></Avatar>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate font-semibold text-foreground">{member.name}</div>
+                      <div className="truncate font-semibold text-foreground">{member.fullName ?? "Nama belum tersedia"}</div>
                       <div className="mt-1 text-small text-muted-foreground">{member.memberNumber}</div>
                     </div>
                   </div>
                   <div className="mt-3 flex flex-wrap items-center gap-2 text-small text-muted-foreground">
-                    <span className="rounded-full border bg-background px-2 py-1 text-[11px] font-medium text-foreground">{member.roles[0]}</span>
-                    <StatusBadge status={MEMBER_STATUS_LOOKUP[member.membership as keyof typeof MEMBER_STATUS_LOOKUP] ?? "active"} label={member.status} />
+                    <span className="rounded-full border bg-background px-2 py-1 text-[11px] font-medium text-foreground">{member.primaryRole}</span>
+                    <StatusBadge status={MEMBER_STATUS_LOOKUP[member.membershipStatus] ?? "active"} label={member.membershipStatus} />
                   </div>
                   <div className="mt-2 flex items-center justify-between gap-2">
-                    <span className="text-small text-muted-foreground">{member.footballId}</span>
-                    {member.attention ? (
+                    <span className="text-small text-muted-foreground">{member.footballId ?? member.organizationName ?? "Association member"}</span>
+                    {["pending", "suspended", "expired", "revoked", "rejected"].includes(member.membershipStatus) || ["suspended", "expired", "revoked"].includes(member.ktaStatus ?? "") ? (
                       <div className="flex items-center gap-1 text-warning">
                         <ShieldAlert className="size-4" />
                         <span className="text-[11px] font-medium">Review</span>

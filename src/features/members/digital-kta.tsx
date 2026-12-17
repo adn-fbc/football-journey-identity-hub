@@ -1,56 +1,42 @@
-import { useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, CheckCircle2, QrCode, ShieldAlert, ShieldCheck, Sparkles, UserRound } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "@tanstack/react-router";
+import { ArrowLeft, CheckCircle2, ShieldAlert, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ds/page-header";
 import { Section } from "@/components/ds/section";
 import { PermissionState, LoadingState } from "@/components/ds/states";
 import { StatusBadge } from "@/components/ds/status-badge";
 import { useRole } from "@/lib/role-context";
+import {
+  getAssociationMemberDetail,
+  type AssociationMemberDetail,
+} from "@/data/association-member-repository";
 
-const memberCard = {
-  memberName: "Ahmad Rahman",
-  memberNumber: "APSSI-00000124",
-  primaryRole: "Coach",
-  validUntil: "31 December 2026",
-  membershipType: "Association Member",
-  currentStatus: "Active",
-  verifiedBy: "APSSI",
-  issuedOn: "12 Jan 2026",
-  lastVerified: "Current status",
-};
-
-const history = [
-  { date: "15 Jan 2026", label: "Digital KTA issued" },
-  { date: "12 Nov 2026", label: "Membership status updated" },
-  { date: "23 Oct 2026", label: "Verification refreshed" },
-];
-
-const qrPattern = [
-  [1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1],
-  [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 1],
-  [1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1],
-  [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1],
-  [1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1],
-  [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1],
-  [1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1],
-  [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
-  [0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0],
-  [0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0],
-  [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0],
-  [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0],
-  [0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0],
-  [0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0],
-  [0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0],
-  [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
-  [1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1],
-  [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1],
-  [1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1],
-  [1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1],
-];
-
-export function DigitalKta({ loading = false }: { loading?: boolean }) {
+export function DigitalKta() {
   const navigate = useNavigate();
+  const params = useParams({ strict: false }) as { memberId?: string };
   const { role } = useRole();
+  const [member, setMember] = useState<AssociationMemberDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    if (role !== "association" || !params.memberId) return;
+    let active = true;
+    setLoading(true);
+    getAssociationMemberDetail(params.memberId).then((row) => {
+      if (!active) return;
+      setMember(row);
+      setErrorMessage("");
+    }).catch((error) => {
+      if (!active) return;
+      setMember(null);
+      setErrorMessage(error instanceof Error ? error.message : "Data KTA tidak dapat dimuat.");
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => { active = false; };
+  }, [params.memberId, role]);
 
   if (role !== "association") {
     return (
@@ -70,13 +56,31 @@ export function DigitalKta({ loading = false }: { loading?: boolean }) {
     );
   }
 
+  if (errorMessage) {
+    return (
+      <div className="space-y-6">
+        <PageHeader title="Digital KTA" description="Official digital membership identity and verification status." />
+        <PermissionState title="Digital KTA unavailable" description={errorMessage} />
+      </div>
+    );
+  }
+
+  if (!member) {
+    return (
+      <div className="space-y-6">
+        <PageHeader title="Digital KTA" description="Official digital membership identity and verification status." />
+        <PermissionState title="Digital KTA not available" description="No member record is available in the current Association scope." />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
         title="Digital KTA"
         description="Official digital membership identity and verification status."
         actions={
-          <Button variant="outline" onClick={() => navigate({ to: "/members/$memberId", params: { memberId: "APSSI-00000124" } })}>
+          <Button variant="outline" onClick={() => navigate({ to: "/members/$memberId", params: { memberId: member.id } })}>
             <ArrowLeft className="size-4" /> Back to member detail
           </Button>
         }
@@ -122,34 +126,29 @@ export function DigitalKta({ loading = false }: { loading?: boolean }) {
                   AR
                 </div>
                 <div>
-                  <div className="text-xl font-semibold">{memberCard.memberName}</div>
-                  <div className="mt-1 text-sm text-slate-300">{memberCard.primaryRole}</div>
+                  <div className="text-xl font-semibold">{member.fullName ?? "Nama belum tersedia"}</div>
+                  <div className="mt-1 text-sm text-slate-300">{member.primaryRole}</div>
                 </div>
               </div>
 
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 <div>
                   <div className="text-[10px] uppercase tracking-[0.2em] text-slate-400">Member number</div>
-                  <div className="mt-1 text-base font-semibold">{memberCard.memberNumber}</div>
+                  <div className="mt-1 text-base font-semibold">{member.memberNumber}</div>
                 </div>
                 <div>
                   <div className="text-[10px] uppercase tracking-[0.2em] text-slate-400">Valid until</div>
-                  <div className="mt-1 text-base font-semibold">{memberCard.validUntil}</div>
+                  <div className="mt-1 text-base font-semibold">{member.ktaValidUntil ?? member.validUntil ?? "Tidak terbatas"}</div>
                 </div>
               </div>
 
               <div className="mt-6 flex items-end justify-between gap-3">
                 <div>
                   <div className="text-[10px] uppercase tracking-[0.2em] text-slate-400">Role</div>
-                  <div className="mt-1 text-sm font-medium text-slate-100">{memberCard.primaryRole}</div>
+                  <div className="mt-1 text-sm font-medium text-slate-100">{member.primaryRole}</div>
                 </div>
-                <div className="grid grid-cols-5 gap-1 rounded-md border border-white/10 bg-white/5 p-2">
-                  {qrPattern.flat().map((cell, index) => (
-                    <span
-                      key={`${cell}-${index}`}
-                      className={cell ? "block size-2 rounded-sm bg-white" : "block size-2 rounded-sm bg-transparent"}
-                    />
-                  ))}
+                <div className="max-w-44 break-all rounded-md border border-white/10 bg-white/5 px-2 py-2 text-[10px] text-slate-200">
+                  {member.verificationCode ?? "No verification code"}
                 </div>
               </div>
             </div>
@@ -161,38 +160,25 @@ export function DigitalKta({ loading = false }: { loading?: boolean }) {
             <div className="space-y-3 text-sm">
               <div className="rounded-lg border bg-muted/20 p-3">
                 <div className="text-small text-muted-foreground">Status</div>
-                <div className="mt-1 font-semibold text-foreground">{memberCard.currentStatus}</div>
+                <div className="mt-1 font-semibold text-foreground">{member.ktaStatus ?? "no KTA"}</div>
               </div>
               <div className="rounded-lg border bg-muted/20 p-3">
                 <div className="text-small text-muted-foreground">Valid until</div>
-                <div className="mt-1 font-semibold text-foreground">{memberCard.validUntil}</div>
+                <div className="mt-1 font-semibold text-foreground">{member.ktaValidUntil ?? member.validUntil ?? "Tidak terbatas"}</div>
               </div>
               <div className="rounded-lg border bg-muted/20 p-3">
                 <div className="text-small text-muted-foreground">Membership type</div>
-                <div className="mt-1 font-semibold text-foreground">{memberCard.membershipType}</div>
+                <div className="mt-1 font-semibold text-foreground">Association Member</div>
               </div>
             </div>
           </Section>
 
-          <Section title="QR verification" description="Official verification pointer for public membership validation.">
+          <Section title="Verification code" description="Official verification pointer for membership validation.">
             <div className="rounded-lg border bg-muted/20 p-4">
-              <div className="grid grid-cols-5 gap-1 rounded-md border border-border bg-white p-3 shadow-inner">
-                {qrPattern.flat().map((cell, index) => (
-                  <span
-                    key={`${cell}-mini-${index}`}
-                    className={cell ? "block size-2 rounded-sm bg-foreground" : "block size-2 rounded-sm bg-transparent"}
-                  />
-                ))}
+              <div className="break-all rounded-md border border-border bg-white p-3 font-mono text-xs text-foreground">
+                {member.verificationCode ?? "No verification code"}
               </div>
-              <p className="mt-3 text-sm text-muted-foreground">Scan this code to verify the current membership status online.</p>
-              <div className="mt-4 flex gap-2">
-                <Button variant="outline" size="sm">
-                  <QrCode className="size-4" /> View QR
-                </Button>
-                <Button variant="outline" size="sm">
-                  <ShieldCheck className="size-4" /> Verification preview
-                </Button>
-              </div>
+              <p className="mt-3 text-sm text-muted-foreground">This code identifies the current Association KTA record.</p>
             </div>
           </Section>
         </div>
@@ -222,46 +208,24 @@ export function DigitalKta({ loading = false }: { loading?: boolean }) {
           <div className="space-y-3 text-sm">
             <div className="rounded-lg border bg-muted/20 p-3">
               <div className="text-small text-muted-foreground">Member</div>
-              <div className="mt-1 font-semibold text-foreground">{memberCard.memberName}</div>
+              <div className="mt-1 font-semibold text-foreground">{member.fullName ?? "Nama belum tersedia"}</div>
             </div>
             <div className="rounded-lg border bg-muted/20 p-3">
               <div className="text-small text-muted-foreground">Member number</div>
-              <div className="mt-1 font-semibold text-foreground">{memberCard.memberNumber}</div>
+              <div className="mt-1 font-semibold text-foreground">{member.memberNumber}</div>
             </div>
             <div className="rounded-lg border bg-muted/20 p-3">
               <div className="text-small text-muted-foreground">Status</div>
-              <div className="mt-1 font-semibold text-foreground">{memberCard.currentStatus}</div>
+              <div className="mt-1 font-semibold text-foreground">{member.ktaStatus ?? "no KTA"}</div>
             </div>
             <div className="rounded-lg border bg-muted/20 p-3">
               <div className="text-small text-muted-foreground">Verified by</div>
-              <div className="mt-1 font-semibold text-foreground">{memberCard.verifiedBy}</div>
+              <div className="mt-1 font-semibold text-foreground">PSSI Sulawesi Selatan</div>
             </div>
           </div>
         </Section>
       </div>
 
-      <Section title="Authorized card history" description="Recent official lifecycle and digital-card events.">
-        <div className="space-y-3">
-          {history.map((item) => (
-            <div key={item.label} className="flex items-center justify-between gap-3 rounded-lg border bg-muted/20 p-3">
-              <div>
-                <div className="font-medium text-foreground">{item.label}</div>
-                <div className="text-small text-muted-foreground">{item.date}</div>
-              </div>
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <UserRound className="size-4" />
-                <span className="text-small">Official record</span>
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="mt-4 flex justify-end">
-          <Button variant="ghost" size="sm">
-            View full membership history
-            <ArrowRight className="ml-2 size-4" />
-          </Button>
-        </div>
-      </Section>
     </div>
   );
 }
